@@ -2503,41 +2503,76 @@ let GS_PUSH_T=null,GS_PUSH_BUSY=false;
 /* envio IMEDIATO (estoque, entregas) — não espera o debounce */
 async function gsPushNow(){
   if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
-  if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return;
+  if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return 0;
+  return enviarFila(40);
+}
+function gsFiladeEnvios(){
+  const f=[];
+  (DB.sales||[]).forEach(v=>{if(!v._nuvem)f.push({sheet:'VENDAS_V2',row:gsRowVenda(v),obj:v});});
+  (DB.os||[]).forEach(o=>{if(!o._nuvem)f.push({sheet:'OS_V2',row:gsRowOS(o),obj:o});});
+  (DB.items||[]).forEach(i=>{if(!i._nuvem)f.push({sheet:'ITENS_V2',row:gsRowItem(i),obj:i});});
+  (DB.moves||[]).forEach(m=>{if(!m._nuvem)f.push({sheet:'MOVES_V2',row:gsRowMove(m),obj:m});});
+  (DB.deletions||[]).forEach(d=>{if(!d._nuvem)f.push({sheet:'DELECOES_V2',row:[d.id,d.tipo,d.quando],obj:d});});
+  return f;
+}
+/* envia a fila: cada item só é marcado como enviado APÓS confirmação.
+   Se a internet cair no meio, continua pendente e sobe na próxima vez. */
+async function enviarFila(max){
+  if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
+  if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return 0;
+  const fila=gsFiladeEnvios().slice(0,max||40);
+  if(!fila.length)return 0;
   gsBadge('sync');
-  const sends=[];
-  (DB.items||[]).forEach(i=>{if(!i._nuvem){sends.push({sheet:'ITENS_V2',row:gsRowItem(i)});i._nuvem=1;}});
-  (DB.moves||[]).forEach(m=>{if(!m._nuvem){sends.push({sheet:'MOVES_V2',row:gsRowMove(m)});m._nuvem=1;}});
-  (DB.os||[]).forEach(o=>{if(!o._nuvem){sends.push({sheet:'OS_V2',row:gsRowOS(o)});o._nuvem=1;}});
-  (DB.sales||[]).forEach(v=>{if(!v._nuvem){sends.push({sheet:'VENDAS_V2',row:gsRowVenda(v)});v._nuvem=1;}});
-  for(const s of sends.slice(0,40)){
-    try{await fetch(GS_WEBAPP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(s)});}catch(e){}
+  let ok=0,falhou=0;
+  for(const it of fila){
+    let sucesso=false;
+    for(let tent=1;tent<=3;tent++){
+      try{
+        await fetch(GS_WEBAPP,{method:'POST',mode:'no-cors',
+          headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({sheet:it.sheet,row:it.row})});
+        sucesso=true;break;
+      }catch(e){
+        if(tent<3)await new Promise(r=>setTimeout(r,700*tent));
+      }
+    }
+    if(sucesso){it.obj._nuvem=1;ok++;}
+    else{falhou++;}
     await new Promise(r=>setTimeout(r,90));
   }
   try{localStorage.setItem(LS,xCifrar(JSON.stringify(DB),xChave()));}catch(e){}
-  gsBadge('ok');
+  try{localStorage.setItem(LS+'_ultimo_envio',Date.now());}catch(e){}
+  /* quantos ainda ficaram pendentes */
+  const restantes=gsFiladeEnvios().length;
+  gsBadge(falhou&&restantes?'err':(restantes?'sync':'ok'));
+  if(restantes){
+    /* tenta de novo sozinho em 45s */
+    setTimeout(()=>{if(ME)enviarFila(40);},45000);
+  }
+  return ok;
 }
 function gsPushAll(){
   if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
   if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return;
   if(GS_PUSH_T)clearTimeout(GS_PUSH_T);
-  GS_PUSH_T=setTimeout(async()=>{
+  GS_PUSH_T=setTimeout(()=>{
     if(GS_PUSH_BUSY)return;GS_PUSH_BUSY=true;
-    try{
-      const sends=[];
-      (DB.sales||[]).forEach(v=>{if(!v._nuvem){sends.push({sheet:'VENDAS_V2',row:gsRowVenda(v)});v._nuvem=1;}});
-      (DB.os||[]).forEach(o=>{if(!o._nuvem){sends.push({sheet:'OS_V2',row:gsRowOS(o)});o._nuvem=1;}});
-      (DB.items||[]).forEach(i=>{if(!i._nuvem){sends.push({sheet:'ITENS_V2',row:gsRowItem(i)});i._nuvem=1;}});
-      (DB.moves||[]).forEach(m=>{if(!m._nuvem){sends.push({sheet:'MOVES_V2',row:gsRowMove(m)});m._nuvem=1;}});
-      (DB.deletions||[]).forEach(d=>{if(!d._nuvem){sends.push({sheet:'DELECOES_V2',row:[d.id,d.tipo,d.quando]});d._nuvem=1;}});
-      for(const s of sends.slice(0,30)){
-        await fetch(GS_WEBAPP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(s)});
-        await new Promise(r=>setTimeout(r,150));
-      }
-      try{localStorage.setItem(LS,xCifrar(JSON.stringify(DB),xChave()));}catch(e){}
-    }catch(e){console.log('gsPushAll falhou',e);}
-    GS_PUSH_BUSY=false;
-  },2500);
+    enviarFila(40).finally(()=>{GS_PUSH_BUSY=false;});
+  },1200);
+}
+/* A planilha acumula linhas repetidas do mesmo id (o Apps Script não faz UPSERT).
+   A ordem é cronológica, então a ÚLTIMA linha de cada id é a mais recente. */
+function dedupeUltimo(lista){
+  if(!Array.isArray(lista)||!lista.length)return lista;
+  const vistos=new Set();const out=[];
+  for(let i=lista.length-1;i>=0;i--){
+    const x=lista[i];
+    if(!x||x.id==null){if(x)out.unshift(x);continue;}
+    const k=String(x.id);
+    if(vistos.has(k))continue;
+    vistos.add(k);out.unshift(x);
+  }
+  return out;
 }
 async function gsPullAll(){
   if(!GS_ON)return 0;
@@ -2644,7 +2679,16 @@ async function gsPullAll(){
       }
     });
   }catch(e){}
-  if(mudou){save();if(ME)render();}
+  if(mudou){
+    DB.items=dedupeUltimo(DB.items);
+    DB.moves=dedupeUltimo(DB.moves);
+    DB.sales=dedupeUltimo(DB.sales);
+    DB.os=dedupeUltimo(DB.os);
+    DB.quot=dedupeUltimo(DB.quot);
+    DB.contracts=dedupeUltimo(DB.contracts);
+    DB.receipts=dedupeUltimo(DB.receipts);
+    save();if(ME)render();
+  }
   return mudou;
 }
 async function gsPushRc(r){
