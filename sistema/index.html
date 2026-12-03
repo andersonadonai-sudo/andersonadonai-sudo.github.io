@@ -2693,45 +2693,67 @@ function gsFiladeEnvios(){
 }
 /* envia a fila: cada item só é marcado como enviado APÓS confirmação.
    Se a internet cair no meio, continua pendente e sobe na próxima vez. */
-let ENVIO_RODANDO=false;
-const ENVIANDO_AGORA=new Set();
+let ENVIO_RODANDO=false, ENVIO_DESDE=0;
+/* Se uma trava ficar presa (internet travou no meio do envio), libera sozinha
+   depois de 45 s — senão nada mais sobe e o aparelho para de sincronizar. */
+function envioTravado(){
+  if(ENVIO_RODANDO && ENVIO_DESDE && (Date.now()-ENVIO_DESDE) > 45000){
+    ENVIO_RODANDO=false; ENVIO_DESDE=0;
+    return true;
+  }
+  return false;
+}
+/* fetch com limite de tempo: sem isso, uma conexão que trava deixa o envio pendurado */
+function fetchTimeout(url,opts,ms){
+  return new Promise((ok,err)=>{
+    let fim=false;
+    const t=setTimeout(()=>{if(!fim){fim=true;err(new Error('timeout'));}},ms||15000);
+    fetch(url,opts).then(r=>{if(!fim){fim=true;clearTimeout(t);ok(r);}})
+                   .catch(e=>{if(!fim){fim=true;clearTimeout(t);err(e);}});
+  });
+}
 async function enviarFila(max){
   if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
   if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return 0;
+  envioTravado();
   /* CORRIDA: save() agenda um envio e gsPushNow() dispara outro.
-     Sem esta trava, o MESMO registro ia 2x e a planilha duplicava. */
+     Sem esta trava o MESMO registro ia 2x e a planilha duplicava. */
   if(ENVIO_RODANDO)return 0;
-  ENVIO_RODANDO=true;
-  const fila=gsFiladeEnvios().filter(x=>!ENVIANDO_AGORA.has(String(x.row[0]))).slice(0,max||40);
-  if(!fila.length){ENVIO_RODANDO=false;return 0;}
-  gsBadge('sync');
   let ok=0,falhou=0;
   try{
-  for(const it of fila){
-    let sucesso=false;
-    for(let tent=1;tent<=3;tent++){
-      try{
-        await fetch(GS_WEBAPP,{method:'POST',mode:'no-cors',
-          headers:{'Content-Type':'text/plain;charset=utf-8'},
-          body:JSON.stringify({sheet:it.sheet,row:it.row})});
-        sucesso=true;break;
-      }catch(e){
-        if(tent<3)await new Promise(r=>setTimeout(r,700*tent));
+    ENVIO_RODANDO=true; ENVIO_DESDE=Date.now();
+    const fila=gsFiladeEnvios().slice(0,max||40);
+    if(!fila.length){return 0;}
+    gsBadge('sync');
+    for(const it of fila){
+      let sucesso=false;
+      for(let tent=1;tent<=3;tent++){
+        try{
+          await fetchTimeout(GS_WEBAPP,{method:'POST',mode:'no-cors',
+            headers:{'Content-Type':'text/plain;charset=utf-8'},
+            body:JSON.stringify({sheet:it.sheet,row:it.row})},15000);
+          sucesso=true;break;
+        }catch(e){
+          if(tent<3)await new Promise(r=>setTimeout(r,700*tent));
+        }
       }
+      if(sucesso){it.obj._nuvem=1;ok++;}
+      else{falhou++;}
+      await new Promise(r=>setTimeout(r,90));
     }
-    if(sucesso){it.obj._nuvem=1;ok++;}
-    else{falhou++;}
-    await new Promise(r=>setTimeout(r,90));
+  }catch(e){
+    console.log('enviarFila falhou',e);
+  }finally{
+    ENVIO_RODANDO=false; ENVIO_DESDE=0;
   }
-  }finally{ENVIO_RODANDO=false;}
   try{localStorage.setItem(LS,xCifrar(JSON.stringify(DB),xChave()));}catch(e){}
   try{localStorage.setItem(LS+'_ultimo_envio',Date.now());}catch(e){}
-  /* quantos ainda ficaram pendentes */
-  const restantes=gsFiladeEnvios().length;
-  gsBadge(falhou&&restantes?'err':(restantes?'sync':'ok'));
-  if(restantes){
-    /* tenta de novo sozinho em 45s */
-    setTimeout(()=>{if(ME)enviarFila(40);},45000);
+  let restantes=0;
+  try{restantes=gsFiladeEnvios().length;}catch(e){}
+  gsBadge(restantes?(falhou?'err':'sync'):'ok');
+  if(restantes&&ME){
+    /* tenta de novo sozinho em 45 s */
+    setTimeout(()=>{try{enviarFila(40);}catch(e){}},45000);
   }
   return ok;
 }
