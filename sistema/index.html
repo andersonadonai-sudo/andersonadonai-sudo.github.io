@@ -2806,7 +2806,7 @@ async function gsPullAll(){
     rD.rows.forEach(r=>{
       const id=String(r[gi]||''),tipo=String(r[gt2]||'');
       if(!id)return;
-      if(!DB.deletions.some(x=>x.id===id)){DB.deletions.push({id,tipo,quando:String(r[hD.indexOf('quando')]||'')});}
+      if(!DB.deletions.some(x=>x.id===id)){DB.deletions.push({id,tipo,quando:String(r[hD.indexOf('quando')]||''),_nuvem:1});}
       let list=null;
       if(tipo==='venda')list=DB.sales;else if(tipo==='os')list=DB.os;else if(tipo==='item')list=DB.items;
       else if(tipo==='orcamento')list=DB.quot;else if(tipo==='contrato')list=DB.contracts;else if(tipo==='recibo')list=DB.receipts;
@@ -2814,6 +2814,8 @@ async function gsPullAll(){
       if(list){const n0=list.length;DB[tipo==='venda'?'sales':tipo==='os'?'os':tipo==='item'?'items':tipo==='orcamento'?'quot':tipo==='contrato'?'contracts':tipo==='recibo'?'receipts':tipo==='visita'?'visits':'rotas']=list.filter(x=>x.id!==id);if(list.length!==n0)mudou++;}
     });
   }catch(e){}
+  /* tudo que ja veio da nuvem nao volta para a fila de envio */
+  (DB.deletions||[]).forEach(d=>{if(d&&d.id&&d._nuvem===undefined)d._nuvem=1;});
   /* vendas */
   try{
     const r=await gsJsonp('VENDAS_V2');
