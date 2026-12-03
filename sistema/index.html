@@ -2517,13 +2517,20 @@ function gsFiladeEnvios(){
 }
 /* envia a fila: cada item só é marcado como enviado APÓS confirmação.
    Se a internet cair no meio, continua pendente e sobe na próxima vez. */
+let ENVIO_RODANDO=false;
+const ENVIANDO_AGORA=new Set();
 async function enviarFila(max){
   if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
   if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return 0;
-  const fila=gsFiladeEnvios().slice(0,max||40);
-  if(!fila.length)return 0;
+  /* CORRIDA: save() agenda um envio e gsPushNow() dispara outro.
+     Sem esta trava, o MESMO registro ia 2x e a planilha duplicava. */
+  if(ENVIO_RODANDO)return 0;
+  ENVIO_RODANDO=true;
+  const fila=gsFiladeEnvios().filter(x=>!ENVIANDO_AGORA.has(String(x.row[0]))).slice(0,max||40);
+  if(!fila.length){ENVIO_RODANDO=false;return 0;}
   gsBadge('sync');
   let ok=0,falhou=0;
+  try{
   for(const it of fila){
     let sucesso=false;
     for(let tent=1;tent<=3;tent++){
@@ -2540,6 +2547,7 @@ async function enviarFila(max){
     else{falhou++;}
     await new Promise(r=>setTimeout(r,90));
   }
+  }finally{ENVIO_RODANDO=false;}
   try{localStorage.setItem(LS,xCifrar(JSON.stringify(DB),xChave()));}catch(e){}
   try{localStorage.setItem(LS+'_ultimo_envio',Date.now());}catch(e){}
   /* quantos ainda ficaram pendentes */
