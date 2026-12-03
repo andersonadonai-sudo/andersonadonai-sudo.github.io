@@ -1464,11 +1464,56 @@ function pgEstoque(p){
   </div><div id="estbody"></div>`;
   const b=document.getElementById('estbody');
   if(estTab==='items'){
-    b.innerHTML=`<div class="card"><div class="row search"><input id="q-item" placeholder="🔍 Buscar item..." oninput="drawItems()"><button class="btn" onclick="mItem()">＋ Novo item</button><button class="btn ghost" onclick="openImport()">📥 Importar lista</button></div><div id="items-t"></div></div>`;
+    b.innerHTML=`<div class="card">
+      <div class="row search" style="flex-wrap:wrap;gap:8px">
+        <input id="q-item" value="${esc(estF.q)}" placeholder="🔍 Buscar produto por nome..." oninput="estF.q=this.value;drawItems()" style="flex:1;min-width:180px">
+        <select id="f-st" onchange="estF.st=this.value;drawItems()" style="min-width:140px">
+          <option value="todos"${estF.st==='todos'?' selected':''}>Todos</option>
+          <option value="ok"${estF.st==='ok'?' selected':''}>Só em estoque</option>
+          <option value="comprar"${estF.st==='comprar'?' selected':''}>Precisa comprar</option>
+          <option value="zero"${estF.st==='zero'?' selected':''}>Sem estoque</option>
+        </select>
+        <select id="f-ord" onchange="estF.ord=this.value;drawItems()" style="min-width:150px">
+          <option value="nome"${estF.ord==='nome'?' selected':''}>Nome A-Z</option>
+          <option value="qtd"${estF.ord==='qtd'?' selected':''}>Menor quantidade</option>
+          <option value="valor"${estF.ord==='valor'?' selected':''}>Maior valor em estoque</option>
+          <option value="novo"${estF.ord==='novo'?' selected':''}>Últimos cadastrados</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="mItem()">＋ Novo item</button>
+        <button class="btn ghost" onclick="openImport()">📥 Importar lista</button>
+        <button class="btn ghost" onclick="expEstCSV()">⬇️ Baixar Excel</button>
+        <button class="btn ghost" onclick="expMovCSV()">⬇️ Baixar movimentações</button>
+      </div>
+      <div id="items-t" style="margin-top:10px"></div></div>`;
     drawItems();
   } else if(estTab==='moves'){
-    b.innerHTML=`<div class="card"><h3>🔄 Histórico de movimentações</h3>${DB.moves.length?`<div class="twrap"><table><tr><th>Data</th><th>Tipo</th><th>Item</th><th>Qtd</th><th>Origem</th><th>Quem</th></tr>
-    ${[...DB.moves].reverse().slice(0,80).map(m=>{const it=DB.items.find(i=>i.id===m.itemId)||{name:'(removido)',unit:''};return `<tr><td>${fmtD(m.date)}</td><td>${m.type==='in'?'<span class="pill green">entrada</span>':'<span class="pill red">saída</span>'}</td><td>${esc(it.name)}</td><td>${m.type==='out'?'−':'+'}${m.qty} ${esc(it.unit)}</td><td>${esc(m.osCode||m.note||'—')}</td><td>${esc(m.by||'')}</td></tr>`;}).join('')}</table></div>`:'<div class="empty">Sem movimentações.</div>'}</div>`;
+    const quem=[...new Set((DB.moves||[]).map(m=>m.by).filter(Boolean))].sort();
+    const lm=estMovsFiltradas();
+    const ent=lm.filter(m=>m.type==='in').length, sai=lm.filter(m=>m.type==='out').length;
+    b.innerHTML=`<div class="card"><h3>🔄 Histórico de movimentações</h3>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <input id="m-q" value="${esc(estF.mQ)}" placeholder="🔍 Produto ou observação..." oninput="estF.mQ=this.value;render()" style="flex:1;min-width:160px">
+        <select onchange="estF.mTipo=this.value;render()">
+          <option value="todos"${estF.mTipo==='todos'?' selected':''}>Entradas e saídas</option>
+          <option value="in"${estF.mTipo==='in'?' selected':''}>Só entradas</option>
+          <option value="out"${estF.mTipo==='out'?' selected':''}>Só saídas</option>
+        </select>
+        <select onchange="estF.mQuem=this.value;render()">
+          <option value="todos"${estF.mQuem==='todos'?' selected':''}>Quem: todos</option>
+          ${quem.map(q=>`<option value="${esc(q)}"${estF.mQuem===q?' selected':''}>${esc(q)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:end">
+        <div><label>De</label><input type="date" value="${estF.mDe}" onchange="estF.mDe=this.value;render()"></div>
+        <div><label>Até</label><input type="date" value="${estF.mAte}" onchange="estF.mAte=this.value;render()"></div>
+        <button class="btn ghost sm" onclick="expMovCSV()">⬇️ Baixar Excel</button>
+        ${(estF.mQ||estF.mTipo!=='todos'||estF.mQuem!=='todos'||estF.mDe||estF.mAte)?`<button class="btn ghost sm" onclick="estF.mQ='';estF.mTipo='todos';estF.mQuem='todos';estF.mDe='';estF.mAte='';render()">limpar filtros</button>`:''}
+      </div>
+      <div class="hint" style="margin-top:8px">${lm.length} movimentação(ões) · ${ent} entrada(s) · ${sai} saída(s)</div>
+      ${lm.length?`<div class="twrap"><table><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Origem</th><th>Quem</th></tr>
+      ${lm.slice(0,200).map(m=>{const it=(DB.items||[]).find(i=>i.id===m.itemId)||{name:'(removido)',unit:''};return `<tr><td>${fmtD(m.date)}</td><td>${m.type==='in'?'<span class="pill green">entrada</span>':'<span class="pill red">saída</span>'}</td><td>${esc(it.name)}</td><td>${m.type==='out'?'−':'+'}${m.qty} ${esc(it.unit)}</td><td>${esc(m.osCode||m.note||'—')}</td><td>${esc(m.by||'')}</td></tr>`;}).join('')}</table></div>`:'<div class="empty"><div class="e">🔄</div><b>Nenhuma movimentação com esse filtro</b></div>'}</div>`;
   } else {
     const low=DB.items.filter(i=>i.qty<=i.min);
     b.innerHTML=`<div class="card"><h3>🛒 Lista de compras automática</h3>
@@ -1479,13 +1524,77 @@ function pgEstoque(p){
     :'<div class="empty"><div class="e">✅</div><b>Nada a comprar</b></div>'}</div>`;
   }
 }
+/* ===== baixar planilha (CSV que abre no Excel) ===== */
+function baixarCSV(nome,linhas){
+  try{
+    const escC=c=>{const t=String(c==null?'':c);return /[";\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+    const csv='\ufeff'+linhas.map(l=>l.map(escC).join(';')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=nome;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>{try{URL.revokeObjectURL(a.href);}catch(e){}},4000);
+    toast('📥 Arquivo gerado: '+nome);
+  }catch(e){toast('Não foi possível baixar aqui. Use o computador.',true);}
+}
+/* ===== filtros do estoque ===== */
+let estF={q:'',st:'todos',ord:'nome',mQ:'',mTipo:'todos',mQuem:'todos',mDe:'',mAte:''};
+function estItensFiltrados(){
+  let l=(DB.items||[]).slice();
+  const q=(estF.q||'').trim().toLowerCase();
+  if(q)l=l.filter(i=>(i.name||'').toLowerCase().includes(q));
+  if(estF.st==='ok')l=l.filter(i=>i.qty>i.min);
+  else if(estF.st==='comprar')l=l.filter(i=>i.qty<=i.min&&i.qty>0);
+  else if(estF.st==='zero')l=l.filter(i=>i.qty<=0);
+  if(estF.ord==='qtd')l.sort((a,b)=>a.qty-b.qty);
+  else if(estF.ord==='valor')l.sort((a,b)=>((b.qty||0)*(b.cost||0))-((a.qty||0)*(a.cost||0)));
+  else if(estF.ord==='novo')l.reverse();
+  else l.sort((a,b)=>(a.name||'').localeCompare(b.name||'','pt-BR'));
+  return l;
+}
+function estMovsFiltradas(){
+  let l=(DB.moves||[]).slice().reverse();
+  const q=(estF.mQ||'').trim().toLowerCase();
+  if(q)l=l.filter(m=>{const it=(DB.items||[]).find(i=>i.id===m.itemId)||{};return (it.name||'').toLowerCase().includes(q)||(m.note||'').toLowerCase().includes(q);});
+  if(estF.mTipo!=='todos')l=l.filter(m=>m.type===estF.mTipo);
+  if(estF.mQuem!=='todos')l=l.filter(m=>(m.by||'')===estF.mQuem);
+  if(estF.mDe)l=l.filter(m=>(m.date||'')>=estF.mDe);
+  if(estF.mAte)l=l.filter(m=>(m.date||'')<=estF.mAte);
+  return l;
+}
 function drawItems(){
-  const q=(document.getElementById('q-item')?.value||'').toLowerCase();
-  const list=DB.items.filter(i=>i.name.toLowerCase().includes(q));
-  document.getElementById('items-t').innerHTML=list.length?`<div class="twrap"><table><tr><th>Item</th><th>Qtd</th><th>Mínimo</th><th>Custo un.</th><th>Status</th><th></th></tr>
-  ${list.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td><b>${i.qty}</b> ${esc(i.unit)}</td><td>${i.min}</td><td>${i.cost?BRL(i.cost):'—'}</td><td>${i.qty<=0?'<span class="pill red">sem estoque</span>':i.qty<=i.min?'<span class="pill orange">comprar</span>':'<span class="pill green">ok</span>'}</td>
+  const list=estItensFiltrados();
+  const totVal=list.reduce((a,i)=>a+((i.qty||0)*(i.cost||0)),0);
+  const abaixo=list.filter(i=>i.qty<=i.min).length;
+  const filtroAtivo=(estF.q||'').trim()!==''||estF.st!=='todos';
+  const resumo=`<div class="hint" style="margin-bottom:8px">${list.length} produto(s)${filtroAtivo?' (filtrado)':''} · valor em estoque <b>${BRL(totVal)}</b>${abaixo?` · <b style="color:#C62828">${abaixo} abaixo do mínimo</b>`:''}${filtroAtivo?` · <a href="#" onclick="estF.q='';estF.st='todos';estF.ord='nome';render();return false" style="color:#1565C0;font-weight:700">limpar filtros</a>`:''}</div>`;
+  document.getElementById('items-t').innerHTML=resumo+(list.length?`<div class="twrap"><table><tr><th>Produto</th><th>Qtd</th><th>Mínimo</th><th>Custo un.</th><th>Valor</th><th>Status</th><th></th></tr>
+  ${list.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td><b>${i.qty}</b> ${esc(i.unit)}</td><td>${i.min}</td><td>${i.cost?BRL(i.cost):'—'}</td><td>${i.cost?BRL((i.qty||0)*(i.cost||0)):'—'}</td><td>${i.qty<=0?'<span class="pill red">sem estoque</span>':i.qty<=i.min?'<span class="pill orange">comprar</span>':'<span class="pill green">ok</span>'}</td>
   <td style="white-space:nowrap"><button class="btn ghost green sm" onclick="buyIn('${i.id}',1)">＋</button> <button class="btn ghost sm" onclick="mItem('${i.id}')">✏️</button> <button class="btn ghost red sm" onclick="delItem('${i.id}')">🗑</button></td></tr>`).join('')}</table></div>`
-  :'<div class="empty">Nenhum item.</div>';
+  :`<div class="empty"><div class="e">🔍</div><b>Nenhum produto encontrado</b>${filtroAtivo?'<div style="margin-top:6px">Tente outro nome ou limpe os filtros.</div>':'<div style="margin-top:6px">Cadastre o primeiro item no botão “＋ Novo item”.</div>'}</div>`);
+}
+/* ===== baixar ESTOQUE (respeita os filtros da tela) ===== */
+function expEstCSV(){
+  const l=estItensFiltrados();
+  if(!l.length)return toast('Nada para baixar com esse filtro',true);
+  const d=new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
+  baixarCSV('estoque-mantena-'+d+'.csv',[
+    ['Produto','Unidade','Quantidade','Minimo','Custo unitario (R$)','Valor total (R$)','Status'],
+    ...l.map(i=>[i.name,i.unit||'',i.qty,i.min||0,(i.cost||0).toFixed(2).replace('.',','),((i.qty||0)*(i.cost||0)).toFixed(2).replace('.',','),i.qty<=0?'SEM ESTOQUE':i.qty<=i.min?'COMPRAR':'OK']),
+    [],
+    ['TOTAL','','','','',l.reduce((a,i)=>a+((i.qty||0)*(i.cost||0)),0).toFixed(2).replace('.',','),'']
+  ]);
+}
+/* ===== baixar MOVIMENTACOES (respeita os filtros) ===== */
+function expMovCSV(){
+  const l=estMovsFiltradas();
+  if(!l.length)return toast('Nada para baixar com esse filtro',true);
+  const d=new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
+  baixarCSV('movimentacoes-estoque-'+d+'.csv',[
+    ['Data','Tipo','Produto','Quantidade','Unidade','Origem/OS','Quem lancou'],
+    ...l.map(m=>{const it=(DB.items||[]).find(i=>i.id===m.itemId)||{};return [fmtD(m.date),m.type==='in'?'ENTRADA':'SAIDA',it.name||'(removido)',m.qty,it.unit||'',m.osCode||m.note||'',m.by||''];}),
+  ]);
 }
 function delItem(id){
   const _i=(DB.items||[]).find(x=>x.id===id);
