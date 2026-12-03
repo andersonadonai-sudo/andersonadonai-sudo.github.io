@@ -1077,12 +1077,25 @@ function xRearmarLock(){
   X_INATIVO=setTimeout(()=>{if(ME){ME=null;try{localStorage.removeItem('me');}catch(e){}render();toast('🔒 Bloqueado por inatividade — entre com seu PIN',true);}},X_LOCK_MIN*60*1000);
 }
 ['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>xRearmarLock(),{passive:true}));
+/* Registro de alterações: fica no aparelho E na nuvem (aba AUDITORIA_V2),
+   para você ver quem mudou o quê em qualquer computador. */
 function xAudit(acao,detalhe){
   try{
     DB.audit=DB.audit||[];
-    DB.audit.unshift({q:ME?ME.name:'?',acao,detalhe:(detalhe||'').slice(0,80),quando:new Date().toLocaleString('pt-BR')});
-    DB.audit=DB.audit.slice(0,200);
+    const reg={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      q:ME?ME.name:'?',acao,detalhe:(detalhe||'').slice(0,120),
+      quando:new Date().toLocaleString('pt-BR'),ts:new Date().toISOString()};
+    DB.audit.unshift(reg);
+    DB.audit=DB.audit.slice(0,300);
+    gsPushAudit(reg);
   }catch(e){}
+}
+async function gsPushAudit(r){
+  if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
+  if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return;
+  try{await fetchTimeout(GS_WEBAPP,{method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({sheet:'AUDITORIA_V2',row:[r.id,r.q,r.acao,r.detalhe,r.quando,r.ts]})},12000);}catch(e){}
 }
 /* ===== LOGIN ============ */
 function renderLogin(){
@@ -1633,6 +1646,7 @@ function doBuy(id){
   const q=+document.getElementById('bi-q').value, n=document.getElementById('bi-n').value, c=+document.getElementById('bi-c').value||0;
   if(!q)return toast('Informe a quantidade',true);
   it.qty+=q;DB.moves.unshift({id:uid(),itemId:id,type:'in',qty:q,date:today(),note:n||'compra',by:ME.name});
+  xAudit('Entrada de estoque','+'+q+' '+it.name+(n?' ('+n+')':''));
   if(c>0)DB.fin.unshift({id:uid(),type:'out',cat:'Compra de estoque',desc:`${it.name} ×${q}`,val:c,date:today(),by:ME.name});
   marcarSaldo(id);
   save();closeM(document.querySelector('#bi-q'));render();toast(`+${q} ${it.unit} em ${it.name}`);
@@ -1656,6 +1670,13 @@ function saveItem(id){
        Se o valor digitado difere do saldo, vira um AJUSTE — senão só este
        aparelho ficaria com o número novo e os outros com o antigo. */
     const it=DB.items.find(i=>i.id===id);
+    const antes={name:it.name,unit:it.unit,min:it.min,cost:it.cost};
+    const mud=[];
+    if(antes.name!==data.name)mud.push('nome');
+    if(antes.unit!==data.unit)mud.push('unidade');
+    if(antes.min!==data.min)mud.push('mínimo');
+    if(antes.cost!==data.cost)mud.push('custo');
+    if(mud.length)xAudit('Alterou item de estoque',data.name+' → mudou: '+mud.join(', '));
     const qAntes=+(it.qty||0), qNovo=+data.qty||0;
     /* mudou algum dado do cadastro (fora a quantidade)? */
     const mudouCadastro=(it.name!==data.name)||(it.unit!==data.unit)||(it.min!==data.min)||(it.cost!==data.cost);
@@ -2212,6 +2233,7 @@ function doOut(){
     const it=DB.items.find(i=>i.id===x.itemId);if(!it)return;
     it.qty=Math.max(0,+(it.qty-x.qty).toFixed(2));
     DB.moves.unshift({id:uid(),itemId:x.itemId,type:'out',qty:x.qty,date:today(),osCode:osRef,note,by:ME.name,techId:ME.id});
+    xAudit('Saída de estoque','−'+x.qty+' '+it.name+(osRef?' (OS '+osRef+')':''));
     marcarSaldo(x.itemId);
     if(precisaComprar(it))short.push(it.name);
   });
@@ -2816,6 +2838,29 @@ async function gsPullAll(){
   }catch(e){}
   /* tudo que ja veio da nuvem nao volta para a fila de envio */
   (DB.deletions||[]).forEach(d=>{if(d&&d.id&&d._nuvem===undefined)d._nuvem=1;});
+  /* registro de alterações vindo de outros aparelhos */
+  try{
+    const rA=await gsJsonp('AUDITORIA_V2');
+    if(rA&&rA.rows&&rA.rows.length){
+      const hA=rA.head.map(gsNormCol);
+      const ga=k=>hA.indexOf(k);
+      DB.audit=DB.audit||[];
+      const tem=new Set(DB.audit.map(x=>String(x.id||'')));
+      let novos=0;
+      rA.rows.forEach(r=>{
+        const id=String(r[ga('id')]||'').trim();if(!id||tem.has(id))return;
+        DB.audit.push({id,q:String(r[ga('q')]||''),acao:String(r[ga('acao')]||''),
+          detalhe:String(r[ga('detalhe')]||''),quando:String(r[ga('quando')]||''),
+          ts:String(r[ga('ts')]||'')});
+        tem.add(id);novos++;
+      });
+      if(novos){
+        DB.audit.sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+        DB.audit=DB.audit.slice(0,300);
+        mudou++;
+      }
+    }
+  }catch(e){}
   /* vendas */
   try{
     const r=await gsJsonp('VENDAS_V2');
@@ -2872,30 +2917,38 @@ async function gsPullAll(){
     const h=r.head.map(gsNormCol);
     const g=k=>h.indexOf(k);
     DB.items=DB.items||[];
-    const vistosNovos=new Set();
+    /* O Apps Script não faz UPSERT: cada gravação deixa uma linha NOVA.
+       Então a planilha tem várias linhas do mesmo produto. Vale a ÚLTIMA.
+       Se eu aplicar linha por linha, uma linha antiga pode chegar depois da
+       nova e REVERTER a alteração — era esse o "dado que volta". */
+    const porId=new Map();
+    const dataCriado=r2=>{const s=String(r2||'');const d=Date.parse(s);return isNaN(d)?0:d;};
     r.rows.forEach(r=>{
       const id=String(r[g('id')]||'').trim();if(!id)return;
+      const anterior=porId.get(id);
+      const este=r;
+      /* guarda a versão mais recente: pela data de gravação; sem data, a última da lista */
+      if(!anterior){porId.set(id,este);return;}
+      const dA=dataCriado(anterior[g('criado_em')]), dE=dataCriado(este[g('criado_em')]);
+      if(dE>=dA)porId.set(id,este);
+    });
+    porId.forEach((r,id)=>{
       if((DB.deletions||[]).some(d=>d.id===id))return;
-      const qNuvem=+r[g('qty')]||0;
       const i={id,name:String(r[g('name')]||''),unit:String(r[g('unit')]||''),
-        qty:qNuvem,min:+r[g('min')]||0,cost:+r[g('cost')]||0,_nuvem:1};
+        qty:+r[g('qty')]||0,min:+r[g('min')]||0,cost:+r[g('cost')]||0,_nuvem:1};
       const ix=DB.items.findIndex(x=>x.id===id);
       if(ix<0){
         DB.items.push(i);mudou++;
       }else{
-        const pendente=DB.items[ix]._nuvem===undefined; /* tem alteração local ainda não enviada */
-        const nomeProvisorio=DB.items[ix].name==='(item sincronizando)';
-        if(pendente&&!nomeProvisorio){
-          /* respeita o que este aparelho ainda vai enviar */
-          DB.items[ix].name=i.name;DB.items[ix].unit=i.unit;
-          DB.items[ix].min=i.min;DB.items[ix].cost=i.cost;
+        const local=DB.items[ix];
+        /* se este aparelho tem alteração ainda não enviada, ele manda */
+        if(local._nuvem===undefined&&local.name!=='(item sincronizando)'){
+          local.unit=i.unit;local.cost=i.cost;
         }else{
-          /* planilha manda: nome, unidade, mínimo, custo E quantidade */
-          Object.assign(DB.items[ix],i);
+          Object.assign(local,i);
         }
         mudou++;
       }
-      vistosNovos.add(id);
     });
     /* tira provisórios que nunca viraram item de verdade */
     const antes=DB.items.length;
