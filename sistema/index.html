@@ -1077,7 +1077,7 @@ function xRearmarLock(){
   X_INATIVO=setTimeout(()=>{if(ME){ME=null;try{localStorage.removeItem('me');}catch(e){}render();toast('🔒 Bloqueado por inatividade — entre com seu PIN',true);}},X_LOCK_MIN*60*1000);
 }
 ['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>xRearmarLock(),{passive:true}));
-/* Registro de alterações: fica no aparelho E na nuvem (aba AUDITORIA_V2),
+/* Registro de alterações: fica no aparelho E na nuvem (aba REGISTRO_V2),
    para você ver quem mudou o quê em qualquer computador. */
 function xAudit(acao,detalhe){
   try{
@@ -1095,7 +1095,7 @@ async function gsPushAudit(r){
   if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return;
   try{await fetchTimeout(GS_WEBAPP,{method:'POST',mode:'no-cors',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({sheet:'AUDITORIA_V2',row:[r.id,r.q,r.acao,r.detalhe,r.quando,r.ts]})},12000);}catch(e){}
+    body:JSON.stringify({sheet:'REGISTRO_V2',row:[r.id,r.q,r.acao,r.detalhe,r.quando,r.ts]})},12000);}catch(e){}
 }
 /* ===== LOGIN ============ */
 function renderLogin(){
@@ -2840,7 +2840,7 @@ async function gsPullAll(){
   (DB.deletions||[]).forEach(d=>{if(d&&d.id&&d._nuvem===undefined)d._nuvem=1;});
   /* registro de alterações vindo de outros aparelhos */
   try{
-    const rA=await gsJsonp('AUDITORIA_V2');
+    const rA=await gsJsonp('REGISTRO_V2');
     if(rA&&rA.rows&&rA.rows.length){
       const hA=rA.head.map(gsNormCol);
       const ga=k=>hA.indexOf(k);
