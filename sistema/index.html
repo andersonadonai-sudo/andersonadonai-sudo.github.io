@@ -883,6 +883,18 @@ function load(){
     /* garante os vendedores ALISSON e LEONARDO em quem já usa o sistema */
     if(!d.users.some(u=>u.id==='u8'))d.users.push({id:'u8',name:'ALISSON',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8888'});
     if(!d.users.some(u=>u.id==='u9v'))d.users.push({id:'u9v',name:'LEONARDO',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8899'});
+    /* ===== EQUIPE ATUAL (04/12) =====
+       Estoque: Ana Luiza, Anderson e Sandra. Wilson tem UM login só.
+       Leonardo saiu. Nada é apagado: quem não usa fica "desativado"
+       e continua respondendo pelo histórico das OS antigas. */
+    (d.users||[]).forEach(u=>{
+      if(u.id==='u6'||u.id==='u9v')u.ativo=false;
+      if(u.id==='u2')u.func='Estoque';
+      if(u.id==='u7')u.func='Estoque';
+      if(u.id==='u3')u.func='Diretor';
+      if(u.id==='u9v')u.func='Vendedor (saiu)';
+    });
+    if(!d.users.some(u=>u.id==='u10'))d.users.push({id:'u10',name:'Junia',func:'Vendedora',role:'vend',pin:'1010'});
     return d;}}catch(e){}
   /* SEM dados de exemplo: sistema novo começa vazio (só equipe) — histórico falso nunca mais */
   const u=SEED().users;
@@ -949,14 +961,17 @@ function clientOptions(sel){const cs=[...new Set([...DB.sales.map(s=>s.client),.
 function SEED(){
   const users=[
     {id:'u1',name:'Anderson',func:'Gerente/Gestor',role:'gestor',pin:'1234'},
-    {id:'u2',name:'Ana Luiza',func:'Controle de Estoque',role:'estoque',pin:'2222'},
-    {id:'u3',name:'Wilson',func:'CEO',role:'gestor',pin:'3333'},
+    {id:'u2',name:'Ana Luiza',func:'Estoque',role:'estoque',pin:'2222'},
+    {id:'u3',name:'Wilson',func:'Diretor',role:'gestor',pin:'3333'},
     {id:'u4',name:'Sophia',func:'Financeiro',role:'fin',pin:'4444'},
     {id:'u5',name:'Antonio',func:'Eletricista',role:'colab',pin:'5555'},
-    {id:'u6',name:'Wilson',func:'Montagem',role:'colab',pin:'6666'},
-    {id:'u7',name:'Sandra',func:'Estoque/Orçamento',role:'estoque',pin:'7777',mods:['orc']},
+    /* Wilson duplicado (Montagem) fica desativado: um só login para ele */
+    {id:'u6',name:'Wilson',func:'Montagem',role:'colab',pin:'6666',ativo:false},
+    {id:'u7',name:'Sandra',func:'Estoque',role:'estoque',pin:'7777',mods:['orc']},
     {id:'u8',name:'ALISSON',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8888'},
-    {id:'u9v',name:'LEONARDO',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8899'}
+    /* Leonardo saiu da empresa — mantido só para o histórico antigo */
+    {id:'u9v',name:'LEONARDO',func:'Vendedor (saiu)',role:'vend',pin:'8899',ativo:false},
+    {id:'u10',name:'Junia',func:'Vendedora',role:'vend',pin:'1010'}
   ];
   const U=n=>({'ANTONIO':'u5','CARLOS EDUARDO':'u6','WILSON':'u6'}[n]||'');
   const os=[
@@ -1075,7 +1090,7 @@ function renderLogin(){
   <div class="login"><div class="box">
     <div class="lg"><img src="${LOGO}"><div><b style="font-size:18px">Mantena Solar</b><div style="font-size:12px;color:var(--mut)">Sistema de Gestão</div></div><span class="pill green" style="margin-left:auto">v3.1 · 08/10 14h · Mapa interativo 🛰️</span></div>
     <label>Quem é você?</label>
-    <select id="lg-user">${DB.users.map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.func||'')} (${u.role==='gestor'?'Gestor':u.role==='estoque'?'Estoque':u.role==='fin'?'Financeiro':'Colaborador'})</option>`).join('')}</select>
+    <select id="lg-user">${DB.users.filter(u=>u.ativo!==false).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.func||'')} (${u.role==='gestor'?'Gestor':u.role==='estoque'?'Estoque':u.role==='fin'?'Financeiro':'Colaborador'})</option>`).join('')}</select>
     <div style="text-align:center;margin-top:14px;font-weight:700;font-size:13px;color:var(--mut)">DIGITE SEU PIN</div>
     <div class="pin-dots" id="dots">${'<span></span>'.repeat(4)}</div>
     <div class="pin-pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="pin('${n}')">${n}</button>`).join('')}<button onclick="pin('c')" style="font-size:14px">C</button><button onclick="pin('0')">0</button><button onclick="pin('ok')" style="background:var(--blue);color:#fff;border-color:var(--blue)">✓</button></div>
@@ -1085,6 +1100,7 @@ function pin(k){
   if(k==='c'){pinBuf='';}
   else if(k==='ok'){
     const u=DB.users.find(x=>x.id===document.getElementById('lg-user').value);
+    if(u&&u.ativo===false)return toast('Usuário desativado. Fale com o gestor.',true);
     if(u&&pinBuf===u.pin){ME=u;view=u.id==='u3'?'ceodash':u.role==='gestor'?'dash':u.role==='estoque'?'estdash':u.role==='fin'?'findash':u.role==='vend'?'venddash':'myweek';render();gsPull();gsPullAll();}
     else{toast('PIN incorreto',true);pinBuf='';}
     dots();return;
