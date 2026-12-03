@@ -1301,7 +1301,7 @@ function togMod(uidv,mv,btn){
 
 /* ============ DASHBOARD ============ */
 function pgDash(p){
-  const low=DB.items.filter(i=>i.qty<=i.min);
+  const low=DB.items.filter(precisaComprar);
   const pend=DB.os.filter(o=>o.status==='agendado');
   const wk=weekStart();
   const wkOS=DB.os.filter(o=>o.date>=dstr(wk)&&o.date<dstr(new Date(wk.getTime()+7*864e5)));
@@ -1350,7 +1350,7 @@ function osRow(o){
     <span class="pill ${st}">${o.type}</span></div>`;
 }
 function copyPurchase(){
-  const low=DB.items.filter(i=>i.qty<=i.min);
+  const low=DB.items.filter(precisaComprar);
   const txt='🛒 LISTA DE COMPRAS — MANTENA SOLAR\n\n'+low.map(i=>`• ${i.name}: comprar ${Math.max(i.min-i.qty,Math.ceil(i.min*0.3))} ${i.unit} — atual ${i.qty}${i.unit}, mínimo ${i.min}${i.unit}`).join('\n');
   if(navigator.share){navigator.share({text:txt}).catch(()=>{});}
   else{navigator.clipboard.writeText(txt);toast('Lista copiada!');}
@@ -1369,7 +1369,7 @@ function pgCEO(p){
   const mOut=DB.fin.filter(f=>f.type==='out'&&f.date.startsWith(m)).reduce((a,b)=>a+b.val,0);
   const usinas=DB.sales.filter(x=>x.type==='usina');
   const usinasMes=DB.sales.filter(x=>x.type==='usina'&&x.date.startsWith(m));
-  const low=DB.items.filter(i=>i.qty<=i.min);
+  const low=DB.items.filter(precisaComprar);
   const pend=DB.os.filter(o=>o.status==='agendado');
   const done=DB.os.filter(o=>o.status==='executado');
   const orcPend=(DB.quot||[]).filter(q=>q.status==='pendente');
@@ -1432,7 +1432,7 @@ function pgCEO(p){
 
 /* ============ PAINEL ESTOQUE (perfil estoque) ============ */
 function pgEstDash(p){
-  const low=DB.items.filter(i=>i.qty<=i.min);
+  const low=DB.items.filter(precisaComprar);
   const zero=DB.items.filter(i=>i.qty<=0);
   const outs=[...DB.moves].reverse().filter(m=>m.type==='out');
   p.innerHTML=`
@@ -1460,7 +1460,7 @@ function pgEstoque(p){
   <div class="tabs">
     <button class="${estTab==='items'?'on':''}" onclick="estTab='items';render()">📦 Itens</button>
     <button class="${estTab==='moves'?'on':''}" onclick="estTab='moves';render()">🔄 Movimentações</button>
-    <button class="${estTab==='buy'?'on':''}" onclick="estTab='buy';render()">🛒 Compras (${DB.items.filter(i=>i.qty<=i.min).length})</button>
+    <button class="${estTab==='buy'?'on':''}" onclick="estTab='buy';render()">🛒 Compras (${DB.items.filter(precisaComprar).length})</button>
   </div><div id="estbody"></div>`;
   const b=document.getElementById('estbody');
   if(estTab==='items'){
@@ -1515,7 +1515,7 @@ function pgEstoque(p){
       ${lm.length?`<div class="twrap"><table><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Origem</th><th>Quem</th></tr>
       ${lm.slice(0,200).map(m=>{const it=(DB.items||[]).find(i=>i.id===m.itemId)||{name:'(removido)',unit:''};return `<tr><td>${fmtD(m.date)}</td><td>${m.type==='in'?'<span class="pill green">entrada</span>':'<span class="pill red">saída</span>'}</td><td>${esc(it.name)}</td><td>${m.type==='out'?'−':'+'}${m.qty} ${esc(it.unit)}</td><td>${esc(m.osCode||m.note||'—')}</td><td>${esc(m.by||'')}</td></tr>`;}).join('')}</table></div>`:'<div class="empty"><div class="e">🔄</div><b>Nenhuma movimentação com esse filtro</b></div>'}</div>`;
   } else {
-    const low=DB.items.filter(i=>i.qty<=i.min);
+    const low=DB.items.filter(precisaComprar);
     b.innerHTML=`<div class="card"><h3>🛒 Lista de compras automática</h3>
     <div class="hint">Item entra aqui quando quantidade ≤ mínimo. Sugestão = mínimo − atual (+30% folga).</div>
     ${low.length?`<div class="twrap" style="margin-top:10px"><table><tr><th>Item</th><th>Atual</th><th>Mín</th><th>Unid.</th><th>Sugestão</th><th></th></tr>
@@ -1540,12 +1540,15 @@ function baixarCSV(nome,linhas){
 }
 /* ===== filtros do estoque ===== */
 let estF={q:'',st:'todos',ord:'nome',mQ:'',mTipo:'todos',mQuem:'todos',mDe:'',mAte:''};
+/* Item só entra na lista de compra quando existe um mínimo definido (>0).
+   Sem isso, item sem mínimo cadastrado aparecia como "estoque baixo" à toa. */
+function precisaComprar(i){return (i.min||0)>0 && (i.qty||0)<=(i.min||0);}
 function estItensFiltrados(){
   let l=(DB.items||[]).slice();
   const q=(estF.q||'').trim().toLowerCase();
   if(q)l=l.filter(i=>(i.name||'').toLowerCase().includes(q));
   if(estF.st==='ok')l=l.filter(i=>i.qty>i.min);
-  else if(estF.st==='comprar')l=l.filter(i=>i.qty<=i.min&&i.qty>0);
+  else if(estF.st==='comprar')l=l.filter(i=>precisaComprar(i)&&i.qty>0);
   else if(estF.st==='zero')l=l.filter(i=>i.qty<=0);
   if(estF.ord==='qtd')l.sort((a,b)=>a.qty-b.qty);
   else if(estF.ord==='valor')l.sort((a,b)=>((b.qty||0)*(b.cost||0))-((a.qty||0)*(a.cost||0)));
@@ -1566,11 +1569,11 @@ function estMovsFiltradas(){
 function drawItems(){
   const list=estItensFiltrados();
   const totVal=list.reduce((a,i)=>a+((i.qty||0)*(i.cost||0)),0);
-  const abaixo=list.filter(i=>i.qty<=i.min).length;
+  const abaixo=list.filter(precisaComprar).length;
   const filtroAtivo=(estF.q||'').trim()!==''||estF.st!=='todos';
   const resumo=`<div class="hint" style="margin-bottom:8px">${list.length} produto(s)${filtroAtivo?' (filtrado)':''} · valor em estoque <b>${BRL(totVal)}</b>${abaixo?` · <b style="color:#C62828">${abaixo} abaixo do mínimo</b>`:''}${filtroAtivo?` · <a href="#" onclick="estF.q='';estF.st='todos';estF.ord='nome';render();return false" style="color:#1565C0;font-weight:700">limpar filtros</a>`:''}</div>`;
   document.getElementById('items-t').innerHTML=resumo+(list.length?`<div class="twrap"><table><tr><th>Produto</th><th>Qtd</th><th>Mínimo</th><th>Custo un.</th><th>Valor</th><th>Status</th><th></th></tr>
-  ${list.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td><b>${i.qty}</b> ${esc(i.unit)}</td><td>${i.min}</td><td>${i.cost?BRL(i.cost):'—'}</td><td>${i.cost?BRL((i.qty||0)*(i.cost||0)):'—'}</td><td>${i.qty<=0?'<span class="pill red">sem estoque</span>':i.qty<=i.min?'<span class="pill orange">comprar</span>':'<span class="pill green">ok</span>'}</td>
+  ${list.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td><b>${i.qty}</b> ${esc(i.unit)}</td><td>${i.min}</td><td>${i.cost?BRL(i.cost):'—'}</td><td>${i.cost?BRL((i.qty||0)*(i.cost||0)):'—'}</td><td>${i.qty<=0?'<span class="pill red">sem estoque</span>':precisaComprar(i)?'<span class="pill orange">comprar</span>':'<span class="pill green">ok</span>'}</td>
   <td style="white-space:nowrap"><button class="btn ghost green sm" onclick="buyIn('${i.id}',1)">＋</button> <button class="btn ghost sm" onclick="mItem('${i.id}')">✏️</button> <button class="btn ghost red sm" onclick="delItem('${i.id}')">🗑</button></td></tr>`).join('')}</table></div>`
   :`<div class="empty"><div class="e">🔍</div><b>Nenhum produto encontrado</b>${filtroAtivo?'<div style="margin-top:6px">Tente outro nome ou limpe os filtros.</div>':'<div style="margin-top:6px">Cadastre o primeiro item no botão “＋ Novo item”.</div>'}</div>`);
 }
@@ -1581,7 +1584,7 @@ function expEstCSV(){
   const d=new Date().toLocaleDateString('pt-BR').replace(/\//g,'-');
   baixarCSV('estoque-mantena-'+d+'.csv',[
     ['Produto','Unidade','Quantidade','Minimo','Custo unitario (R$)','Valor total (R$)','Status'],
-    ...l.map(i=>[i.name,i.unit||'',i.qty,i.min||0,(i.cost||0).toFixed(2).replace('.',','),((i.qty||0)*(i.cost||0)).toFixed(2).replace('.',','),i.qty<=0?'SEM ESTOQUE':i.qty<=i.min?'COMPRAR':'OK']),
+    ...l.map(i=>[i.name,i.unit||'',i.qty,i.min||0,(i.cost||0).toFixed(2).replace('.',','),((i.qty||0)*(i.cost||0)).toFixed(2).replace('.',','),i.qty<=0?'SEM ESTOQUE':precisaComprar(i)?'COMPRAR':'OK']),
     [],
     ['TOTAL','','','','',l.reduce((a,i)=>a+((i.qty||0)*(i.cost||0)),0).toFixed(2).replace('.',','),'']
   ]);
@@ -2196,7 +2199,7 @@ function doOut(){
     const it=DB.items.find(i=>i.id===x.itemId);if(!it)return;
     it.qty=Math.max(0,+(it.qty-x.qty).toFixed(2));
     DB.moves.unshift({id:uid(),itemId:x.itemId,type:'out',qty:x.qty,date:today(),osCode:osRef,note,by:ME.name,techId:ME.id});
-    if(it.qty<=it.min)short.push(it.name);
+    if(precisaComprar(it))short.push(it.name);
   });
   save();closeM(document.querySelector('#out-mats'));render();
   toast('Saída registrada!'+(short.length?' ⚠️ Comprar: '+short.join(', '):''));
@@ -4629,7 +4632,7 @@ function viewClosed(mm){
 }
 /* ===== Compras (gestor/CEO) ===== */
 function pgCompras(p){
-  const low=DB.items.filter(i=>i.qty<=i.min);
+  const low=DB.items.filter(precisaComprar);
   p.innerHTML=`
   <div class="grid g4" style="margin-bottom:14px">
     <div class="kpi"><div class="t">🛒 Itens a comprar</div><div class="v ${low.length?'neg':''}">${low.length}</div><div class="s">abaixo do mínimo</div></div>
@@ -5167,7 +5170,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 /* ============ EXPORTAR LISTA DE COMPRAS (DOC/PDF) ============ */
 function purchaseList(){
-  return DB.items.filter(i=>i.qty<=i.min).map(i=>({name:i.name,code:i.code||'',unit:i.unit,qty:i.qty,min:i.min,sug:Math.max(i.min-i.qty,Math.ceil(i.min*0.3))}));
+  return DB.items.filter(precisaComprar).map(i=>({name:i.name,code:i.code||'',unit:i.unit,qty:i.qty,min:i.min,sug:Math.max(i.min-i.qty,Math.ceil(i.min*0.3))}));
 }
 function dl(blob,name){
   const a=document.createElement('a');
