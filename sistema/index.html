@@ -2705,14 +2705,22 @@ async function gsPushNow(){
   if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return 0;
   return enviarFila(40);
 }
-function gsFiladeEnvios(){
+/* O Google Sheets transforma texto que começa com + - = @ em FÓRMULA
+   ("+10 CABO" virava #ERROR!). Um apóstrofo na frente força texto. */
+function gsSafe(v){
+  const t=String(v==null?'':v);
+  return /^[=+\-@]/.test(t) ? "'"+t : t;
+}
+function gsFilaEnvios(){
   const f=[];
   (DB.sales||[]).forEach(v=>{if(!v._nuvem)f.push({sheet:'VENDAS_V2',row:gsRowVenda(v),obj:v});});
   (DB.os||[]).forEach(o=>{if(!o._nuvem)f.push({sheet:'OS_V2',row:gsRowOS(o),obj:o});});
   (DB.items||[]).forEach(i=>{if(!i._nuvem)f.push({sheet:'ITENS_V2',row:gsRowItem(i),obj:i});});
   (DB.moves||[]).forEach(m=>{if(!m._nuvem)f.push({sheet:'MOVES_V2',row:gsRowMove(m),obj:m});});
   (DB.deletions||[]).forEach(d=>{if(!d._nuvem)f.push({sheet:'DELECOES_V2',row:[d.id,d.tipo,d.quando],obj:d});});
-  (DB.audit||[]).forEach(a=>{if(a&&a.id&&!a._nuvem)f.push({sheet:'REGISTRO_V2',row:[a.id,a.q||'',a.acao||'',a.detalhe||'',a.quando||'',a.ts||''],obj:a});});
+  (DB.audit||[]).forEach(a=>{if(a&&a.id&&!a._nuvem)f.push({sheet:'REGISTRO_V2',row:[a.id,a.q||'',a.acao||'',gsSafe(a.detalhe),a.quando||'',a.ts||''],obj:a});});
+  /* limpa as linhas: nome/observação começando com sinal virava fórmula */
+  f.forEach(x=>{x.row=x.row.map((v,i)=>i===0?String(v):(typeof v==='string'?gsSafe(v):v));});
   return f;
 }
 /* envia a fila: cada item só é marcado como enviado APÓS confirmação.
@@ -2746,7 +2754,7 @@ async function enviarFila(max){
   let ok=0,falhou=0;
   try{
     ENVIO_RODANDO=true; ENVIO_DESDE=Date.now();
-    const fila=gsFiladeEnvios().slice(0,max||40);
+    const fila=gsFilaEnvios().slice(0,max||40);
     if(!fila.length){return 0;}
     gsBadge('sync');
     for(const it of fila){
@@ -2773,7 +2781,7 @@ async function enviarFila(max){
   try{localStorage.setItem(LS,xCifrar(JSON.stringify(DB),xChave()));}catch(e){}
   try{localStorage.setItem(LS+'_ultimo_envio',Date.now());}catch(e){}
   let restantes=0;
-  try{restantes=gsFiladeEnvios().length;}catch(e){}
+  try{restantes=gsFilaEnvios().length;}catch(e){}
   gsBadge(restantes?(falhou?'err':'sync'):'ok');
   if(restantes&&ME){
     /* tenta de novo sozinho em 45 s */
