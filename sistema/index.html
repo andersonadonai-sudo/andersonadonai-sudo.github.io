@@ -1471,7 +1471,16 @@ function drawItems(){
   <td style="white-space:nowrap"><button class="btn ghost green sm" onclick="buyIn('${i.id}',1)">＋</button> <button class="btn ghost sm" onclick="mItem('${i.id}')">✏️</button> <button class="btn ghost red sm" onclick="delItem('${i.id}')">🗑</button></td></tr>`).join('')}</table></div>`
   :'<div class="empty">Nenhum item.</div>';
 }
-function delItem(id){if(!confirm('Excluir item e suas movimentações?'))return;DB.items=DB.items.filter(i=>i.id!==id);DB.moves=DB.moves.filter(m=>m.itemId!==id);save();render();toast('Item excluído');}
+function delItem(id){
+  const _i=(DB.items||[]).find(x=>x.id===id);
+  xAudit('Excluiu item de estoque',_i?(_i.name+' ('+(_i.qty||0)+' '+(_i.unit||'')+')'):id);
+  if(!confirm('Excluir item e suas movimentações?'))return;
+  /* avisa a nuvem: sem isso o item voltava no próximo pull dos outros aparelhos */
+  (DB.deletions=DB.deletions||[]).push({id,tipo:'item',quando:new Date().toLocaleString('pt-BR')});
+  DB.items=DB.items.filter(i=>i.id!==id);
+  DB.moves=DB.moves.filter(m=>m.itemId!==id);
+  save();gsPushNow();render();toast('Item excluído em todos os aparelhos');
+}
 function buyIn(id,sug){
   const it=DB.items.find(i=>i.id===id);
   modal(`<div class="mh"><b>📥 Entrada — ${esc(it.name)}</b><button class="x" onclick="closeM(this)">✕</button></div>
