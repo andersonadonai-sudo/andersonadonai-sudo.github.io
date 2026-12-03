@@ -4575,6 +4575,49 @@ async function erpPull(){
       JSON.parse(raw).forEach(o=>{const q=norm(o);if(q){DB.quot.push(q);added++;}});
     }
   }catch(e){}
+  /* fonte 2.5: aba ORCAMENTOS_ERP — é para cá que o ERP manda os orçamentos
+     quando está conectado ao Apps Script. Esta é a fonte que funciona entre
+     computadores diferentes. */
+  try{
+    const rE=await gsJsonp('ORCAMENTOS_ERP');
+    const hE=rE.head.map(gsNormCol);
+    const e=k=>hE.indexOf(k);
+    if(e('numero')>=0){
+      rE.rows.forEach(r=>{
+        const numero=String(r[e('numero')]||'').trim();
+        if(!numero)return;
+        const variacao=String(r[e('variacao')]||'A').trim()||'A';
+        const code=numero+'-'+variacao;
+        if(DB.quot.some(q=>q.code===code))return;
+        DB.quot.push({
+          id:'erp-'+code,
+          date:gsNormDate(r[e('data')])||today(),
+          code,
+          variant:variacao,
+          seller:String(r[e('vendedor')]||''),
+          client:String(r[e('cliente')]||''),
+          contact:String(r[e('contato')]||''),
+          city:String(r[e('cidade')]||''),
+          uf:String(r[e('estado')]||'MG'),
+          doc:String(r[e('documento')]||''),
+          consumo:+r[e('consumo')]||0,
+          kwp:+r[e('kwp')]||0,
+          panels:+r[e('qtdplacas')]||0,
+          panelModel:String(r[e('modeloplacas')]||''),
+          invQty:+r[e('qtdinversores')]||1,
+          invModel:String(r[e('modeloinversores')]||''),
+          kitCost:+r[e('kitfotus')]||0,
+          margin:+r[e('margem')]||0,
+          base:+r[e('base')]||0,
+          impostos:+r[e('impostos')]||0,
+          total:+(+r[e('totalfinal')]||+r[e('totalcliente')]||0),
+          obs:String(r[e('observacoes')]||''),
+          status:'pendente',erp:1
+        });
+        added++;
+      });
+    }
+  }catch(e){console.log('ORCAMENTOS_ERP',e);}
   /* fonte 3: aba HISTORICO da planilha 1axx — ignora linhas antigas de serviço (S...) */
   try{
     const {head,rows}=await gsJsonp('HISTORICO');
