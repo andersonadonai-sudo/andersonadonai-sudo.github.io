@@ -1503,7 +1503,26 @@ function saveItem(id){
   const name=document.getElementById('it-name').value.trim();
   if(!name)return toast('Nome obrigatório',true);
   const data={name,unit:document.getElementById('it-unit').value,qty:+document.getElementById('it-qty').value||0,min:+document.getElementById('it-min').value||0,cost:+document.getElementById('it-cost').value||0};
-  if(id){Object.assign(DB.items.find(i=>i.id===id),data);delete DB.items.find(i=>i.id===id)._nuvem;}
+  if(id){
+    /* EDIÇÃO: a quantidade é controlada por movimentações.
+       Se o valor digitado difere do saldo, vira um AJUSTE — senão só este
+       aparelho ficaria com o número novo e os outros com o antigo. */
+    const it=DB.items.find(i=>i.id===id);
+    const qAntes=+(it.qty||0), qNovo=+data.qty||0;
+    /* mudou algum dado do cadastro (fora a quantidade)? */
+    const mudouCadastro=(it.name!==data.name)||(it.unit!==data.unit)||(it.min!==data.min)||(it.cost!==data.cost);
+    Object.assign(it,data);
+    /* a quantidade NÃO vai no cadastro do item: ela vem das movimentações.
+       Só reenvia o item se o cadastro mudou (senão a planilha ganha linha repetida à toa). */
+    if(mudouCadastro)delete it._nuvem;
+    if(Math.abs(qNovo-qAntes)>0.001){
+      const dif=+(qNovo-qAntes).toFixed(2);
+      it.qty=qAntes; /* aplica pelo registro de movimentação, abaixo */
+      DB.moves.unshift({id:uid(),itemId:it.id,type:dif>0?'in':'out',qty:Math.abs(dif),
+        date:today(),note:'AJUSTE manual do cadastro',by:ME?ME.name:''});
+      it.qty=+(it.qty+(dif>0?Math.abs(dif):-Math.abs(dif))).toFixed(2);
+    }
+  }
   else{DB.items.push({id:uid(),...data});}
   save();gsPushNow();
   closeM(document.querySelector('#it-name'));render();toast('📦 Item salvo e enviado para a nuvem');
