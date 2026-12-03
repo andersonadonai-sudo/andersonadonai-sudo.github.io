@@ -1090,12 +1090,13 @@ function xAudit(acao,detalhe){
     gsPushAudit(reg);
   }catch(e){}
 }
-async function gsPushAudit(r){
-  if(!GS_WEBAPP)GS_WEBAPP=GS_WEBAPP_DEFAULT;
-  if(!GS_WEBAPP||GS_WEBAPP==='__URL_PENDENTE__')return;
-  try{await fetchTimeout(GS_WEBAPP,{method:'POST',mode:'no-cors',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({sheet:'REGISTRO_V2',row:[r.id,r.q,r.acao,r.detalhe,r.quando,r.ts]})},12000);}catch(e){}
+/* o registro entra na mesma fila do resto: se falhar, tenta de novo.
+   (antes ele tentava uma vez e o registro se perdia) */
+function gsPushAudit(r){
+  try{
+    r._nuvem=undefined;            /* pendente */
+    if(typeof gsPushAll==='function')gsPushAll();
+  }catch(e){}
 }
 /* ===== LOGIN ============ */
 function renderLogin(){
@@ -2711,6 +2712,7 @@ function gsFiladeEnvios(){
   (DB.items||[]).forEach(i=>{if(!i._nuvem)f.push({sheet:'ITENS_V2',row:gsRowItem(i),obj:i});});
   (DB.moves||[]).forEach(m=>{if(!m._nuvem)f.push({sheet:'MOVES_V2',row:gsRowMove(m),obj:m});});
   (DB.deletions||[]).forEach(d=>{if(!d._nuvem)f.push({sheet:'DELECOES_V2',row:[d.id,d.tipo,d.quando],obj:d});});
+  (DB.audit||[]).forEach(a=>{if(a&&a.id&&!a._nuvem)f.push({sheet:'REGISTRO_V2',row:[a.id,a.q||'',a.acao||'',a.detalhe||'',a.quando||'',a.ts||''],obj:a});});
   return f;
 }
 /* envia a fila: cada item só é marcado como enviado APÓS confirmação.
@@ -2851,7 +2853,7 @@ async function gsPullAll(){
         const id=String(r[ga('id')]||'').trim();if(!id||tem.has(id))return;
         DB.audit.push({id,q:String(r[ga('q')]||''),acao:String(r[ga('acao')]||''),
           detalhe:String(r[ga('detalhe')]||''),quando:String(r[ga('quando')]||''),
-          ts:String(r[ga('ts')]||'')});
+          ts:String(r[ga('ts')]||''),_nuvem:1});
         tem.add(id);novos++;
       });
       if(novos){
