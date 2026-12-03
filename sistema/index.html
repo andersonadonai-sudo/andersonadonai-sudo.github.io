@@ -1609,6 +1609,16 @@ function delItem(id){
   DB.moves=DB.moves.filter(m=>m.itemId!==id);
   save();gsPushNow();render();toast('Item excluído em todos os aparelhos');
 }
+/* depois de dar entrada/saída, o SALDO do item vai junto para a nuvem.
+   Sem isso a planilha ficava com qty velho e o outro PC via zero. */
+function marcarSaldo(itemId){
+  const it=(DB.items||[]).find(x=>x.id===itemId);
+  if(it)delete it._nuvem;   /* força reenvio de ITENS_V2 */
+}
+function depoisDeMovimentar(itemId){
+  marcarSaldo(itemId);
+  save();gsPushNow();
+}
 function buyIn(id,sug){
   const it=DB.items.find(i=>i.id===id);
   modal(`<div class="mh"><b>📥 Entrada — ${esc(it.name)}</b><button class="x" onclick="closeM(this)">✕</button></div>
@@ -1624,6 +1634,7 @@ function doBuy(id){
   if(!q)return toast('Informe a quantidade',true);
   it.qty+=q;DB.moves.unshift({id:uid(),itemId:id,type:'in',qty:q,date:today(),note:n||'compra',by:ME.name});
   if(c>0)DB.fin.unshift({id:uid(),type:'out',cat:'Compra de estoque',desc:`${it.name} ×${q}`,val:c,date:today(),by:ME.name});
+  marcarSaldo(id);
   save();closeM(document.querySelector('#bi-q'));render();toast(`+${q} ${it.unit} em ${it.name}`);
 }
 function mItem(id){
@@ -1658,6 +1669,7 @@ function saveItem(id){
       DB.moves.unshift({id:uid(),itemId:it.id,type:dif>0?'in':'out',qty:Math.abs(dif),
         date:today(),note:'AJUSTE manual do cadastro',by:ME?ME.name:''});
       it.qty=+(it.qty+(dif>0?Math.abs(dif):-Math.abs(dif))).toFixed(2);
+      marcarSaldo(it.id);
     }
   }
   else{DB.items.push({id:uid(),...data});}
@@ -2039,6 +2051,7 @@ function execOS(id){
     const it=DB.items.find(i=>i.id===mm.itemId);if(!it)return;
     it.qty=Math.max(0,+(it.qty-mm.qty).toFixed(2));
     DB.moves.unshift({id:uid(),itemId:mm.itemId,type:'out',qty:mm.qty,date:today(),osCode:o.code,by:ME.name});
+    marcarSaldo(mm.itemId);
     out.push(`${it.name} −${mm.qty}${it.unit}`);
   });
   o.status='executado';o.executedAt=new Date().toISOString();
@@ -2199,6 +2212,7 @@ function doOut(){
     const it=DB.items.find(i=>i.id===x.itemId);if(!it)return;
     it.qty=Math.max(0,+(it.qty-x.qty).toFixed(2));
     DB.moves.unshift({id:uid(),itemId:x.itemId,type:'out',qty:x.qty,date:today(),osCode:osRef,note,by:ME.name,techId:ME.id});
+    marcarSaldo(x.itemId);
     if(precisaComprar(it))short.push(it.name);
   });
   save();closeM(document.querySelector('#out-mats'));render();
@@ -2807,26 +2821,26 @@ async function gsPullAll(){
       if(ix<0){DB.os.push(o);mudou++;}else{Object.assign(DB.os[ix],o);mudou++;}
     });
   }catch(e){}
-  /* movimentações de estoque: aplica só as novas (nunca repete) */
+  /* movimentações: só HISTÓRICO. O saldo vem da coluna qty de ITENS_V2,
+     que é reenviada a cada movimentação — assim os dois nunca divergem. */
   try{
     const rM=await gsJsonp('MOVES_V2');
     const hM=rM.head.map(gsNormCol);
     const gm=k=>hM.indexOf(k);
     DB.moves=DB.moves||[];
     const jaTem=new Set(DB.moves.map(m=>String(m.id)));
-    let aplicadas=0;
+    let novas=0;
     rM.rows.forEach(r=>{
-      const id=String(r[gm('id')]||'');if(!id||jaTem.has(id))return;
+      const id=String(r[gm('id')]||'').trim();if(!id||jaTem.has(id))return;
       if((DB.deletions||[]).some(d=>d.id===id))return;
-      const mv={id,itemId:String(r[gm('itemid')]||''),type:String(r[gm('type')]||'in'),qty:+r[gm('qty')]||0,date:gsNormDate(r[gm('date')]),note:String(r[gm('note')]||''),by:String(r[gm('by')]||''),techId:String(r[gm('techid')]||''),osCode:String(r[gm('oscode')]||''),_nuvem:1};
-      /* se o item ainda não existe aqui, cria um provisório (vem completo no pull de ITENS_V2) */
-      let it=(DB.items||[]).find(x=>x.id===mv.itemId);
-      if(!it){DB.items=DB.items||[];it={id:mv.itemId,name:'(item sincronizando)',unit:'un',qty:0,min:0,cost:0};DB.items.push(it);}
-      /* aplica no saldo local uma única vez */
-      it.qty=mv.type==='in'?+(it.qty+mv.qty).toFixed(2):Math.max(0,+(it.qty-mv.qty).toFixed(2));
-      DB.moves.push(mv);jaTem.add(id);aplicadas++;mudou++;
+      DB.moves.push({id,itemId:String(r[gm('itemid')]||'').trim(),
+        type:String(r[gm('type')]||'in')==='out'?'out':'in',
+        qty:+r[gm('qty')]||0,date:gsNormDate(r[gm('date')]),
+        note:String(r[gm('note')]||''),by:String(r[gm('by')]||''),
+        techId:String(r[gm('techid')]||''),osCode:String(r[gm('oscode')]||''),_nuvem:1});
+      jaTem.add(id);novas++;mudou++;
     });
-    if(aplicadas)console.log('estoque: '+aplicadas+' movimentação(ões) sincronizada(s)');
+    if(novas)console.log('estoque: '+novas+' movimentação(ões) recebida(s)');
   }catch(e){}
   /* itens */
   try{
@@ -2834,20 +2848,35 @@ async function gsPullAll(){
     const h=r.head.map(gsNormCol);
     const g=k=>h.indexOf(k);
     DB.items=DB.items||[];
+    const vistosNovos=new Set();
     r.rows.forEach(r=>{
-      const id=String(r[g('id')]||'');if(!id)return;
+      const id=String(r[g('id')]||'').trim();if(!id)return;
       if((DB.deletions||[]).some(d=>d.id===id))return;
-      const i={id,name:String(r[g('name')]||''),unit:String(r[g('unit')]||''),min:+r[g('min')]||0,cost:+r[g('cost')]||0,_nuvem:1};
+      const qNuvem=+r[g('qty')]||0;
+      const i={id,name:String(r[g('name')]||''),unit:String(r[g('unit')]||''),
+        qty:qNuvem,min:+r[g('min')]||0,cost:+r[g('cost')]||0,_nuvem:1};
       const ix=DB.items.findIndex(x=>x.id===id);
-      if(ix<0){i.qty=+r[g('qty')]||0;DB.items.push(i);mudou++;}
-      else{
-        /* não sobrescreve o saldo: ele é ajustado pelas movimentações */
-        const qLoc=DB.items[ix].qty;
-        Object.assign(DB.items[ix],i);
-        DB.items[ix].qty=qLoc;
+      if(ix<0){
+        DB.items.push(i);mudou++;
+      }else{
+        const pendente=DB.items[ix]._nuvem===undefined; /* tem alteração local ainda não enviada */
+        const nomeProvisorio=DB.items[ix].name==='(item sincronizando)';
+        if(pendente&&!nomeProvisorio){
+          /* respeita o que este aparelho ainda vai enviar */
+          DB.items[ix].name=i.name;DB.items[ix].unit=i.unit;
+          DB.items[ix].min=i.min;DB.items[ix].cost=i.cost;
+        }else{
+          /* planilha manda: nome, unidade, mínimo, custo E quantidade */
+          Object.assign(DB.items[ix],i);
+        }
         mudou++;
       }
+      vistosNovos.add(id);
     });
+    /* tira provisórios que nunca viraram item de verdade */
+    const antes=DB.items.length;
+    DB.items=DB.items.filter(x=>x.name!=='(item sincronizando)');
+    if(DB.items.length!==antes)mudou++;
   }catch(e){}
   if(mudou){
     DB.items=dedupeUltimo(DB.items);
