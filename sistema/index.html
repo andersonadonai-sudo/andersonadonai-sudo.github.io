@@ -2613,6 +2613,12 @@ function doGet() {
   return ContentService.createTextOutput('Mantena Solar - Web App ativo');
 }`;
 const GS_URL=id=>'https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&sheet=';
+/* cabecalho da planilha vem as vezes com espaco sobrando ("id ") ou acento.
+   Normaliza para o pull nunca falhar por causa disso. */
+function gsNormCol(x){
+  return String(x==null?'':x).replace(/\uFEFF/g,'').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
 const gsParseCSV=txt=>{
   const rows=[];let row=[],cur='',q=false;
   for(let i=0;i<txt.length;i++){const c=txt[i];
@@ -2744,7 +2750,7 @@ async function gsPullAll(){
   /* flag "limpo" na nuvem: um aparelho zerou → todos zeram */
   try{
     const rC=await gsJsonp('CONFIG_V2');
-    const hC=rC.head.map(x=>(x||'').toLowerCase());
+    const hC=rC.head.map(gsNormCol);
     const gc=hC.indexOf('chave'),gv=hC.indexOf('valor');
     rC.rows.forEach(r=>{
       const k=String(r[gc]||''),v=String(r[gv]||'');
@@ -2758,7 +2764,7 @@ async function gsPullAll(){
   /* deletions primeiro: remove localmente o que qualquer aparelho excluiu */
   try{
     const rD=await gsJsonp('DELECOES_V2');
-    const hD=rD.head.map(x=>(x||'').toLowerCase());
+    const hD=rD.head.map(gsNormCol);
     const gi=hD.indexOf('id'),gt2=hD.indexOf('tipo');
     (DB.deletions=DB.deletions||[]);
     rD.rows.forEach(r=>{
@@ -2775,7 +2781,7 @@ async function gsPullAll(){
   /* vendas */
   try{
     const r=await gsJsonp('VENDAS_V2');
-    const h=r.head.map(x=>(x||'').toLowerCase());
+    const h=r.head.map(gsNormCol);
     const g=k=>h.indexOf(k);
     DB.sales=DB.sales||[];
     r.rows.forEach(r=>{
@@ -2789,7 +2795,7 @@ async function gsPullAll(){
   /* OS */
   try{
     const r=await gsJsonp('OS_V2');
-    const h=r.head.map(x=>(x||'').toLowerCase());
+    const h=r.head.map(gsNormCol);
     const g=k=>h.indexOf(k);
     DB.os=DB.os||[];
     r.rows.forEach(r=>{
@@ -2804,7 +2810,7 @@ async function gsPullAll(){
   /* movimentações de estoque: aplica só as novas (nunca repete) */
   try{
     const rM=await gsJsonp('MOVES_V2');
-    const hM=rM.head.map(x=>(x||'').toLowerCase());
+    const hM=rM.head.map(gsNormCol);
     const gm=k=>hM.indexOf(k);
     DB.moves=DB.moves||[];
     const jaTem=new Set(DB.moves.map(m=>String(m.id)));
@@ -2825,7 +2831,7 @@ async function gsPullAll(){
   /* itens */
   try{
     const r=await gsJsonp('ITENS_V2');
-    const h=r.head.map(x=>(x||'').toLowerCase());
+    const h=r.head.map(gsNormCol);
     const g=k=>h.indexOf(k);
     DB.items=DB.items||[];
     r.rows.forEach(r=>{
