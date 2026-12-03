@@ -2668,7 +2668,7 @@ const gsParseCSV=txt=>{
   if(cur!==''||row.length){row.push(cur);if(row.some(x=>x!==''))rows.push(row);}
   return rows;
 };
-const GS_WEBAPP_DEFAULT='https://script.google.com/macros/s/AKfycbydLjleD6kQYHW8GLN_yew5Q0U9cnXn6IBiibNQ0KRKTD-0NYwQ0Y1Hkl3CZm0aOWc/exec';
+const GS_WEBAPP_DEFAULT='https://script.google.com/macros/s/AKfycbwcBdnkYt69itpmvkf31prZfUHzUjejKeARab6hSaTAY0uqCsqtOlsA2V1BtsU35M1Q/exec';
 let GS_WEBAPP=GS_WEBAPP_DEFAULT,GS_ON=true,GS_LAST=0,GS_QUEUE=[];
 function gsHeaders(){return ['id','data','tipo','categoria','descricao','valor','quem','os','cliente','criado_em'];}
 function gsRow(f){return [f.id,f.date,f.type,f.cat,f.desc||'',f.val,f.by||'',f.os||'',f.client||'',new Date().toISOString()];}
