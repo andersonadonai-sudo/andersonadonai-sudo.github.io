@@ -875,7 +875,9 @@ function load(){
   try{let raw=localStorage.getItem(LS);let d=null;
   if(raw){try{d=JSON.parse(raw);}catch(e){try{d=JSON.parse(xCifrar(raw,xChave()));}catch(e2){d=null;}}}
   if(d&&d.items){if(!d.cats)d.cats=SEED().cats;
-    const sa=(d.users||[]).find(x=>x.id==='u7');if(sa&&!Array.isArray(sa.mods))sa.mods=['orc'];
+    const sa=(d.users||[]).find(x=>x.id==='u7');if(sa&&!Array.isArray(sa.mods))sa.mods=SO_ESTOQUE?[]:['orc'];
+    /* MODO SÓ ESTOQUE: ninguém tem módulo extra */
+    if(SO_ESTOQUE)(d.users||[]).forEach(u=>{if(Array.isArray(u.mods))u.mods=[];});
     if(!d.visits)d.visits=[];
     if(!d.metas)d.metas={};
     if(d.reciboSeq===undefined)d.reciboSeq=0;
@@ -967,7 +969,7 @@ function SEED(){
     {id:'u5',name:'Antonio',func:'Eletricista',role:'colab',pin:'5555'},
     /* Wilson duplicado (Montagem) fica desativado: um só login para ele */
     {id:'u6',name:'Wilson',func:'Montagem',role:'colab',pin:'6666',ativo:false},
-    {id:'u7',name:'Sandra',func:'Estoque',role:'estoque',pin:'7777',mods:['orc']},
+    {id:'u7',name:'Sandra',func:'Estoque',role:'estoque',pin:'7777'},
     {id:'u8',name:'ALISSON',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8888'},
     /* Leonardo saiu da empresa — mantido só para o histórico antigo */
     {id:'u9v',name:'LEONARDO',func:'Vendedor (saiu)',role:'vend',pin:'8899',ativo:false},
