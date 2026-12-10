@@ -1,9 +1,11 @@
 /**
- * CARTÃO DE PONTO — Mantena Solar v2.0
+ * CARTÃO DE PONTO — Mantena Solar v2.1
  * Cole TODO este código em script.google.com → Novo projeto → salvar → Implantar.
  *
- * Novidade: cada mês vira uma ABA própria (PONTO 2026-10, PONTO 2026-11...)
- * e a planilha já calcula as horas extras no fim do mês.
+ * - cada mês vira uma ABA própria (PONTO 2026-10, PONTO 2026-11...)
+ * - a aba RESUMO MENSAL calcula horas normais, extra 50%, extra 100%
+ * - com os salários na aba SALARIOS, ela também calcula os valores em R$
+ * Jornada padrão: 44h/semana (8h48/dia) · divisor 220
  */
 
 // 1) COLE AQUI o ID da sua planilha (o trecho entre /d/ e /edit na URL)
@@ -123,15 +125,18 @@ function resumoMes_(mes) {
     porPessoa[nome][dataKey].push({ tipo: tipo, hora: hora });
   });
 
-  var linhas = [['COLABORADOR', 'DIAS TRABALHADOS', 'HORAS NORMAIS', 'EXTRA 50%', 'EXTRA 100%', 'TOTAL', 'FALTAS']];
-  var totalGeral = { dias: 0, norm: 0, e50: 0, e100: 0, tot: 0, faltas: 0 };
+  var salarios = salariosMap_();
+  var div = divisor_();
+  var linhas = [['COLABORADOR', 'SALARIO', 'VALOR/HORA', 'DIAS', 'HORAS NORMAIS', 'EXTRA 50%', 'EXTRA 100%', 'TOTAL HORAS', 'FALTAS', 'R$ EXTRA 50', 'R$ EXTRA 100', 'R$ TOTAL EXTRA', 'R$ DESCONTO FALTA']];
+  var totalGeral = { dias: 0, norm: 0, e50: 0, e100: 0, tot: 0, faltas: 0, r50: 0, r100: 0, rfaltas: 0, folha: 0 };
 
   Object.keys(porPessoa).sort().forEach(function (nome) {
     var dias = porPessoa[nome];
     var norm = 0, e50 = 0, e100 = 0, ndias = 0, faltas = 0;
 
+    var auto = !!salarios['auto:' + nome.trim().toLowerCase()];
     Object.keys(dias).sort().forEach(function (dataKey) {
-      var min = minutosDia_(dias[dataKey]);
+      var min = minutosDia_(dias[dataKey], auto, 60);
       if (min <= 0) return;
       ndias++;
       var td = tipoDia_(dataKey, feriados);
@@ -149,13 +154,31 @@ function resumoMes_(mes) {
     faltas = contarFaltas_(dias, mes, feriados);
 
     var tot = norm + e50 + e100;
-    linhas.push([nome, ndias, hMin_(norm), hMin_(e50), hMin_(e100), hMin_(tot), faltas]);
+    var sal = salarios[nome.trim().toLowerCase()] || 0;
+    var vh = sal ? sal / div : 0;
+    var r50 = (e50 / 60) * vh * 1.5;
+    var r100 = (e100 / 60) * vh * 2;
+    var rFalta = sal ? (sal / 30) * faltas : 0;
+
+    linhas.push([nome, sal || '', sal ? vh.toFixed(2).replace('.', ',') : '',
+      ndias, hMin_(norm), hMin_(e50), hMin_(e100), hMin_(tot), faltas,
+      sal ? r50.toFixed(2).replace('.', ',') : '',
+      sal ? r100.toFixed(2).replace('.', ',') : '',
+      sal ? (r50 + r100).toFixed(2).replace('.', ',') : '',
+      sal ? rFalta.toFixed(2).replace('.', ',') : '']);
+
     totalGeral.dias += ndias; totalGeral.norm += norm;
     totalGeral.e50 += e50; totalGeral.e100 += e100; totalGeral.tot += tot; totalGeral.faltas += faltas;
+    totalGeral.r50 += r50; totalGeral.r100 += r100; totalGeral.rfaltas += rFalta; totalGeral.folha += sal;
   });
 
-  linhas.push(['TOTAL', totalGeral.dias, hMin_(totalGeral.norm), hMin_(totalGeral.e50),
-    hMin_(totalGeral.e100), hMin_(totalGeral.tot), totalGeral.faltas]);
+  linhas.push(['TOTAL', totalGeral.folha.toFixed(2).replace('.', ','), '',
+    totalGeral.dias, hMin_(totalGeral.norm), hMin_(totalGeral.e50),
+    hMin_(totalGeral.e100), hMin_(totalGeral.tot), totalGeral.faltas,
+    totalGeral.r50.toFixed(2).replace('.', ','),
+    totalGeral.r100.toFixed(2).replace('.', ','),
+    (totalGeral.r50 + totalGeral.r100).toFixed(2).replace('.', ','),
+    totalGeral.rfaltas.toFixed(2).replace('.', ',')]);
 
   var shR = ss.getSheetByName(ABA_RESUMO);
   if (!shR) {
@@ -175,12 +198,19 @@ function resumoMes_(mes) {
   // formatação
   var head = shR.getRange(start, 1, 1, linhas[0].length);
   head.setFontWeight('bold').setBackground('#0f1729').setFontColor('#ffffff');
-  shR.getRange(start + 1, 3, linhas.length - 1, 4).setHorizontalAlignment('center');
+  shR.getRange(start + 1, 4, linhas.length - 1, 6).setHorizontalAlignment('center');
   shR.getRange(start + linhas.length - 1, 1, 1, linhas[0].length)
     .setFontWeight('bold').setBackground('#eef2f8');
-  shR.setColumnWidth(1, 180);
-  for (var c = 2; c <= 7; c++) shR.setColumnWidth(c, 120);
+  shR.setColumnWidth(1, 170);
+  for (var c = 2; c <= 13; c++) shR.setColumnWidth(c, 100);
   shR.setFrozenRows(start);
+
+  // linha de fechamento
+  var fRow = start + linhas.length + 1;
+  shR.getRange(fRow, 1).setValue('FECHAMENTO: folha + extras - faltas');
+  shR.getRange(fRow, 2).setValue(((totalGeral.folha + totalGeral.r50 + totalGeral.r100 - totalGeral.rfaltas))
+    .toFixed(2).replace('.', ','));
+  shR.getRange(fRow, 1, 1, 2).setFontWeight('bold').setBackground('#e8f5e9');
 
   // mês a mês: mantém uma aba de resumo por mês também
   try {
@@ -197,11 +227,13 @@ function config_() {
   if (!sh) {
     sh = ss.insertSheet('CONFIG');
     sh.getRange(1, 1).setValue('Horas por semana');
-    sh.getRange(1, 2).setValue(42);
+    sh.getRange(1, 2).setValue(44);
     sh.getRange(2, 1).setValue('Dias úteis por semana');
     sh.getRange(2, 2).setValue(5);
     sh.getRange(3, 1).setValue('Feriados (uma data por linha, AAAA-MM-DD)');
-    sh.getRange(1, 1, 3, 1).setFontWeight('bold');
+    sh.getRange(4, 1).setValue('Divisor mensal (h)');
+    sh.getRange(4, 2).setValue(220);
+    sh.getRange(1, 1, 4, 1).setFontWeight('bold');
     sh.setColumnWidth(1, 300);
   }
   return sh;
@@ -209,16 +241,53 @@ function config_() {
 function cargaSemanal_() {
   try {
     var v = config_().getRange(1, 2).getValue();
-    return Number(v) || 42;
-  } catch (x) { return 42; }
+    return Number(v) || 44;
+  } catch (x) { return 44; }
 }
 function cargaDiariaMin_() {
   try {
     var sem = cargaSemanal_();
     var dias = Number(config_().getRange(2, 2).getValue()) || 5;
     return Math.round(sem * 60 / dias);
-  } catch (x) { return 504; } // 8h24
+  } catch (x) { return 528; } // 8h48 (44h / 5 dias)
 }
+function divisor_() {
+  try { return Number(config_().getRange(4, 2).getValue()) || 220; } catch (x) { return 220; }
+}
+
+/** Aba SALARIOS: coluna A = nome, coluna B = salário mensal */
+function salariosMap_() {
+  var map = {};
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var sh = ss.getSheetByName('SALARIOS');
+    if (!sh) {
+      sh = ss.insertSheet('SALARIOS');
+      sh.getRange(1, 1, 1, 3).setValues([['COLABORADOR', 'SALARIO', 'ALMOCO_AUTO (S/N)']])
+        .setFontWeight('bold').setBackground('#0f1729').setFontColor('#ffffff');
+      var seed = [['Anderson', 5000, 'N'], ['Wilson', 7000, 'N'], ['Sofia', 2200, 'N'],
+        ['Sandra', 2900, 'N'], ['Junia', 1621, 'N'], ['Antônio', 6000, 'S'],
+        ['Graciano', 3000, 'S'], ['Stênio', 1621, 'S'], ['Vitor', 1621, 'S']];
+      sh.getRange(2, 1, seed.length, 3).setValues(seed);
+      sh.setColumnWidth(1, 180);
+      sh.setColumnWidth(2, 120);
+      sh.setColumnWidth(3, 170);
+      sh.getRange(5, 1).setValue('S = trabalha externo, almoço descontado automático (1h)');
+      sh.getRange(5, 1).setFontColor('#666').setFontSize(9);
+    }
+    var ult = sh.getLastRow();
+    if (ult > 1) {
+      sh.getRange(2, 1, ult - 1, 3).getValues().forEach(function (r) {
+        if (!r[0]) return;
+        var k = String(r[0]).trim().toLowerCase();
+        map[k] = Number(r[1]) || 0;
+        map['auto:' + k] = String(r[2] || 'N').trim().toUpperCase().charAt(0) === 'S';
+      });
+    }
+  } catch (x) {}
+  return map;
+}
+
 function feriadosDoMes_(mes) {
   var out = {};
   try {
@@ -254,7 +323,7 @@ function dataParaISO_(v) {
   if (m) return m[0].slice(0, 10);
   return s.slice(0, 10);
 }
-function minutosDia_(batidas) {
+function minutosDia_(batidas, almocoAuto, almocoMin) {
   function ts(r) {
     var p = String(r.hora || '00:00').split(':');
     return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
@@ -265,6 +334,13 @@ function minutosDia_(batidas) {
     if (r.tipo === 'ENTRADA' || r.tipo === 'FIM_ALMOCO') { if (ini === null) ini = ts(r); }
     else if (r.tipo === 'INICIO_ALMOCO' || r.tipo === 'SAIDA') { if (ini !== null) { ms += ts(r) - ini; ini = null; } }
   });
+  // externo que só bateu entrada e saída: desconta o almoço
+  if (almocoAuto) {
+    var temAlmoco = batidas.some(function (r) {
+      return r.tipo === 'INICIO_ALMOCO' || r.tipo === 'FIM_ALMOCO';
+    });
+    if (!temAlmoco && ms > 0) ms = Math.max(0, ms - (almocoMin || 60));
+  }
   return ms;
 }
 function contarFaltas_(dias, mes, feriados) {
