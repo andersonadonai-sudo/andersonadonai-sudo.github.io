@@ -528,6 +528,8 @@ function aplicarPendentes() {
   Object.values(pending.config).forEach((r) => { state.config[r.chave] = r.valor; });
   const dels = new Set(Object.values(pending.delecoes).filter((d) => d.tipo === "item").map((d) => d.id));
   if (dels.size) state.itens = state.itens.filter((i) => !dels.has(i.id));
+  const delsM = new Set(Object.values(pending.delecoes).filter((d) => d.tipo === "move").map((d) => String(d.id)));
+  if (delsM.size) state.moves = state.moves.filter((m) => !delsM.has(String(m.id)));
 }
 async function puxarDados() {
   const url = getUrl();
@@ -540,8 +542,9 @@ async function puxarDados() {
     const dados = await resp.json();
     if (!dados || dados.ok !== true) throw new Error("resposta inválida");
     const dels = new Set((dados.delecoes || []).filter((d) => d.tipo === "item").map((d) => d.id));
+    const delsMove = new Set((dados.delecoes || []).filter((d) => d.tipo === "move").map((d) => String(d.id)));
     state.itens = (dados.itens || []).filter((i) => i && i.id && !dels.has(i.id)).map(normalItem);
-    state.moves = (dados.moves || []).filter((m) => m && m.id).map(normalMove);
+    state.moves = (dados.moves || []).filter((m) => m && m.id && !delsMove.has(String(m.id))).map(normalMove);
     state.delecoes = dados.delecoes || [];
     state.registro = dados.registro || [];
     state.config = {};
@@ -647,9 +650,10 @@ function badgeTipo(t) { return '<span class="badge b-' + t + '">' + TIPO_LABEL[t
 function sinalQtd(m) { if (m.type === "in") return "+" + fmtQ(m.qty); if (m.type === "ajuste") return (m.qty >= 0 ? "+" : "") + fmtQ(m.qty); return "−" + fmtQ(m.qty); }
 function tabelaMoves(lista) {
   if (!lista.length) return '<div class="vazio">Nenhuma movimentação encontrada.</div>';
-  let h = "<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class='n'>Quantidade</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th></tr></thead><tbody>";
+  const podeApagar = typeof usuario !== "undefined" && usuario && usuario.role === "gestor";
+  let h = "<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class='n'>Quantidade</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th>" + (podeApagar ? "<th></th>" : "") + "</tr></thead><tbody>";
   lista.forEach((m) => {
-    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td></tr>";
+    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td>" + (podeApagar ? "<td class='sem-rotulo'><button class='btn perigo mini' data-apagar-move='" + m.id + "'>Apagar</button></td>" : "") + "</tr>";
   });
   return h + "</tbody></table>";
 }
@@ -796,6 +800,32 @@ function excluirItem(id) {
   enqueue({ delecoes: [del], registro: [reg] });
   toast("Item excluído: " + it.name);
   renderItens();
+}
+
+function excluirMove(id) {
+  if (!ehGestor()) { toast("Só o gestor pode apagar lançamentos."); return; }
+  const ix = state.moves.findIndex((m) => m.id === id);
+  if (ix < 0) return;
+  const m = state.moves[ix];
+  const it = itemPorId(m.itemid);
+  const nome = it ? it.name : "(item excluído)";
+  if (!confirm("Apagar este lançamento?\n\n" + fmtData(m.date) + " · " + nome + " · " + TIPO_LABEL[m.type] + " " + sinalQtd(m) + "\n\nO efeito dele será desfeito no saldo do produto.")) return;
+  if (it) {
+    if (m.type === "in") it.qty -= m.qty;
+    else if (m.type === "out" || m.type === "perda") it.qty += m.qty;
+    else if (m.type === "ajuste") it.qty -= m.qty;
+  }
+  state.moves.splice(ix, 1);
+  const desc = TIPO_LABEL[m.type] + " " + sinalQtd(m) + " " + nome + " (" + fmtData(m.date) + ", lançado por " + (m.by || "?") + ")";
+  const reg = registrar("Apagou lançamento", desc);
+  const del = { id: m.id, tipo: "move", nome: desc, quando: new Date().toISOString() };
+  state.delecoes.push(del);
+  enqueue({ itens: it ? [it] : [], delecoes: [del], registro: [reg] });
+  toast("Lançamento apagado.");
+  if (viewAtual === "lancamentos") renderLancamentos();
+  if (viewAtual === "inicio") renderInicio();
+  if (viewAtual === "itens") renderItens();
+  if (viewAtual === "relatorios") renderRelatorios();
 }
 
 function abrirMoveForm(tipo) {
@@ -1122,6 +1152,10 @@ function ligarEventos() {
     const ed = ev.target.closest("[data-editar]"), ex = ev.target.closest("[data-excluir]");
     if (ed) abrirItemForm(itemPorId(ed.getAttribute("data-editar")));
     if (ex) excluirItem(ex.getAttribute("data-excluir"));
+  });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-apagar-move]");
+    if (b) excluirMove(b.getAttribute("data-apagar-move"));
   });
   $("itens-lista").addEventListener("change", (ev) => {
     const sel = ev.target.closest("select[data-cat]");
