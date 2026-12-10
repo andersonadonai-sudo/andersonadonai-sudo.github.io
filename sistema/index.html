@@ -58,6 +58,21 @@
   .card .rot { font-weight: 700; font-size: 15.5px; color: #5a6b7f; text-transform: uppercase; letter-spacing: .3px; }
   .card .num { font-size: 42px; font-weight: 800; line-height: 1.1; color: #102a50; }
   .card .det { font-size: 14.5px; color: #66788e; margin-top: 2px; }
+  .card[data-ir] { cursor: pointer; }
+  .card[data-ir]:active { transform: scale(.98); }
+  .card .abre { font-size: 13px; font-weight: 700; color: #0b5ed7; margin-top: 6px; }
+  .graf { display: flex; align-items: flex-end; gap: 6px; height: 158px; }
+  .graf .dia { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .graf .barras { display: flex; align-items: flex-end; gap: 3px; height: 112px; }
+  .graf .barra { width: 15px; border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
+  .graf .barra.ent { background: #1d9e75; }
+  .graf .barra.sai { background: #e4572e; }
+  .graf .barra b { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 11.5px; color: #33475e; white-space: nowrap; }
+  .graf .dlab { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: #5b6b80; }
+  .graf-legenda { display: flex; gap: 18px; margin-top: 10px; font-size: 14px; font-weight: 700; color: #33475e; }
+  .graf-legenda .bol { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; }
+  .graf-legenda .bol.ent { background: #1d9e75; }
+  .graf-legenda .bol.sai { background: #e4572e; }
   .card.destaque { grid-column: span 2; background: #fff4f2; border: 2.5px solid #e5534b; }
   .card.destaque .rot { color: #b3261e; font-size: 17px; }
   .card.destaque .num { font-size: 58px; color: #b3261e; }
@@ -260,25 +275,29 @@
       <!-- INÍCIO -->
       <section id="view-inicio" class="view">
         <div class="cards">
-          <div class="card destaque">
+          <div class="card destaque" data-ir="compras">
             <div class="rot">🛒 Precisa comprar</div>
             <div class="num" id="c-comprar">0</div>
             <div class="det" id="c-comprar-det">—</div>
+            <div class="abre">Toque para ver a lista ›</div>
           </div>
-          <div class="card">
+          <div class="card" data-ir="itens">
             <div class="rot">📦 Itens cadastrados</div>
             <div class="num" id="c-itens">0</div>
             <div class="det" id="c-itens-det">—</div>
+            <div class="abre">Toque para ver os itens ›</div>
           </div>
-          <div class="card">
+          <div class="card" data-ir="itens">
             <div class="rot">💰 Valor em estoque</div>
             <div class="num" id="c-valor" style="font-size:32px;padding-top:8px;">R$ 0,00</div>
             <div class="det" id="c-valor-det">—</div>
+            <div class="abre">Toque para ver os itens ›</div>
           </div>
-          <div class="card largo">
+          <div class="card largo" data-ir="lancamentos">
             <div class="rot">🔄 Movimentações hoje</div>
             <div class="num" id="c-hoje">0</div>
             <div class="det" id="c-hoje-det">—</div>
+            <div class="abre">Toque para ver os lançamentos ›</div>
           </div>
         </div>
 
@@ -290,6 +309,13 @@
           <button class="acao novo" data-acao="novo"><span class="ico">＋</span>Novo item</button>
           <button class="acao compras" data-acao="compras"><span class="ico">🛒</span>Compras</button>
           <button class="acao relatorios" data-acao="relatorios"><span class="ico">📊</span>Relatórios</button>
+        </div>
+
+        <h2 class="secao">📊 Movimentação dos últimos 7 dias</h2>
+        <div class="caixa" style="padding:16px;">
+          <div id="graf-resumo" style="font-size:16.5px;font-weight:700;margin-bottom:12px;">—</div>
+          <div id="graf7" class="graf"></div>
+          <div class="graf-legenda"><span><i class="bol ent"></i>Entradas</span><span><i class="bol sai"></i>Saídas</span></div>
         </div>
 
         <h2 class="secao">🔄 Últimas movimentações</h2>
@@ -697,7 +723,22 @@ function renderInicio() {
   const hj = hoje();
   const deHoje = state.moves.filter((m) => m.date === hj);
   $("c-hoje").textContent = deHoje.length;
-  $("c-hoje-det").textContent = deHoje.filter((m) => m.type === "in").length + " entrada(s) hoje";
+  const entH = deHoje.filter((m) => m.type === "in").reduce((s, m) => s + m.qty, 0);
+  const saiH = deHoje.filter((m) => m.type === "out" || m.type === "perda").reduce((s, m) => s + Math.abs(m.qty), 0);
+  $("c-hoje-det").textContent = "Entraram " + fmtQ(entH) + " · Saíram " + fmtQ(saiH);
+  /* gráfico dos últimos 7 dias */
+  const tot7 = (qual, d) => state.moves.filter((m) => m.date === d && ((qual === "in" && m.type === "in") || (qual === "out" && (m.type === "out" || m.type === "perda")))).reduce((s, m) => s + Math.abs(m.qty), 0);
+  const dias = [];
+  for (let k = 6; k >= 0; k--) dias.push(diasAtras(k));
+  const serie = dias.map((d) => ({ d: d, ent: tot7("in", d), sai: tot7("out", d) }));
+  const maxV = Math.max(1, ...serie.map((x) => Math.max(x.ent, x.sai)));
+  const nomesDia = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  $("graf7").innerHTML = serie.map((x) => {
+    const dt = new Date(x.d + "T12:00:00");
+    const lab = x.d === hj ? "hoje" : nomesDia[dt.getDay()];
+    return "<div class='dia'><div class='barras'><div class='barra ent' style='height:" + Math.max(2, Math.round((x.ent / maxV) * 100)) + "%'><b>" + (x.ent > 0 ? fmtQ(x.ent) : "") + "</b></div><div class='barra sai' style='height:" + Math.max(2, Math.round((x.sai / maxV) * 100)) + "%'><b>" + (x.sai > 0 ? fmtQ(x.sai) : "") + "</b></div></div><div class='dlab'>" + lab + " " + fmtData(x.d).slice(0, 5) + "</div></div>";
+  }).join("");
+  $("graf-resumo").textContent = "Hoje: entraram " + fmtQ(entH) + " · saíram " + fmtQ(saiH) + " — Nos últimos 7 dias saíram " + fmtQ(serie.reduce((s, x) => s + x.sai, 0)) + " no total";
   aplicarFiltrosInicio();
 }
 function aplicarFiltrosInicio() {
@@ -1195,6 +1236,7 @@ function renderConfig() {
 /* ------------------------- EVENTOS ------------------------- */
 function ligarEventos() {
   $("menu").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-view]"); if (b) mostrarView(b.getAttribute("data-view")); });
+  document.querySelectorAll(".card[data-ir]").forEach((c) => { c.addEventListener("click", () => mostrarView(c.getAttribute("data-ir"))); });
   $("btn-sair").addEventListener("click", sair);
   $("btn-atualizar").addEventListener("click", async () => { await puxarDados(); mostrarView(viewAtual); toast("Dados atualizados da nuvem."); });
   $("btn-retentar").addEventListener("click", flush);
