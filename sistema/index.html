@@ -1651,8 +1651,29 @@ function estSalvarPref() {
 const EST_CATS_FIXAS = ['Painéis', 'Inversores', 'Cabos', 'Disjuntores', 'Estrutura',
   'Conectores', 'Ferramentas', 'EPI', 'Quadros', 'Outros'];
 
+
+/* ===== categorização automática pelo nome =====
+   Itens que vieram da planilha não têm categoria. Em vez de pedir para
+   digitar em 100 itens, o sistema deduz pelo nome — e você ajusta se errar. */
+const EST_REGRAS_CAT = [
+  [/PAINEL|PLACA|M[OÓ]DULO|LONGI|JINKO|TRINA|CANADIAN/i, 'Painéis'],
+  [/INVERSOR|GROWATT|DEYE|SUNGROW|SOLIS|GOODWE|AUXSOL|MICROINV/i, 'Inversores'],
+  [/CABO|FLEX|RIGID|RAMAL|CONDUL/i, 'Cabos'],
+  [/DISJUNTOR|DPS|BREAKER/i, 'Disjuntores'],
+  [/ESTRUTURA|PERFIL|AL[ÇC]A|PARAFUSO|BROCANTE|CHUMBADOR|BUCHA|PORCA|ARRUELA/i, 'Estrutura'],
+  [/CONECTOR|MC4|TERMINAL|KS|AGULHA|OLHAL|HASTE/i, 'Conectores'],
+  [/BROCA|DISCO|SERRA|TRENA|MARTELO|CHAVE|ALICATE|FURADEIRA|ESMERILH/i, 'Ferramentas'],
+  [/LUVA|OC[UÚ]LOS|OCULOS|CAPACETE|M[ÁA]SCARA|MASCARA|EPI|MANTA|BOTA/i, 'EPI'],
+  [/QUADRO|CAIXA|CONDULETE|PASSAGEM/i, 'Quadros'],
+];
+function estCategoriaAuto(nome) {
+  const n = String(nome || '');
+  for (const [re, cat] of EST_REGRAS_CAT) if (re.test(n)) return cat;
+  return 'Outros';
+}
+
 function estCategorias() {
-  const usadas = [...new Set((DB.items || []).map(i => i.cat).filter(Boolean))];
+  const usadas = [...new Set((DB.items || []).map(i => i.cat || estCategoriaAuto(i.name)).filter(Boolean))];
   return [...new Set([...EST_CATS_FIXAS, ...usadas])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
 
@@ -1867,7 +1888,7 @@ function estItens() {
       (i.cat || '').toLowerCase().includes(q) ||
       (i.forn || '').toLowerCase().includes(q));
   }
-  if (EST.cat !== 'todas') l = l.filter(i => (i.cat || 'Outros') === EST.cat);
+  if (EST.cat !== 'todas') l = l.filter(i => (i.cat || estCategoriaAuto(i.name)) === EST.cat);
   if (EST.status === 'ok') l = l.filter(i => estStatus(i) === 'ok');
   else if (EST.status === 'baixo') l = l.filter(i => estStatus(i) === 'baixo');
   else if (EST.status === 'zerado') l = l.filter(i => estStatus(i) === 'zerado');
@@ -1975,7 +1996,7 @@ function estDesenhaItens() {
       const st = estStatus(i);
       return `<tr>
       <td><b>${esc(i.name)}</b>${i.code ? `<div style="font-size:11px;color:#8494A0">${esc(i.code)}</div>` : ''}</td>
-      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(i.cat || '—')}</td>
+      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(i.cat || estCategoriaAuto(i.name))}</td>
       <td data-l="Saldo"><b style="font-size:15px">${estSaldo(i)}</b> <span style="font-size:11px;color:#8494A0">${esc(i.unit || '')}</span></td>
       <td data-l="Mínimo">${i.min || 0}</td>
       <td data-l="Custo">${i.cost ? BRL(i.cost) : '—'}</td>
@@ -2327,7 +2348,7 @@ function estRelGiro(alvo) {
 function estRelValor(alvo) {
   const por = {};
   (DB.items || []).forEach(i => {
-    const c = i.cat || 'Outros';
+    const c = i.cat || estCategoriaAuto(i.name);
     por[c] = por[c] || { qtd: 0, valor: 0, itens: 0 };
     por[c].qtd += estSaldo(i);
     por[c].valor += estValor(i);
