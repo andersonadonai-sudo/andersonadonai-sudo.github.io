@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorial — Controle de Estoque Mantena Solar</title>
+<style>
+  :root{--azul:#0D47A1;--verde:#2E7D32;--lar:#E65100;--verm:#C62828;
+        --lin:#E3E8EC;--txt:#1A2733;--mut:#5A6B78}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       color:var(--txt);background:#F5F7F9;line-height:1.55;-webkit-text-size-adjust:100%}
+  .wrap{max-width:820px;margin:0 auto;padding:0 16px 60px}
+  header{background:linear-gradient(135deg,#0D47A1,#1565C0);color:#fff;padding:28px 16px 24px;margin-bottom:20px}
+  header .in{max-width:820px;margin:0 auto}
+  header h1{margin:0 0 4px;font-size:23px;line-height:1.25}
+  header p{margin:0;opacity:.9;font-size:14px}
+  header a{color:#fff;font-weight:700}
+  h2{font-size:19px;color:var(--azul);margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--lin)}
+  h3{font-size:15.5px;margin:18px 0 6px}
+  p,li{font-size:14.5px}
+  .card{background:#fff;border:1px solid var(--lin);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .big{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+  .big a{flex:1;min-width:180px;display:block;background:#fff;border:1px solid var(--lin);
+    border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--txt)}
+  .big a b{display:block;color:var(--azul);font-size:15px;margin-bottom:2px}
+  .big a span{font-size:12.5px;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th{background:#EEF3F8;text-align:left;padding:8px;font-size:12px;text-transform:uppercase;
+     letter-spacing:.3px;color:#37474F;border-bottom:2px solid var(--lin)}
+  td{padding:8px;border-bottom:1px solid var(--lin);vertical-align:top}
+  code{background:#EEF1F4;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .tip{background:#E8F5E9;border-left:4px solid var(--verde);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:13.5px}
+  .warn{background:#FFF3E0;border-left:4px solid var(--lar);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:13.5px}
+  .step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+  .step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;
+           display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .step div{font-size:14px}
+  ol,ul{padding-left:20px}
+  .foot{margin-top:36px;padding-top:14px;border-top:1px solid var(--lin);
+        font-size:12px;color:var(--mut);text-align:center}
+  @media print{header{background:#0D47A1!important;-webkit-print-color-adjust:exact}
+    body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Controle de Estoque — Mantena Solar</h1>
+  <p>Tutorial atualizado em 10/12/2026 · v3.0</p>
+</div></header>
+
+<div class="wrap">
+
+<div class="big">
+  <a href="https://spoo.me/mantena-sistema"><b>📦 Abrir o sistema</b><span>spoo.me/mantena-sistema</span></a>
+  <a href="https://docs.google.com/spreadsheets/d/1axxLSXpsTIw1eq_eZzx3dPR_Q0KBk_ys7-ONa5oFBBQ/edit" target="_blank" rel="noopener"><b>📊 Abrir a planilha</b><span>onde os dados ficam salvos</span></a>
+</div>
+
+<h2>1. Como entrar</h2>
+<p>Abra o link em qualquer aparelho — celular, computador, tablet ou notebook. Escolha seu nome e digite o PIN.</p>
+<table>
+  <tr><th>Pessoa</th><th>PIN</th><th>Pode lançar?</th></tr>
+  <tr><td>Anderson</td><td>1234</td><td>Sim (gestor)</td></tr>
+  <tr><td>Ana Luiza</td><td>2222</td><td>Sim (estoque)</td></tr>
+  <tr><td>Sandra</td><td>7777</td><td>Só consulta</td></tr>
+  <tr><td>Wilson (Diretor)</td><td>3333</td><td>Só consulta</td></tr>
+</table>
+<div class="tip"><b>Por que abre em qualquer aparelho?</b> Tudo que você lança vai para a planilha do Google.
+Se lançar no celular e depois abrir no PC, o item está lá com o saldo certo. Testado: lançado por Ana no celular, Anderson abriu no PC e viu.</div>
+
+<h2>2. As 4 abas</h2>
+<table>
+  <tr><th>Aba</th><th>Para que serve</th></tr>
+  <tr><td><b>📦 Itens</b></td><td>Lista de todos os produtos com saldo, mínimo, custo e status. Aqui você cadastra e pesquisa.</td></tr>
+  <tr><td><b>🔄 Movimentações</b></td><td>Todo histórico: entrou, saiu, ajustou. Com filtros de data, tipo, produto, usina e quem lançou.</td></tr>
+  <tr><td><b>🛒 Comprar</b></td><td>O que está faltando ou abaixo do mínimo, com a quantidade sugerida de compra.</td></tr>
+  <tr><td><b>📊 Relatórios</b></td><td>Seis relatórios prontos para imprimir.</td></tr>
+</table>
+
+<h2>3. Lançar entrada (chegou material)</h2>
+<div class="step"><div class="n">1</div><div>Toque em <b>📥 Entrada</b> (no Início ou na aba Itens).</div></div>
+<div class="step"><div class="n">2</div><div>Escolha o produto, digite a quantidade. Se quiser, informe o custo unitário e a nota fiscal.</div></div>
+<div class="step"><div class="n">3</div><div>Confira a prévia: <i>“Saldo atual 25 → depois 35”</i>. Toque em <b>Confirmar entrada</b>.</div></div>
+<div class="tip">O custo digitado aqui fica salvo no item. A partir dele o sistema calcula o <b>valor em estoque</b>.</div>
+
+<h2>4. Lançar saída (usou material)</h2>
+<div class="step"><div class="n">1</div><div>Toque em <b>📤 Saída</b>.</div></div>
+<div class="step"><div class="n">2</div><div>Escolha o produto, a quantidade e o <b>motivo</b>: uso em obra, perda/avaria ou devolução ao fornecedor.</div></div>
+<div class="step"><div class="n">3</div><div>No campo <b>Usina / OS / cliente</b>, digite onde foi usado (ex.: <code>USINA JARLENE</code>). O sistema sugere as que você já usou.</div></div>
+<div class="step"><div class="n">4</div><div>Confira a prévia e confirme. Se o saldo for ficar negativo, ele avisa antes.</div></div>
+<div class="warn">A saída é o que alimenta os relatórios. Sem saída lançada, o sistema não sabe o que está faltando nem o que está parado.</div>
+
+<h2>5. Ajuste de inventário (contagem física)</h2>
+<p>Use quando a prateleira não bate com o sistema. Você informa <b>quanto contou de verdade</b> e o sistema registra a diferença sozinho.</p>
+<p><b>⚖️ Ajuste de inventário</b> → escolha o produto → digite o saldo contado → confirme. Ele mostra: <i>“Sistema 12 · contado 10 → diferença −2”</i>.</p>
+
+<h2>6. Pesquisar (filtros)</h2>
+<h3>Na aba Itens</h3>
+<ul>
+  <li><b>Busca livre</b> — nome, código, categoria ou fornecedor.</li>
+  <li><b>Categoria</b> — só cabos, só ferramentas, etc.</li>
+  <li><b>Status</b> — ✅ tem · ⚠️ abaixo do mínimo · ⛔ zerado · ❌ negativo.</li>
+  <li><b>Ordem</b> — nome, menor quantidade, maior valor, mais saída ou últimos cadastrados.</li>
+</ul>
+<h3>Na aba Movimentações</h3>
+<ul>
+  <li><b>Data</b> — de … até …</li>
+  <li><b>Tipo</b> — entradas, saídas, perdas, devoluções ou ajustes</li>
+  <li><b>Quem lançou</b> — uma pessoa específica</li>
+  <li><b>Usina/OS</b> — o destino da saída</li>
+  <li><b>Busca</b> — produto, usina ou texto da observação</li>
+</ul>
+
+<h2>7. Lista de compras</h2>
+<p>A aba <b>🛒 Comprar</b> mostra o que está <b>zerado</b> ou <b>abaixo do mínimo</b>. A quantidade sugerida cobre o mínimo + 30 dias de consumo.</p>
+<p>Na coluna <b>Cobertura</b> você vê quantos dias o saldo ainda dura. <b>“em falta”</b> quer dizer que acabou.</p>
+<p>Tem um campo de busca no topo: digite o nome e veja na hora se aquele produto está em falta.</p>
+<div class="tip">Três botões para levar a lista: <b>🖨️ Imprimir lista</b> (papel, com quadradinho para marcar o que já comprou) · <b>📋 Copiar p/ WhatsApp</b> (manda para o fornecedor) · <b>⬇️ Baixar Excel</b>.</div>
+
+<h2>8. Relatórios e impressão</h2>
+<p>Na aba <b>📊 Relatórios</b>, seis opções — todas com botão verde <b>🖨️ Imprimir</b>:</p>
+<table>
+  <tr><th>Relatório</th><th>O que mostra</th></tr>
+  <tr><td><b>Todas as movimentações</b></td><td>O histórico completo com os filtros que você escolheu na aba Movimentações.</td></tr>
+  <tr><td><b>Resumo do mês</b></td><td>Quantas entradas e saídas, <b>por pessoa</b> e os <b>produtos mais usados</b> no período.</td></tr>
+  <tr><td><b>Histórico de um produto</b></td><td>Tudo que entrou e saiu daquele produto, com o saldo correndo do lado (ficha do item).</td></tr>
+  <tr><td><b>Lista de compras</b></td><td>O que comprar, agrupado por categoria, com quadradinho para marcar.</td></tr>
+  <tr><td><b>O que está faltando</b></td><td>Produtos zerados que <b>já tiveram saída</b> — quer dizer que faltaram de verdade.</td></tr>
+  <tr><td><b>O que não sai</b></td><td>Com saldo mas sem saída há mais de 60 dias: dinheiro parado na prateleira.</td></tr>
+</table>
+<p><b>Como imprimir:</b> toque no botão verde 🖨️. Abre a folha já montada em A4, com o cabeçalho da Mantena e o CNPJ. Se aparecer o aviso de pop-up bloqueado, permita pop-ups para este site.</p>
+<div class="tip"><b>Imprimir pelo celular:</b> na tela de impressão do celular, escolha <b>“Salvar como PDF”</b> se quiser mandar por WhatsApp em vez de imprimir no papel.</div>
+
+<h2>9. Onde os dados ficam salvos</h2>
+<p>Tudo vai para a planilha do Google <b>“Mantena Solar — Estoque”</b>. Ela tem 6 abas:</p>
+<table>
+  <tr><th>Aba</th><th>O que guarda</th></tr>
+  <tr><td><code>ITENS_V2</code></td><td>Cada produto e o saldo atual</td></tr>
+  <tr><td><code>MOVES_V2</code></td><td>Toda movimentação (entrada, saída, ajuste)</td></tr>
+  <tr><td><code>DELECOES_V2</code></td><td>Itens excluídos</td></tr>
+  <tr><td><code>CONFIG_V2</code></td><td>Configurações</td></tr>
+  <tr><td><code>CATEGORIAS</code></td><td>Categorias dos produtos</td></tr>
+  <tr><td><code>REGISTRO_V2</code></td><td>Quem fez o quê e quando</td></tr>
+</table>
+<p>O link da planilha também está dentro do sistema, na aba <b>⚙️ Configurações</b>.</p>
+<div class="warn"><b>Não apague nem renomeie as abas.</b> O sistema procura por esses nomes. Se apagar, ele cria vazia e você perde o histórico daquela aba.</div>
+
+<h2>10. Perguntas comuns</h2>
+<h3>Preciso de internet?</h3>
+<p>Para lançar e sincronizar, sim. Se a internet cair, o lançamento fica na fila do aparelho e sobe sozinho quando a conexão voltar.</p>
+<h3>Dois podem lançar ao mesmo tempo?</h3>
+<p>Sim. Cada um no seu aparelho. O sistema junta tudo na planilha a cada 30 segundos.</p>
+<h3>Por que o valor em estoque está R$ 0,00?</h3>
+<p>Porque nenhum item tem <b>custo</b> cadastrado ainda. Informe o custo na próxima entrada, ou edite o item (✏️), e o valor aparece.</p>
+<h3>Por que aparecem 63 itens para comprar?</h3>
+<p>Porque os mínimos vieram altos da importação (tem cabo com mínimo de 250 m). Vale revisar o mínimo dos itens que você realmente controla — os outros podem ficar com mínimo 0.</p>
+<h3>Esqueci o PIN</h3>
+<p>Me chame no chat. Não dá para recuperar sozinho por segurança.</p>
+
+<div class="foot">
+  Mantena Solar · CNPJ 53.719.077/0001-82 · Mantena/MG<br>
+  Tutorial v3.0 — 10/12/2026
+</div>
+
+</div>
+</body>
+</html>
