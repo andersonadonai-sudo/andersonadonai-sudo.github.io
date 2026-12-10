@@ -1185,11 +1185,10 @@ const NAVS=[
    trocar SO_ESTOQUE para false para elas voltarem. */
 const SO_ESTOQUE=true;
 const NAVS_ESTOQUE=[
-  {v:'estdash',ic:'📊',t:'Início Estoque',role:'x'},
+  {v:'estdash',ic:'🏠',t:'Início',role:'x'},
   {sep:1,t:'Estoque'},
-  {v:'estoque',ic:'📦',t:'Itens e Compras',role:'x'},
-  {v:'lanc',ic:'📝',t:'Lançamentos',role:'x'},
-  {sep:1,t:'Equipe'},
+  {v:'estoque',ic:'📦',t:'Itens, Movimentos e Compras',role:'x'},
+  {sep:1,t:'Sistema'},
   {v:'cfg',ic:'⚙️',t:'Configurações',role:'x'}
 ];
 /* módulos que o gestor pode ligar/desligar por usuário (aba Gestor) */
@@ -1617,44 +1616,32 @@ function saveItem(id){
 
 
 /* ==========================================================================
-   ESTOQUE PRO v2 — módulo completo
-   Entrada, saída, ajuste, perda, devolução · Kardex · Curva ABC · Giro
-   Lista de compras inteligente · Filtros · Relatórios · Multi-dispositivo
+   ESTOQUE MANTENA — módulo completo (v3)
+   Lançamentos · Movimentações com filtros · Compras · Relatórios · Impressão
+   Tudo na nuvem: abre em qualquer aparelho e os dados estão lá
    ========================================================================== */
 
 /* ---------- preferências locais (filtros) ---------- */
-const EST_PREF_KEY = 'mantena_estoque_pref_v2';
+const EST_PREF_KEY = 'mantena_estoque_pref_v3';
 let EST = {
-  aba: 'itens',            // itens | movs | comprar | relatorios
-  q: '',                   // busca livre
-  cat: 'todas',            // categoria
-  status: 'todos',         // todos | ok | baixo | zerado | negativo
-  ord: 'nome',             // nome | qtd | valor | giro | recente
-  movTipo: 'todos',        // todos | in | out | ajuste
-  movQuem: 'todos',
-  movDe: '', movAte: '',
-  movItem: '',
-  rel: 'kardex',           // kardex | abc | giro | valor | ruptura | compras
-  relItem: '',
-  relDe: '', relAte: '',
-  pag: 1, porPag: 50
+  aba: 'itens',
+  /* itens */
+  q: '', cat: 'todas', status: 'todos', ord: 'nome', pag: 1, porPag: 50,
+  /* movimentações — filtros completos */
+  movQ: '', movTipo: 'todos', movQuem: 'todos', movUsina: '',
+  movDe: '', movAte: '', movPag: 1,
+  /* compras */
+  compQ: '', compCat: 'todas', compSoFalta: true, compOrd: 'urgencia',
+  /* relatórios */
+  rel: 'movs', relItem: '', relUsina: '', relQuem: 'todos', relDe: '', relAte: ''
 };
 try {
   const p = JSON.parse(localStorage.getItem(EST_PREF_KEY) || 'null');
   if (p) EST = Object.assign(EST, p);
 } catch (e) { }
-function estSalvarPref() {
-  try { localStorage.setItem(EST_PREF_KEY, JSON.stringify(EST)); } catch (e) { }
-}
+function estSalvarPref() { try { localStorage.setItem(EST_PREF_KEY, JSON.stringify(EST)); } catch (e) { } }
 
-/* ---------- categorias (derivadas do próprio estoque + fixas) ---------- */
-const EST_CATS_FIXAS = ['Painéis', 'Inversores', 'Cabos', 'Disjuntores', 'Estrutura',
-  'Conectores', 'Ferramentas', 'EPI', 'Quadros', 'Outros'];
-
-
-/* ===== categorização automática pelo nome =====
-   Itens que vieram da planilha não têm categoria. Em vez de pedir para
-   digitar em 100 itens, o sistema deduz pelo nome — e você ajusta se errar. */
+/* ---------- categorias automáticas pelo nome ---------- */
 const EST_REGRAS_CAT = [
   [/PAINEL|PLACA|M[OÓ]DULO|LONGI|JINKO|TRINA|CANADIAN/i, 'Painéis'],
   [/INVERSOR|GROWATT|DEYE|SUNGROW|SOLIS|GOODWE|AUXSOL|MICROINV/i, 'Inversores'],
@@ -1663,21 +1650,24 @@ const EST_REGRAS_CAT = [
   [/ESTRUTURA|PERFIL|AL[ÇC]A|PARAFUSO|BROCANTE|CHUMBADOR|BUCHA|PORCA|ARRUELA/i, 'Estrutura'],
   [/CONECTOR|MC4|TERMINAL|KS|AGULHA|OLHAL|HASTE/i, 'Conectores'],
   [/BROCA|DISCO|SERRA|TRENA|MARTELO|CHAVE|ALICATE|FURADEIRA|ESMERILH/i, 'Ferramentas'],
-  [/LUVA|OC[UÚ]LOS|OCULOS|CAPACETE|M[ÁA]SCARA|MASCARA|EPI|MANTA|BOTA/i, 'EPI'],
-  [/QUADRO|CAIXA|CONDULETE|PASSAGEM/i, 'Quadros'],
+  [/LUVA|OC[UÚ]LOS|CAPACETE|M[ÁA]SCARA|EPI|MANTA|BOTA/i, 'EPI'],
+  [/QUADRO|CAIXA|CONDULETE|PASSAGEM/i, 'Quadros']
 ];
 function estCategoriaAuto(nome) {
   const n = String(nome || '');
   for (const [re, cat] of EST_REGRAS_CAT) if (re.test(n)) return cat;
   return 'Outros';
 }
+function estCat(i) { return i.cat || estCategoriaAuto(i.name); }
 
+const EST_CATS_FIXAS = ['Painéis', 'Inversores', 'Cabos', 'Disjuntores', 'Estrutura',
+  'Conectores', 'Ferramentas', 'EPI', 'Quadros', 'Outros'];
 function estCategorias() {
-  const usadas = [...new Set((DB.items || []).map(i => i.cat || estCategoriaAuto(i.name)).filter(Boolean))];
+  const usadas = [...new Set((DB.items || []).map(i => estCat(i)).filter(Boolean))];
   return [...new Set([...EST_CATS_FIXAS, ...usadas])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
 
-/* ---------- cálculo do saldo (a planilha manda; movimentação só histórico) ---------- */
+/* ---------- saldo e status ---------- */
 function estSaldo(it) { return +(it.qty || 0); }
 function estValor(it) { return +((it.qty || 0) * (it.cost || 0)).toFixed(2); }
 function estStatus(it) {
@@ -1689,7 +1679,7 @@ function estStatus(it) {
 }
 function estStatusPill(st) {
   const m = {
-    ok: ['#E8F5E9', '#1B5E20', '✅ Em estoque'],
+    ok: ['#E8F5E9', '#1B5E20', '✅ Tem'],
     baixo: ['#FFF3E0', '#E65100', '⚠️ Comprar'],
     zerado: ['#FFEBEE', '#B71C1C', '⛔ Zerado'],
     negativo: ['#F3E5F5', '#4A148C', '❌ Negativo']
@@ -1698,28 +1688,27 @@ function estStatusPill(st) {
   return `<span style="background:${bg};color:${cor};padding:3px 9px;border-radius:11px;font-size:11.5px;font-weight:800;white-space:nowrap">${txt}</span>`;
 }
 
-/* ---------- utilidades de data ---------- */
+/* ---------- datas ---------- */
 function estData(iso) {
   if (!iso) return '';
   const d = String(iso).slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d.split('-').reverse().join('/');
-  return d;
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : d;
 }
-function estHoje() { return new Date().toISOString().slice(0, 10); }
+function estHoje() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function estDias(iso) {
   const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
-  if (isNaN(d)) return 0;
-  return Math.floor((Date.now() - d.getTime()) / 86400000);
+  return isNaN(d) ? 0 : Math.floor((Date.now() - d.getTime()) / 86400000);
 }
 
-/* ---------- estoque mínimo sugerido (padrão do mercado) ----------
-   Se o item nunca teve mínimo cadastrado, sugere pelo consumo médio diário
-   dos últimos 90 dias: mínimo = consumo de 15 dias (ponto de pedido simples). */
+/* ---------- consumo e sugestão de compra ---------- */
 function estConsumoDiario(itemId, dias) {
   dias = dias || 90;
   const corte = Date.now() - dias * 86400000;
   const saidas = (DB.moves || []).filter(m =>
-    m.itemId === itemId && m.type === 'out' &&
+    m.itemId === itemId && m.type !== 'in' && m.type !== 'ajuste' &&
     new Date(String(m.date).slice(0, 10) + 'T12:00:00').getTime() >= corte);
   const total = saidas.reduce((a, m) => a + (+m.qty || 0), 0);
   return +(total / dias).toFixed(3);
@@ -1727,25 +1716,38 @@ function estConsumoDiario(itemId, dias) {
 function estSugereMinimo(it) {
   if ((it.min || 0) > 0) return +it.min;
   const cd = estConsumoDiario(it.id);
-  if (cd <= 0) return 0;
-  return Math.max(1, Math.ceil(cd * 15));
+  return cd <= 0 ? 0 : Math.max(1, Math.ceil(cd * 15));
 }
 function estSugereCompra(it) {
   const min = estSugereMinimo(it);
   const q = estSaldo(it);
   const cd = estConsumoDiario(it.id);
-  /* cobre o mínimo + 30 dias de consumo, com arredondamento pra cima */
   const alvo = Math.max(min, Math.ceil(cd * 30));
   return Math.max(0, Math.ceil(alvo - q));
 }
-
-/* ---------- quem pode movimentar ---------- */
-function estPodeEditar() {
-  if (!ME) return false;
-  return ME.role === 'gestor' || ME.role === 'estoque';
+function estCobertura(it) {
+  const cd = estConsumoDiario(it.id);
+  if (cd <= 0) return null;
+  return Math.round(estSaldo(it) / cd);
 }
 
-/* ---------- registro de movimentação (passa pela fila da nuvem) ---------- */
+function estPodeEditar() { return !!ME && (ME.role === 'gestor' || ME.role === 'estoque'); }
+
+/* ---------- lista de "usinas" (destinos) vista nas movimentações ---------- */
+function estUsinas() {
+  const s = new Set();
+  (DB.moves || []).forEach(m => {
+    const u = (m.osCode || '').trim();
+    if (u) s.add(u);
+  });
+  return [...s].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+function estQuemMovimentou() {
+  return [...new Set((DB.moves || []).map(m => (m.by || '').trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+/* ---------- registrar movimentação ---------- */
 function estRegistrar(itemId, tipo, qty, obs, extra) {
   const it = (DB.items || []).find(x => x.id === itemId);
   if (!it) return null;
@@ -1754,24 +1756,20 @@ function estRegistrar(itemId, tipo, qty, obs, extra) {
 
   const antes = estSaldo(it);
   let depois = antes;
-  if (tipo === 'in' || tipo === 'devolucao') depois = antes + qty;
+  if (tipo === 'in') depois = antes + qty;
   else if (tipo === 'out' || tipo === 'perda') depois = antes - qty;
-  else if (tipo === 'ajuste') depois = qty;                 // ajuste informa o saldo final
-  if (depois < 0 && tipo === 'out') {
-    if (!confirm(`Saldo ficará negativo (${depois}). Confirmar mesmo assim?`)) return null;
+  else if (tipo === 'ajuste') depois = qty;
+  if (depois < 0 && tipo !== 'ajuste') {
+    if (!confirm(`O saldo vai ficar negativo (${depois}). Confirmar assim mesmo?`)) return null;
   }
 
   const mv = {
-    id: uid(),
-    itemId,
-    type: tipo === 'in' || tipo === 'devolucao' ? 'in' : (tipo === 'ajuste' ? 'ajuste' : 'out'),
-    subtipo: tipo,
-    qty: tipo === 'ajuste' ? qty : qty,
-    antes: antes,
-    depois: depois,
+    id: uid(), itemId,
+    type: tipo === 'in' ? 'in' : (tipo === 'ajuste' ? 'ajuste' : 'out'),
+    subtipo: tipo, qty, antes, depois,
     date: estHoje(),
     hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-    note: (obs || '') + (extra && extra.osCode ? ' · OS ' + extra.osCode : ''),
+    note: obs || '',
     by: ME ? ME.name : '',
     techId: (extra && extra.techId) || (ME ? ME.id : ''),
     osCode: (extra && extra.osCode) || '',
@@ -1779,89 +1777,13 @@ function estRegistrar(itemId, tipo, qty, obs, extra) {
   };
   DB.moves = DB.moves || [];
   DB.moves.unshift(mv);
-
   it.qty = depois;
-  marcarSaldo(itemId);            // força reenvio do saldo p/ ITENS_V2
-
-
+  marcarSaldo(itemId);
   xAudit('Movimentou estoque',
-    `${tipo === 'in' ? '+' : tipo === 'out' ? '−' : tipo === 'ajuste' ? '= ' : tipo === 'perda' ? '🗑 −' : '↩ +'}${qty} ${it.name} (saldo ${antes}→${depois})`);
-
+    `${tipo === 'in' ? '+' : tipo === 'out' ? '−' : tipo === 'ajuste' ? '= ' : '🗑 −'}${qty} ${it.name} (${antes}→${depois})`);
   save();
   gsPushNow();
   return mv;
-}
-
-/* ===================== TELA: PAINEL ===================== */
-function pgEstDash(p) {
-  const itens = DB.items || [];
-  const total = itens.length;
-  const valorTotal = itens.reduce((a, i) => a + estValor(i), 0);
-  const baixos = itens.filter(i => estStatus(i) === 'baixo').length;
-  const zerados = itens.filter(i => estStatus(i) === 'zerado').length;
-  const negativos = itens.filter(i => estStatus(i) === 'negativo').length;
-  const hoje = estHoje();
-  const movHoje = (DB.moves || []).filter(m => String(m.date).slice(0, 10) === hoje);
-  const entHoje = movHoje.filter(m => m.type === 'in');
-  const saiHoje = movHoje.filter(m => m.type !== 'in');
-  const ultimas = [...(DB.moves || [])].slice(0, 8);
-  const comprar = itens.filter(i => estStatus(i) === 'baixo' || estStatus(i) === 'zerado');
-
-  p.innerHTML = `
-  <div class="grid g4" style="margin-bottom:14px">
-    <div class="kpi"><div class="t">📦 Itens cadastrados</div><div class="v">${total}</div>
-      <div class="s">${itens.filter(i => estSaldo(i) > 0).length} com saldo</div></div>
-    <div class="kpi"><div class="t">💰 Valor em estoque</div><div class="v" style="font-size:20px">${BRL(valorTotal)}</div>
-      <div class="s">a preço de custo</div></div>
-    <div class="kpi"><div class="t">🛒 Precisa comprar</div><div class="v" style="color:${comprar.length ? '#C62828' : '#2E7D32'}">${comprar.length}</div>
-      <div class="s">${baixos} abaixo do mínimo · ${zerados} zerados</div></div>
-    <div class="kpi"><div class="t">🔄 Movimentações hoje</div><div class="v">${movHoje.length}</div>
-      <div class="s">${entHoje.length} entrada(s) · ${saiHoje.length} saída(s)</div></div>
-  </div>
-
-  ${negativos ? `<div class="card" style="border-left:4px solid #4A148C;margin-bottom:12px">
-    <b style="color:#4A148C">❌ ${negativos} item(ns) com saldo negativo</b>
-    <div class="hint">Isso quase sempre é baixa lançada a mais. Abra Itens → filtro “Negativo” para corrigir.</div></div>` : ''}
-
-  <div class="grid g2">
-    <div class="card">
-      <h3>⚡ Ações rápidas</h3>
-      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
-        <button class="btn" onclick="estNovaEntrada()">📥 Entrada</button>
-        <button class="btn orange" onclick="estNovaSaida()">📤 Saída</button>
-        <button class="btn ghost" onclick="estNovoAjuste()">⚖️ Ajuste</button>
-        <button class="btn ghost" onclick="mItem()">＋ Novo item</button>
-        <button class="btn ghost" onclick="EST.aba='comprar';render()">🛒 Comprar (${comprar.length})</button>
-        <button class="btn ghost" onclick="EST.aba='relatorios';render()">📊 Relatórios</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>🚨 Críticos</h3>
-      ${comprar.length ? `<div style="max-height:190px;overflow:auto;margin-top:6px">
-        ${comprar.slice(0, 8).map(i => `<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #EEF1F4">
-          <span style="font-size:13px">${esc(i.name)}</span>
-          <span style="font-size:13px"><b>${estSaldo(i)}</b> <span style="color:#8494A0">/${i.min || 0}</span> ${esc(i.unit || '')}</span>
-        </div>`).join('')}
-      </div><div class="hint" style="margin-top:8px"><a href="#" onclick="EST.aba='comprar';render();return false" style="color:#1565C0;font-weight:700">ver todos os ${comprar.length}</a></div>`
-      : '<div class="empty"><div class="e">✅</div><b>Nenhum item crítico</b></div>'}
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:12px">
-    <h3>🔄 Últimas movimentações</h3>
-    ${ultimas.length ? `<div class="twrap" style="margin-top:8px"><table>
-      <tr><th>Data</th><th>Tipo</th><th>Item</th><th>Qtd</th><th>Saldo</th><th>Quem</th><th>Obs</th></tr>
-      ${ultimas.map(m => {
-        const it = (DB.items || []).find(x => x.id === m.itemId) || { name: '(removido)', unit: '' };
-        const tipo = estTipoPill(m);
-        return `<tr><td>${estData(m.date)}</td><td>${tipo}</td><td>${esc(it.name)}</td>
-        <td><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '' : '−'}${m.qty}</b> ${esc(it.unit || '')}</td>
-        <td>${m.depois != null ? m.depois : '—'}</td><td>${esc(m.by || '')}</td>
-        <td style="font-size:12px;color:#5A6B78">${esc((m.note || '').slice(0, 40))}</td></tr>`;
-      }).join('')}</table></div>
-      <div class="hint" style="margin-top:8px"><a href="#" onclick="EST.aba='movs';render();return false" style="color:#1565C0;font-weight:700">ver todas as movimentações</a></div>`
-      : '<div class="empty">Nenhuma movimentação ainda.</div>'}
-  </div>`;
 }
 
 function estTipoPill(m) {
@@ -1870,48 +1792,139 @@ function estTipoPill(m) {
     in: ['#E8F5E9', '#1B5E20', '📥 Entrada'],
     out: ['#FFEBEE', '#B71C1C', '📤 Saída'],
     ajuste: ['#E3F2FD', '#0D47A1', '⚖️ Ajuste'],
-    devolucao: ['#E0F7FA', '#006064', '↩️ Devolução'],
-    perda: ['#FBE9E7', '#BF360C', '🗑 Perda']
+    perda: ['#FBE9E7', '#BF360C', '🗑 Perda'],
+    devolucao: ['#E0F7FA', '#006064', '↩️ Devolução']
   };
   const [bg, cor, txt] = map[st] || map.out;
   return `<span style="background:${bg};color:${cor};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap">${txt}</span>`;
 }
 
-/* ===================== TELA: ITENS ===================== */
-function estItens() {
+/* ===================== PAINEL ===================== */
+function pgEstDash(p) {
+  const itens = DB.items || [];
+  const valorTotal = itens.reduce((a, i) => a + estValor(i), 0);
+  const baixos = itens.filter(i => estStatus(i) === 'baixo').length;
+  const zerados = itens.filter(i => estStatus(i) === 'zerado').length;
+  const negativos = itens.filter(i => estStatus(i) === 'negativo').length;
+  const comprar = baixos + zerados + negativos;
+  const hoje = estHoje();
+  const movHoje = (DB.moves || []).filter(m => String(m.date).slice(0, 10) === hoje);
+
+  p.innerHTML = `
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi"><div class="t">📦 Itens cadastrados</div><div class="v">${itens.length}</div>
+      <div class="s">${itens.filter(i => estSaldo(i) > 0).length} com saldo</div></div>
+    <div class="kpi"><div class="t">💰 Valor em estoque</div><div class="v" style="font-size:20px">${BRL(valorTotal)}</div>
+      <div class="s">${itens.filter(i => i.cost > 0).length} itens com custo</div></div>
+    <div class="kpi" style="cursor:pointer" onclick="EST.aba='comprar';EST.compSoFalta=true;view='estoque';render()">
+      <div class="t">🛒 Precisa comprar</div><div class="v" style="color:${comprar ? '#C62828' : '#2E7D32'}">${comprar}</div>
+      <div class="s">${baixos} abaixo do mínimo · ${zerados} zerados</div></div>
+    <div class="kpi"><div class="t">🔄 Movimentações hoje</div><div class="v">${movHoje.length}</div>
+      <div class="s">${movHoje.filter(m => m.type === 'in').length} entrada(s)</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h3>⚡ Lançar agora</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <button class="btn green" onclick="estNovaEntrada()">📥 Entrada</button>
+      <button class="btn orange" onclick="estNovaSaida()">📤 Saída</button>
+      <button class="btn ghost" onclick="estNovoAjuste()">⚖️ Ajuste de inventário</button>
+      <button class="btn ghost" onclick="mItem()">＋ Cadastrar item</button>
+      <button class="btn ghost" onclick="EST.aba='comprar';view='estoque';render()">🛒 Lista de compras (${comprar})</button>
+      <button class="btn ghost" onclick="EST.aba='relatorios';view='estoque';render()">📊 Relatórios</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h3 style="margin:0">🔄 Últimas movimentações</h3>
+      <button class="btn ghost sm" onclick="EST.aba='movs';view='estoque';render()">ver todas com filtros →</button>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+      <input id="dash-q" value="${esc(EST.movQ)}" placeholder="🔍 Produto ou usina..." style="flex:1;min-width:180px"
+        oninput="EST.movQ=this.value;estSalvarPref();estDesenhaDashMovs()">
+      <select onchange="EST.movTipo=this.value;estSalvarPref();estDesenhaDashMovs()">
+        <option value="todos"${EST.movTipo === 'todos' ? ' selected' : ''}>Todos os tipos</option>
+        <option value="in"${EST.movTipo === 'in' ? ' selected' : ''}>Entradas</option>
+        <option value="out"${EST.movTipo === 'out' ? ' selected' : ''}>Saídas</option>
+        <option value="perda"${EST.movTipo === 'perda' ? ' selected' : ''}>Perdas</option>
+        <option value="ajuste"${EST.movTipo === 'ajuste' ? ' selected' : ''}>Ajustes</option>
+      </select>
+      <div><input type="date" value="${EST.movDe}" onchange="EST.movDe=this.value;estSalvarPref();estDesenhaDashMovs()" title="De"></div>
+      <div><input type="date" value="${EST.movAte}" onchange="EST.movAte=this.value;estSalvarPref();estDesenhaDashMovs()" title="Até"></div>
+    </div>
+    <div id="dash-movs" style="margin-top:10px"></div>
+  </div>`;
+  estDesenhaDashMovs();
+}
+
+/* filtro de movimentações — usado no painel e na aba */
+function estFiltraMovs(limite) {
+  let l = [...(DB.moves || [])].reverse();
+  const q = (EST.movQ || '').trim().toLowerCase();
+  if (q) l = l.filter(m => {
+    const it = (DB.items || []).find(i => i.id === m.itemId) || {};
+    return (it.name || '').toLowerCase().includes(q) ||
+      (m.osCode || '').toLowerCase().includes(q) ||
+      (m.note || '').toLowerCase().includes(q);
+  });
+  if (EST.movTipo !== 'todos') {
+    if (EST.movTipo === 'out') l = l.filter(m => m.type === 'out' && (m.subtipo || 'out') === 'out');
+    else if (EST.movTipo === 'perda') l = l.filter(m => m.subtipo === 'perda');
+    else l = l.filter(m => m.type === EST.movTipo);
+  }
+  if (EST.movQuem !== 'todos') l = l.filter(m => (m.by || '') === EST.movQuem);
+  if (EST.movUsina) l = l.filter(m => (m.osCode || '') === EST.movUsina);
+  if (EST.movDe) l = l.filter(m => String(m.date).slice(0, 10) >= EST.movDe);
+  if (EST.movAte) l = l.filter(m => String(m.date).slice(0, 10) <= EST.movAte);
+  return limite ? l.slice(0, limite) : l;
+}
+
+function estDesenhaDashMovs() {
+  const alvo = document.getElementById('dash-movs');
+  if (!alvo) return;
+  const l = estFiltraMovs(12);
+  if (!l.length) { alvo.innerHTML = '<div class="empty" style="padding:20px">Nenhuma movimentação com esse filtro.</div>'; return; }
+  alvo.innerHTML = `<div class="twrap"><table>
+    <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
+    <tbody>${l.map(m => {
+      const it = (DB.items || []).find(i => i.id === m.itemId) || { name: '(removido)', unit: '' };
+      return `<tr>
+      <td data-l="Data" style="white-space:nowrap">${estData(m.date)}${m.hora ? `<div style="font-size:10.5px;color:#8494A0">${esc(m.hora)}</div>` : ''}</td>
+      <td data-l="Tipo">${estTipoPill(m)}</td>
+      <td><b>${esc(it.name)}</b></td>
+      <td data-l="Qtd"><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</b> ${esc(it.unit || '')}</td>
+      <td data-l="Saldo"><b>${m.depois != null ? m.depois : '—'}</b></td>
+      <td data-l="Usina" style="font-size:12px">${esc(m.osCode || '—')}</td>
+      <td data-l="Quem">${esc(m.by || '')}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+/* ===================== ITENS ===================== */
+function estListaItens() {
   let l = (DB.items || []).slice();
   const q = (EST.q || '').trim().toLowerCase();
-  if (q) {
-    l = l.filter(i =>
-      (i.name || '').toLowerCase().includes(q) ||
-      (i.code || '').toLowerCase().includes(q) ||
-      (i.cat || '').toLowerCase().includes(q) ||
-      (i.forn || '').toLowerCase().includes(q));
-  }
-  if (EST.cat !== 'todas') l = l.filter(i => (i.cat || estCategoriaAuto(i.name)) === EST.cat);
-  if (EST.status === 'ok') l = l.filter(i => estStatus(i) === 'ok');
-  else if (EST.status === 'baixo') l = l.filter(i => estStatus(i) === 'baixo');
-  else if (EST.status === 'zerado') l = l.filter(i => estStatus(i) === 'zerado');
-  else if (EST.status === 'negativo') l = l.filter(i => estStatus(i) === 'negativo');
-
+  if (q) l = l.filter(i =>
+    (i.name || '').toLowerCase().includes(q) ||
+    (i.code || '').toLowerCase().includes(q) ||
+    estCat(i).toLowerCase().includes(q) ||
+    (i.forn || '').toLowerCase().includes(q));
+  if (EST.cat !== 'todas') l = l.filter(i => estCat(i) === EST.cat);
+  if (EST.status !== 'todos') l = l.filter(i => estStatus(i) === EST.status);
   if (EST.ord === 'qtd') l.sort((a, b) => estSaldo(a) - estSaldo(b));
   else if (EST.ord === 'valor') l.sort((a, b) => estValor(b) - estValor(a));
   else if (EST.ord === 'giro') l.sort((a, b) => estConsumoDiario(b.id) - estConsumoDiario(a.id));
   else if (EST.ord === 'recente') l.reverse();
-  else l.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+  else l.sort((a, b) => (a.name || '').localeCompare(b.name || 'pt-BR' === 'x' ? 'pt-BR' : 'pt-BR'));
   return l;
 }
 
 function pgEstoque(p) {
-  const abas = [
-    ['itens', '📦 Itens'],
-    ['movs', '🔄 Movimentações'],
-    ['comprar', '🛒 Comprar'],
-    ['relatorios', '📊 Relatórios']
-  ];
+  const nComprar = (DB.items || []).filter(i => ['baixo', 'zerado', 'negativo'].includes(estStatus(i))).length;
+  const abas = [['itens', '📦 Itens'], ['movs', '🔄 Movimentações'], ['comprar', '🛒 Comprar (' + nComprar + ')'], ['relatorios', '📊 Relatórios']];
   p.innerHTML = `
   <div class="tabs" style="margin-bottom:12px">
-    ${abas.map(([k, t]) => `<button class="${EST.aba === k ? 'on' : ''}" onclick="EST.aba='${k}';EST.pag=1;estSalvarPref();render()">${t}${k === 'comprar' ? ' (' + (DB.items || []).filter(i => ['baixo', 'zerado'].includes(estStatus(i))).length + ')' : ''}</button>`).join('')}
+    ${abas.map(([k, t]) => `<button class="${EST.aba === k ? 'on' : ''}" onclick="EST.aba='${k}';view='estoque';EST.pag=1;estSalvarPref();render()">${t}</button>`).join('')}
   </div>
   <div id="estbody"></div>`;
   const b = document.getElementById('estbody');
@@ -1922,35 +1935,31 @@ function pgEstoque(p) {
 }
 
 function estTelaItens(b) {
-  const lista = estItens();
+  const lista = estListaItens();
   const totVal = lista.reduce((a, i) => a + estValor(i), 0);
-  const pag = EST.pag || 1, pp = EST.porPag || 50;
-  const ini = (pag - 1) * pp;
-  const paginada = lista.slice(ini, ini + pp);
-  const nPag = Math.max(1, Math.ceil(lista.length / pp));
   const filtroAtivo = (EST.q || '').trim() !== '' || EST.cat !== 'todas' || EST.status !== 'todos';
 
   b.innerHTML = `
   <div class="card">
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      <input id="q-item" value="${esc(EST.q)}" placeholder="🔍 Buscar por nome, código, categoria ou fornecedor..."
+      <input id="q-item" value="${esc(EST.q)}" placeholder="🔍 Buscar produto, código, categoria ou fornecedor..."
         oninput="EST.q=this.value;EST.pag=1;estSalvarPref();estDesenhaItens()" style="flex:1;min-width:200px">
-      <select onchange="EST.cat=this.value;EST.pag=1;estSalvarPref();estDesenhaItens()" style="min-width:130px">
+      <select onchange="EST.cat=this.value;EST.pag=1;estSalvarPref();estDesenhaItens()" style="min-width:135px">
         <option value="todas">Categoria: todas</option>
         ${estCategorias().map(c => `<option value="${esc(c)}"${EST.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
       </select>
-      <select onchange="EST.status=this.value;EST.pag=1;estSalvarPref();estDesenhaItens()" style="min-width:140px">
+      <select onchange="EST.status=this.value;EST.pag=1;estSalvarPref();estDesenhaItens()" style="min-width:145px">
         <option value="todos"${EST.status === 'todos' ? ' selected' : ''}>Status: todos</option>
-        <option value="ok"${EST.status === 'ok' ? ' selected' : ''}>Só em estoque</option>
-        <option value="baixo"${EST.status === 'baixo' ? ' selected' : ''}>Abaixo do mínimo</option>
-        <option value="zerado"${EST.status === 'zerado' ? ' selected' : ''}>Zerados</option>
-        <option value="negativo"${EST.status === 'negativo' ? ' selected' : ''}>Negativos</option>
+        <option value="ok"${EST.status === 'ok' ? ' selected' : ''}>✅ Tem em estoque</option>
+        <option value="baixo"${EST.status === 'baixo' ? ' selected' : ''}>⚠️ Abaixo do mínimo</option>
+        <option value="zerado"${EST.status === 'zerado' ? ' selected' : ''}>⛔ Zerado (em falta)</option>
+        <option value="negativo"${EST.status === 'negativo' ? ' selected' : ''}>❌ Negativo</option>
       </select>
-      <select onchange="EST.ord=this.value;estSalvarPref();estDesenhaItens()" style="min-width:150px">
+      <select onchange="EST.ord=this.value;estSalvarPref();estDesenhaItens()" style="min-width:155px">
         <option value="nome"${EST.ord === 'nome' ? ' selected' : ''}>Nome A-Z</option>
         <option value="qtd"${EST.ord === 'qtd' ? ' selected' : ''}>Menor quantidade</option>
         <option value="valor"${EST.ord === 'valor' ? ' selected' : ''}>Maior valor</option>
-        <option value="giro"${EST.ord === 'giro' ? ' selected' : ''}>Mais giro (saída)</option>
+        <option value="giro"${EST.ord === 'giro' ? ' selected' : ''}>Mais saída</option>
         <option value="recente"${EST.ord === 'recente' ? ' selected' : ''}>Últimos cadastrados</option>
       </select>
     </div>
@@ -1958,12 +1967,11 @@ function estTelaItens(b) {
       <button class="btn" onclick="mItem()">＋ Novo item</button>
       <button class="btn green" onclick="estNovaEntrada()">📥 Entrada</button>
       <button class="btn orange" onclick="estNovaSaida()">📤 Saída</button>
-      <button class="btn ghost" onclick="openImport()">📋 Importar lista</button>
       <button class="btn ghost" onclick="expEstCSV()">⬇️ Baixar Excel</button>
+      <button class="btn ghost" onclick="estImprimirItens()">🖨️ Imprimir</button>
     </div>
     <div class="hint" style="margin-top:10px">
-      <b>${lista.length}</b> produto(s)${filtroAtivo ? ' (filtrado)' : ''} ·
-      valor <b>${BRL(totVal)}</b>
+      <b>${lista.length}</b> produto(s)${filtroAtivo ? ' (filtrado)' : ''} · valor <b>${BRL(totVal)}</b>
       ${filtroAtivo ? ` · <a href="#" onclick="EST.q='';EST.cat='todas';EST.status='todos';EST.pag=1;estSalvarPref();estDesenhaItens();return false" style="color:#1565C0;font-weight:700">limpar filtros</a>` : ''}
     </div>
     <div id="items-t" style="margin-top:10px"></div>
@@ -1974,42 +1982,35 @@ function estTelaItens(b) {
 function estDesenhaItens() {
   const alvo = document.getElementById('items-t');
   if (!alvo) return;
-  const lista = estItens();
+  const lista = estListaItens();
   const pag = EST.pag || 1, pp = EST.porPag || 50;
   const ini = (pag - 1) * pp;
   const paginada = lista.slice(ini, ini + pp);
   const nPag = Math.max(1, Math.ceil(lista.length / pp));
 
   if (!lista.length) {
-    alvo.innerHTML = `<div class="empty"><div class="e">🔍</div><b>Nenhum produto encontrado</b>
-      <div style="margin-top:6px">Tente outro termo ou limpe os filtros.</div></div>`;
+    alvo.innerHTML = `<div class="empty"><div class="e">🔍</div><b>Nenhum produto encontrado</b><div style="margin-top:6px">Tente outro termo ou limpe os filtros.</div></div>`;
     return;
   }
-
   alvo.innerHTML = `<div class="twrap"><table>
-    <thead><tr>
-      <th>Produto</th><th>Categoria</th><th>Saldo</th><th>Mín.</th><th>Custo</th>
-      <th>Valor</th><th>Status</th><th style="text-align:right">Ações</th>
-    </tr></thead>
-    <tbody>
-    ${paginada.map(i => {
+    <thead><tr><th>Produto</th><th>Categoria</th><th>Saldo</th><th>Mín.</th><th>Custo</th><th>Valor</th><th>Status</th><th style="text-align:right">Ações</th></tr></thead>
+    <tbody>${paginada.map(i => {
       const st = estStatus(i);
       return `<tr>
       <td><b>${esc(i.name)}</b>${i.code ? `<div style="font-size:11px;color:#8494A0">${esc(i.code)}</div>` : ''}</td>
-      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(i.cat || estCategoriaAuto(i.name))}</td>
+      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(estCat(i))}</td>
       <td data-l="Saldo"><b style="font-size:15px">${estSaldo(i)}</b> <span style="font-size:11px;color:#8494A0">${esc(i.unit || '')}</span></td>
       <td data-l="Mínimo">${i.min || 0}</td>
-      <td data-l="Custo">${i.cost ? BRL(i.cost) : '—'}</td>
-      <td data-l="Valor">${i.cost ? BRL(estValor(i)) : '—'}</td>
+      <td data-l="Custo">${i.cost ? BRL(i.cost) : '<span style="color:#B0BEC5">—</span>'}</td>
+      <td data-l="Valor">${i.cost ? BRL(estValor(i)) : '<span style="color:#B0BEC5">—</span>'}</td>
       <td data-l="Status">${estStatusPill(st)}</td>
-      <td style="text-align:right;white-space:nowrap">
+      <td style="text-align:right;white-space:nowrap" class="acoes">
         <button class="btn ghost green sm" title="Entrada" onclick="estNovaEntrada('${i.id}')">📥</button>
         <button class="btn ghost orange sm" title="Saída" onclick="estNovaSaida('${i.id}')">📤</button>
-        <button class="btn ghost sm" title="Movimentações deste item" onclick="estHistoricoItem('${i.id}')">📜</button>
+        <button class="btn ghost sm" title="Histórico" onclick="estHistoricoItem('${i.id}')">📜</button>
         <button class="btn ghost sm" title="Editar" onclick="mItem('${i.id}')">✏️</button>
       </td></tr>`;
-    }).join('')}
-    </tbody></table></div>
+    }).join('')}</tbody></table></div>
     ${nPag > 1 ? `<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
       <button class="btn ghost sm" ${pag <= 1 ? 'disabled' : ''} onclick="EST.pag=${pag - 1};estDesenhaItens()">← Anterior</button>
       <span style="font-size:13px;align-self:center">Página ${pag} de ${nPag}</span>
@@ -2017,54 +2018,105 @@ function estDesenhaItens() {
     </div>` : ''}`;
 }
 
-/* ===================== TELA: MOVIMENTAÇÕES ===================== */
-function estMovs() {
-  let l = [...(DB.moves || [])].reverse();
-  const q = (EST.movItem || '').trim().toLowerCase();
-  if (q) l = l.filter(m => {
-    const it = (DB.items || []).find(i => i.id === m.itemId) || {};
-    return (it.name || '').toLowerCase().includes(q);
-  });
-  if (EST.movTipo === 'in') l = l.filter(m => m.type === 'in');
-  else if (EST.movTipo === 'out') l = l.filter(m => m.type !== 'in' && m.type !== 'ajuste');
-  else if (EST.movTipo === 'ajuste') l = l.filter(m => m.type === 'ajuste');
-  if (EST.movQuem !== 'todos') l = l.filter(m => (m.by || '') === EST.movQuem);
-  if (EST.movDe) l = l.filter(m => String(m.date).slice(0, 10) >= EST.movDe);
-  if (EST.movAte) l = l.filter(m => String(m.date).slice(0, 10) <= EST.movAte);
-  return l;
+function estImprimirItens() {
+  const l = estListaItens();
+  const tot = l.reduce((a, i) => a + estValor(i), 0);
+  estImprimir('Estoque — ' + estData(estHoje()), `
+    <p style="font-size:12px;color:#555;margin:0 0 14px">
+      ${l.length} produtos${(EST.q || EST.cat !== 'todas' || EST.status !== 'todos') ? ' <b>(filtrado)</b>' : ''} ·
+      Valor total: <b>${BRL(tot)}</b></p>
+    <table><thead><tr><th>Produto</th><th>Categoria</th><th>Saldo</th><th>Mín.</th><th>Custo</th><th>Valor</th></tr></thead>
+    <tbody>${l.map(i => `<tr>
+      <td>${esc(i.name)}</td><td>${esc(estCat(i))}</td>
+      <td style="text-align:right"><b>${estSaldo(i)}</b> ${esc(i.unit || '')}</td>
+      <td style="text-align:right">${i.min || 0}</td>
+      <td style="text-align:right">${i.cost ? BRL(i.cost) : '—'}</td>
+      <td style="text-align:right">${i.cost ? BRL(estValor(i)) : '—'}</td></tr>`).join('')}</tbody></table>
+    <p style="margin-top:14px;font-size:11px;color:#777">Gerado em ${new Date().toLocaleString('pt-BR')} — Mantena Solar</p>`);
 }
 
+/* ===================== IMPRESSÃO (base de tudo) ===================== */
+function estImprimir(titulo, corpoHtml) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Libere pop-up para imprimir', true);
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+  <title>${esc(titulo)}</title>
+  <style>
+    @page{size:A4;margin:12mm}
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:11px}
+    h1{font-size:16px;margin:0 0 2px;color:#0D47A1}
+    .hd{display:flex;justify-content:space-between;align-items:flex-start;
+        border-bottom:2px solid #0D47A1;padding-bottom:8px;margin-bottom:12px}
+    .hd .sub{font-size:10.5px;color:#666}
+    table{width:100%;border-collapse:collapse;margin-top:6px}
+    th{background:#0D47A1;color:#fff;text-align:left;padding:6px 5px;font-size:10px;
+       text-transform:uppercase;letter-spacing:.3px}
+    td{padding:5px;border-bottom:1px solid #E0E0E0;font-size:10.5px}
+    tbody tr:nth-child(even){background:#F7F9FA}
+    .tot{margin-top:12px;padding:8px;background:#EEF3F8;border-left:3px solid #0D47A1;font-size:11px}
+    .ft{margin-top:16px;font-size:9.5px;color:#888;border-top:1px solid #DDD;padding-top:6px}
+    .aviso{background:#FFF3E0;border-left:3px solid #E65100;padding:7px;margin-bottom:10px;font-size:10.5px}
+    @media print{.noprint{display:none}}
+    .barra{position:fixed;top:0;left:0;right:0;background:#0D47A1;padding:8px;text-align:right;z-index:9}
+    .barra button{background:#fff;border:0;padding:7px 14px;border-radius:6px;font-weight:700;cursor:pointer}
+    @media print{.barra{display:none}}
+    body.barra-on{padding-top:44px}
+  </style></head><body class="barra-on">
+  <div class="barra noprint"><button onclick="window.print()">🖨️ Imprimir / Salvar PDF</button></div>
+  <div class="hd">
+    <div><h1>MANTENA SOLAR</h1><div class="sub">CNPJ 53.719.077/0001-82 · Mantena/MG · (33) 99911-4393</div></div>
+    <div style="text-align:right"><div style="font-size:13px;font-weight:700">${esc(titulo)}</div>
+      <div class="sub">${new Date().toLocaleString('pt-BR')}</div></div>
+  </div>
+  ${corpoHtml}
+  <div class="ft">Mantena Solar — Controle de Estoque · emitido por ${esc(ME ? ME.name : '')}</div>
+  <script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ===================== MOVIMENTAÇÕES ===================== */
 function estTelaMovs(b) {
-  const l = estMovs();
-  const quem = [...new Set((DB.moves || []).map(m => m.by).filter(Boolean))].sort();
+  const quem = estQuemMovimentou();
+  const usinas = estUsinas();
+  const filtroAtivo = EST.movQ || EST.movTipo !== 'todos' || EST.movQuem !== 'todos' || EST.movUsina || EST.movDe || EST.movAte;
+  const l = estFiltraMovs();
   const ent = l.filter(m => m.type === 'in').length;
-  const sai = l.filter(m => m.type !== 'in' && m.type !== 'ajuste').length;
+  const sai = l.filter(m => m.type === 'out').length;
   const aj = l.filter(m => m.type === 'ajuste').length;
-  const filtroAtivo = (EST.movItem || '') || EST.movTipo !== 'todos' || EST.movQuem !== 'todos' || EST.movDe || EST.movAte;
 
   b.innerHTML = `
   <div class="card">
-    <h3>🔄 Histórico de movimentações</h3>
+    <h3>🔄 Movimentações — filtros</h3>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
-      <input value="${esc(EST.movItem)}" placeholder="🔍 Produto..." oninput="EST.movItem=this.value;estSalvarPref();estDesenhaMovs()" style="flex:1;min-width:160px">
-      <select onchange="EST.movTipo=this.value;estSalvarPref();estDesenhaMovs()">
+      <input value="${esc(EST.movQ)}" placeholder="🔍 Produto, usina ou observação..."
+        oninput="EST.movQ=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()" style="flex:1;min-width:190px">
+      <select onchange="EST.movTipo=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()">
         <option value="todos"${EST.movTipo === 'todos' ? ' selected' : ''}>Todos os tipos</option>
-        <option value="in"${EST.movTipo === 'in' ? ' selected' : ''}>Entradas</option>
-        <option value="out"${EST.movTipo === 'out' ? ' selected' : ''}>Saídas</option>
-        <option value="ajuste"${EST.movTipo === 'ajuste' ? ' selected' : ''}>Ajustes</option>
+        <option value="in"${EST.movTipo === 'in' ? ' selected' : ''}>📥 Entradas</option>
+        <option value="out"${EST.movTipo === 'out' ? ' selected' : ''}>📤 Saídas</option>
+        <option value="perda"${EST.movTipo === 'perda' ? ' selected' : ''}>🗑 Perdas</option>
+        <option value="devolucao"${EST.movTipo === 'devolucao' ? ' selected' : ''}>↩️ Devoluções</option>
+        <option value="ajuste"${EST.movTipo === 'ajuste' ? ' selected' : ''}>⚖️ Ajustes</option>
       </select>
-      <select onchange="EST.movQuem=this.value;estSalvarPref();estDesenhaMovs()">
-        <option value="todos"${EST.movQuem === 'todos' ? ' selected' : ''}>Quem: todos</option>
+      <select onchange="EST.movQuem=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()">
+        <option value="todos"${EST.movQuem === 'todos' ? ' selected' : ''}>Quem lançou: todos</option>
         ${quem.map(q => `<option value="${esc(q)}"${EST.movQuem === q ? ' selected' : ''}>${esc(q)}</option>`).join('')}
+      </select>
+      <select onchange="EST.movUsina=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()">
+        <option value=""${!EST.movUsina ? ' selected' : ''}>Usina/OS: todas</option>
+        ${usinas.map(u => `<option value="${esc(u)}"${EST.movUsina === u ? ' selected' : ''}>${esc(u)}</option>`).join('')}
       </select>
     </div>
     <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:end">
-      <div><label>De</label><input type="date" value="${EST.movDe}" onchange="EST.movDe=this.value;estSalvarPref();estDesenhaMovs()"></div>
-      <div><label>Até</label><input type="date" value="${EST.movAte}" onchange="EST.movAte=this.value;estSalvarPref();estDesenhaMovs()"></div>
+      <div><label>De</label><input type="date" value="${EST.movDe}" onchange="EST.movDe=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()"></div>
+      <div><label>Até</label><input type="date" value="${EST.movAte}" onchange="EST.movAte=this.value;EST.movPag=1;estSalvarPref();estDesenhaMovs()"></div>
       <button class="btn ghost sm" onclick="expMovCSV()">⬇️ Baixar Excel</button>
-      ${filtroAtivo ? `<button class="btn ghost sm" onclick="EST.movItem='';EST.movTipo='todos';EST.movQuem='todos';EST.movDe='';EST.movAte='';estSalvarPref();estDesenhaMovs()">limpar filtros</button>` : ''}
+      <button class="btn ghost sm" onclick="estImprimirMovs()">🖨️ Imprimir</button>
+      ${filtroAtivo ? `<button class="btn ghost sm" onclick="EST.movQ='';EST.movTipo='todos';EST.movQuem='todos';EST.movUsina='';EST.movDe='';EST.movAte='';EST.movPag=1;estSalvarPref();estDesenhaMovs()">limpar filtros</button>` : ''}
     </div>
-    <div class="hint" style="margin-top:10px">${l.length} movimentação(ões) · ${ent} entrada(s) · ${sai} saída(s) · ${aj} ajuste(s)</div>
+    <div class="hint" style="margin-top:10px"><b>${l.length}</b> movimentação(ões) · ${ent} entrada(s) · ${sai} saída(s) · ${aj} ajuste(s)</div>
     <div id="movs-t" style="margin-top:10px"></div>
   </div>`;
   estDesenhaMovs();
@@ -2073,26 +2125,22 @@ function estTelaMovs(b) {
 function estDesenhaMovs() {
   const alvo = document.getElementById('movs-t');
   if (!alvo) return;
-  const l = estMovs();
-  if (!l.length) {
-    alvo.innerHTML = `<div class="empty"><div class="e">🔄</div><b>Nenhuma movimentação com esse filtro</b></div>`;
-    return;
-  }
+  const l = estFiltraMovs();
+  if (!l.length) { alvo.innerHTML = `<div class="empty"><div class="e">🔄</div><b>Nenhuma movimentação com esse filtro</b></div>`; return; }
   const pag = EST.movPag || 1, pp = 60;
-  const ini = (pag - 1) * pp;
-  const paginada = l.slice(ini, ini + pp);
+  const paginada = l.slice((pag - 1) * pp, pag * pp);
   const nPag = Math.max(1, Math.ceil(l.length / pp));
   alvo.innerHTML = `<div class="twrap"><table>
-    <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Saldo</th><th>Origem/OS</th><th>Quem</th></tr></thead>
+    <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
     <tbody>${paginada.map(m => {
       const it = (DB.items || []).find(i => i.id === m.itemId) || { name: '(removido)', unit: '' };
       return `<tr>
-      <td data-l="Data" style="white-space:nowrap">${estData(m.date)}${m.hora ? `<div style="font-size:11px;color:#8494A0">${esc(m.hora)}</div>` : ''}</td>
+      <td data-l="Data" style="white-space:nowrap">${estData(m.date)}${m.hora ? `<div style="font-size:10.5px;color:#8494A0">${esc(m.hora)}</div>` : ''}</td>
       <td data-l="Tipo">${estTipoPill(m)}</td>
-      <td>${esc(it.name)}</td>
+      <td><b>${esc(it.name)}</b>${m.note ? `<div style="font-size:11px;color:#8494A0">${esc(m.note)}</div>` : ''}</td>
       <td data-l="Qtd"><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</b> ${esc(it.unit || '')}</td>
-      <td data-l="Saldo">${m.depois != null ? `<b>${m.depois}</b>` : '—'}${m.antes != null ? `<div style="font-size:11px;color:#8494A0">era ${m.antes}</div>` : ''}</td>
-      <td data-l="Origem" style="font-size:12px;color:#5A6B78">${esc((m.osCode || '') + (m.note ? (m.osCode ? ' · ' : '') + m.note : '')) || '—'}</td>
+      <td data-l="Saldo"><b>${m.depois != null ? m.depois : '—'}</b>${m.antes != null ? `<div style="font-size:10.5px;color:#8494A0">era ${m.antes}</div>` : ''}</td>
+      <td data-l="Usina" style="font-size:12px">${esc(m.osCode || '—')}</td>
       <td data-l="Quem">${esc(m.by || '')}</td></tr>`;
     }).join('')}</tbody></table></div>
     ${nPag > 1 ? `<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
@@ -2102,325 +2150,435 @@ function estDesenhaMovs() {
     </div>` : ''}`;
 }
 
-/* ===================== TELA: LISTA DE COMPRAS ===================== */
-function estTelaComprar(b) {
-  const todos = DB.items || [];
-  const precisam = todos
-    .map(i => ({ i, st: estStatus(i), sugestao: estSugereCompra(i), cd: estConsumoDiario(i.id) }))
-    .filter(x => x.st === 'baixo' || x.st === 'zerado' || x.st === 'negativo')
-    .sort((a, b2) => b2.cd - a.cd || a.i.name.localeCompare(b2.i.name, 'pt-BR'));
+function estImprimirMovs() {
+  const l = estFiltraMovs();
+  let filtros = [];
+  if (EST.movQ) filtros.push('busca: "' + EST.movQ + '"');
+  if (EST.movTipo !== 'todos') filtros.push('tipo: ' + ({ in: 'entradas', out: 'saídas', perda: 'perdas', devolucao: 'devoluções', ajuste: 'ajustes' }[EST.movTipo] || EST.movTipo));
+  if (EST.movQuem !== 'todos') filtros.push('quem: ' + EST.movQuem);
+  if (EST.movUsina) filtros.push('usina: ' + EST.movUsina);
+  if (EST.movDe) filtros.push('de ' + estData(EST.movDe));
+  if (EST.movAte) filtros.push('até ' + estData(EST.movAte));
 
-  const custoTotal = precisam.reduce((a, x) => a + (x.sugestao * (x.i.cost || 0)), 0);
+  estImprimir('Movimentações de Estoque', `
+    ${filtros.length ? `<div class="aviso">Filtros: ${esc(filtros.join(' · '))}</div>` : ''}
+    <table><thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
+    <tbody>${l.map(m => {
+      const it = (DB.items || []).find(i => i.id === m.itemId) || { name: '(removido)', unit: '' };
+      const st = m.subtipo || (m.type === 'in' ? 'in' : m.type === 'ajuste' ? 'ajuste' : 'out');
+      const tp = { in: 'Entrada', out: 'Saída', ajuste: 'Ajuste', perda: 'Perda', devolucao: 'Devolução' }[st] || 'Saída';
+      return `<tr><td>${estData(m.date)}</td><td>${tp}</td><td>${esc(it.name)}</td>
+      <td style="text-align:right">${m.type === 'in' ? '+' : m.type === 'ajuste' ? '' : '−'}${m.qty} ${esc(it.unit || '')}</td>
+      <td style="text-align:right">${m.depois != null ? m.depois : '—'}</td>
+      <td>${esc(m.osCode || '')}</td><td>${esc(m.by || '')}</td></tr>`;
+    }).join('')}</tbody></table>
+    <div class="tot"><b>${l.length}</b> movimentações · ${l.filter(m => m.type === 'in').length} entradas ·
+      ${l.filter(m => m.type === 'out').length} saídas · ${l.filter(m => m.type === 'ajuste').length} ajustes</div>`);
+}
+
+/* ===================== COMPRAS ===================== */
+function estListaCompras() {
+  let l = (DB.items || [])
+    .map(i => ({ i, st: estStatus(i), sugestao: estSugereCompra(i), cd: estConsumoDiario(i.id), cob: estCobertura(i) }))
+    .filter(x => ['baixo', 'zerado', 'negativo'].includes(x.st));
+
+  const q = (EST.compQ || '').trim().toLowerCase();
+  if (q) l = l.filter(x => (x.i.name || '').toLowerCase().includes(q) || estCat(x.i).toLowerCase().includes(q));
+  if (EST.compCat !== 'todas') l = l.filter(x => estCat(x.i) === EST.compCat);
+
+  if (EST.compOrd === 'nome') l.sort((a, b) => a.i.name.localeCompare(b.i.name, 'pt-BR'));
+  else if (EST.compOrd === 'qtd') l.sort((a, b) => b.sugestao - a.sugestao);
+  else if (EST.compOrd === 'valor') l.sort((a, b) => (b.sugestao * (b.i.cost || 0)) - (a.sugestao * (a.i.cost || 0)));
+  else l.sort((a, b) => {           // urgência: zerado primeiro, depois maior consumo
+    const peso = { negativo: 0, zerado: 1, baixo: 2 };
+    return (peso[a.st] - peso[b.st]) || (b.cd - a.cd) || a.i.name.localeCompare(b.i.name, 'pt-BR');
+  });
+  return l;
+}
+
+function estTelaComprar(b) {
+  const l = estListaCompras();
+  const custoTotal = l.reduce((a, x) => a + (x.sugestao * (x.i.cost || 0)), 0);
+  const semCusto = l.filter(x => !x.i.cost).length;
+  const zerados = l.filter(x => x.st === 'zerado' || x.st === 'negativo').length;
 
   b.innerHTML = `
   <div class="card">
-    <h3>🛒 Lista de compras inteligente</h3>
-    <div class="hint">Entram aqui os itens zerados, abaixo do mínimo ou negativos. A quantidade sugerida cobre o <b>mínimo + 30 dias</b> de consumo.</div>
+    <h3>🛒 Lista de compras</h3>
+    <div class="hint">Entram aqui os itens <b>zerados</b> ou <b>abaixo do mínimo</b>. A quantidade sugerida cobre o mínimo + 30 dias de consumo.</div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="kpi"><div class="t">Itens a comprar</div><div class="v" style="color:#C62828">${precisam.length}</div></div>
-      <div class="kpi"><div class="t">Custo estimado</div><div class="v" style="font-size:19px">${BRL(custoTotal)}</div><div class="s">dos itens com custo cadastrado</div></div>
-      <div class="kpi"><div class="t">Sem custo</div><div class="v">${precisam.filter(x => !x.i.cost).length}</div><div class="s">cadastre o custo p/ valorizar</div></div>
+      <div class="kpi"><div class="t">Itens a comprar</div><div class="v" style="color:#C62828">${l.length}</div><div class="s">${zerados} em falta</div></div>
+      <div class="kpi"><div class="t">Custo estimado</div><div class="v" style="font-size:19px">${BRL(custoTotal)}</div><div class="s">${semCusto} item(ns) sem custo</div></div>
+      <div class="kpi"><div class="t">Categorias</div><div class="v">${[...new Set(l.map(x => estCat(x.i)))].length}</div></div>
     </div>
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
-      <button class="btn ghost sm" onclick="estCopiarCompra()">📋 Copiar p/ WhatsApp</button>
-      <button class="btn ghost sm" onclick="expCompraCSV()">⬇️ Baixar Excel</button>
-      <button class="btn ghost sm" onclick="estImprimirCompra()">🖨️ Imprimir</button>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+      <input value="${esc(EST.compQ)}" placeholder="🔍 Qual produto está em falta..."
+        oninput="EST.compQ=this.value;estSalvarPref();estDesenhaCompras()" style="flex:1;min-width:200px">
+      <select onchange="EST.compCat=this.value;estSalvarPref();estDesenhaCompras()" style="min-width:135px">
+        <option value="todas">Categoria: todas</option>
+        ${estCategorias().map(c => `<option value="${esc(c)}"${EST.compCat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+      </select>
+      <select onchange="EST.compOrd=this.value;estSalvarPref();estDesenhaCompras()" style="min-width:145px">
+        <option value="urgencia"${EST.compOrd === 'urgencia' ? ' selected' : ''}>Mais urgente primeiro</option>
+        <option value="nome"${EST.compOrd === 'nome' ? ' selected' : ''}>Nome A-Z</option>
+        <option value="qtd"${EST.compOrd === 'qtd' ? ' selected' : ''}>Maior quantidade</option>
+        <option value="valor"${EST.compOrd === 'valor' ? ' selected' : ''}>Maior custo</option>
+      </select>
     </div>
-    <div style="margin-top:12px">
-    ${precisam.length ? `<div class="twrap"><table>
-      <thead><tr><th>Produto</th><th>Saldo</th><th>Mín.</th><th>Saída/dia</th><th>Comprar</th><th>Custo est.</th><th></th></tr></thead>
-      <tbody>${precisam.map(x => `<tr>
-        <td><b>${esc(x.i.name)}</b>${x.i.cat ? `<div style="font-size:11px;color:#8494A0">${esc(x.i.cat)}</div>` : ''}</td>
-        <td><b style="color:${x.st === 'zerado' || x.st === 'negativo' ? '#C62828' : '#E65100'}">${estSaldo(x.i)}</b> ${esc(x.i.unit || '')}</td>
-        <td>${x.i.min || 0}</td>
-        <td>${x.cd > 0 ? x.cd.toFixed(2) : '—'}</td>
-        <td><b style="font-size:15px;color:#1565C0">${x.sugestao}</b></td>
-        <td>${x.i.cost ? BRL(x.sugestao * x.i.cost) : '—'}</td>
-        <td><button class="btn green sm" onclick="estNovaEntrada('${x.i.id}')">📥 Entrada</button></td>
-      </tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty"><div class="e">✅</div><b>Nada para comprar</b><div style="margin-top:6px">Todos os itens estão acima do mínimo.</div></div>'}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn green" onclick="estImprimirCompras()">🖨️ Imprimir lista</button>
+      <button class="btn ghost" onclick="estCopiarCompra()">📋 Copiar p/ WhatsApp</button>
+      <button class="btn ghost" onclick="expCompraCSV()">⬇️ Baixar Excel</button>
     </div>
+    <div id="compras-t" style="margin-top:12px"></div>
   </div>`;
+  estDesenhaCompras();
+}
+
+function estDesenhaCompras() {
+  const alvo = document.getElementById('compras-t');
+  if (!alvo) return;
+  const l = estListaCompras();
+  if (!l.length) {
+    alvo.innerHTML = `<div class="empty"><div class="e">✅</div><b>Nada para comprar</b>
+      <div style="margin-top:6px">${EST.compQ || EST.compCat !== 'todas' ? 'Nenhum item com esse filtro.' : 'Todos os itens estão acima do mínimo.'}</div></div>`;
+    return;
+  }
+  alvo.innerHTML = `<div class="twrap"><table>
+    <thead><tr><th>Produto</th><th>Categoria</th><th>Saldo</th><th>Mín.</th><th>Saída/dia</th><th>Cobertura</th><th>Comprar</th><th>Custo est.</th><th></th></tr></thead>
+    <tbody>${l.map(x => `<tr>
+      <td><b>${esc(x.i.name)}</b>${x.st !== 'baixo' ? ' ' + estStatusPill(x.st) : ''}</td>
+      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(estCat(x.i))}</td>
+      <td data-l="Saldo"><b style="color:${x.st === 'baixo' ? '#E65100' : '#C62828'}">${estSaldo(x.i)}</b> ${esc(x.i.unit || '')}</td>
+      <td data-l="Mínimo">${x.i.min || 0}</td>
+      <td data-l="Saída/dia">${x.cd > 0 ? x.cd.toFixed(2) : '—'}</td>
+      <td data-l="Cobertura">${x.cob === null ? '—' : (x.cob <= 0 ? 'em falta' : x.cob + ' dias')}</td>
+      <td data-l="Comprar"><b style="font-size:15px;color:#1565C0">${x.sugestao}</b></td>
+      <td data-l="Custo est.">${x.i.cost ? BRL(x.sugestao * x.i.cost) : '<span style="color:#B0BEC5">—</span>'}</td>
+      <td style="text-align:right"><button class="btn green sm" onclick="estNovaEntrada('${x.i.id}')">📥</button></td>
+    </tr>`).join('')}</tbody></table></div>
+    <div class="hint" style="margin-top:8px">${l.length} item(ns) · custo estimado <b>${BRL(l.reduce((a, x) => a + (x.sugestao * (x.i.cost || 0)), 0))}</b></div>`;
 }
 
 function estTextoCompra() {
-  const todos = DB.items || [];
-  const p = todos.filter(i => ['baixo', 'zerado', 'negativo'].includes(estStatus(i)))
-    .map(i => ({ i, s: estSugereCompra(i) }));
-  if (!p.length) return 'Estoque OK, nada para comprar.';
+  const l = estListaCompras();
+  if (!l.length) return 'Estoque OK, nada para comprar.';
   let t = `*LISTA DE COMPRAS — Mantena Solar*\n${estData(estHoje())}\n\n`;
-  p.forEach(({ i, s }) => { t += `• ${i.name}: ${s} ${i.unit || 'un'}\n`; });
+  l.forEach(x => { t += `• ${x.i.name}: ${x.sugestao} ${x.i.unit || 'un'}\n`; });
   return t;
 }
 function estCopiarCompra() {
   const t = estTextoCompra();
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('📋 Lista copiada'));
-  else { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('📋 Lista copiada'); }
+  else {
+    const a = document.createElement('textarea'); a.value = t;
+    document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+    toast('📋 Lista copiada');
+  }
 }
-function estImprimirCompra() {
-  const t = estTextoCompra().replace(/\*/g, '');
-  const w = window.open('', '_blank');
-  w.document.write(`<pre style="font:14px/1.6 monospace;padding:20px">${t}</pre>`);
-  w.document.close(); w.print();
+function estImprimirCompras() {
+  const l = estListaCompras();
+  if (!l.length) return toast('Nada para comprar', true);
+  const tot = l.reduce((a, x) => a + (x.sugestao * (x.i.cost || 0)), 0);
+  const cat = {};
+  l.forEach(x => { const c = estCat(x.i); cat[c] = cat[c] || []; cat[c].push(x); });
+
+  estImprimir('Lista de Compras', `
+    <p style="font-size:11px;color:#555;margin:0 0 10px">
+      ${l.length} item(ns) · ${l.filter(x => !x.i.cost).length} sem custo cadastrado</p>
+    ${Object.entries(cat).map(([c, arr]) => `
+      <div style="margin-top:12px;font-weight:700;color:#0D47A1;font-size:12px;
+        border-bottom:1px solid #CFD8DC;padding-bottom:3px">${esc(c)}</div>
+      <table style="margin-top:4px"><thead><tr><th style="width:36px">✓</th><th>Produto</th>
+        <th style="width:60px;text-align:right">Saldo</th><th style="width:70px;text-align:right">Comprar</th>
+        <th style="width:55px">Un.</th><th style="width:80px;text-align:right">Custo</th></tr></thead>
+        <tbody>${arr.map(x => `<tr>
+          <td style="border:1px solid #999;height:16px"></td>
+          <td>${esc(x.i.name)}</td>
+          <td style="text-align:right">${estSaldo(x.i)}</td>
+          <td style="text-align:right"><b>${x.sugestao}</b></td>
+          <td>${esc(x.i.unit || '')}</td>
+          <td style="text-align:right">${x.i.cost ? BRL(x.sugestao * x.i.cost) : '—'}</td></tr>`).join('')}</tbody></table>`).join('')}
+    <div class="tot"><b>Total estimado: ${BRL(tot)}</b>${l.filter(x => !x.i.cost).length ? ' — ' + l.filter(x => !x.i.cost).length + ' item(ns) sem custo cadastrado' : ''}</div>
+    <p style="margin-top:14px;font-size:10px;color:#777">Marque o ✓ ao comprar. Sugestão = mínimo + 30 dias de consumo.</p>`);
 }
 function expCompraCSV() {
-  const p = (DB.items || []).filter(i => ['baixo', 'zerado', 'negativo'].includes(estStatus(i)));
-  if (!p.length) return toast('Nada para comprar', true);
+  const l = estListaCompras();
+  if (!l.length) return toast('Nada para comprar', true);
   baixarCSV('lista-compras-' + estHoje() + '.csv', [
-    ['Produto', 'Categoria', 'Saldo', 'Unidade', 'Minimo', 'Saida/dia', 'Comprar', 'Custo unit.', 'Custo total'],
-    ...p.map(i => {
-      const s = estSugereCompra(i);
-      return [i.name, i.cat || '', estSaldo(i), i.unit || '', i.min || 0,
-        estConsumoDiario(i.id).toFixed(2).replace('.', ','), s,
-        (i.cost || 0).toFixed(2).replace('.', ','), (s * (i.cost || 0)).toFixed(2).replace('.', ',')];
-    })
+    ['Produto', 'Categoria', 'Saldo', 'Unidade', 'Minimo', 'Saida/dia', 'Cobertura_dias', 'Comprar', 'Custo_unit', 'Custo_total'],
+    ...l.map(x => [x.i.name, estCat(x.i), estSaldo(x.i), x.i.unit || '', x.i.min || 0,
+      x.cd.toFixed(2).replace('.', ','), x.cob === null ? '' : x.cob, x.sugestao,
+      (x.i.cost || 0).toFixed(2).replace('.', ','), (x.sugestao * (x.i.cost || 0)).toFixed(2).replace('.', ',')])
   ]);
 }
 
-/* ===================== TELA: RELATÓRIOS ===================== */
+/* ===================== RELATÓRIOS (nomes claros) ===================== */
 function estTelaRelatorios(b) {
   const rels = [
-    ['kardex', '📜 Kardex (ficha do item)'],
-    ['abc', '📊 Curva ABC'],
-    ['giro', '⚡ Giro / parados'],
-    ['valor', '💰 Valor por categoria'],
-    ['ruptura', '🚨 Ruptura'],
-    ['consumo', '📈 Consumo por período']
+    ['movs', '🔄 Todas as movimentações'],
+    ['mensal', '📅 Resumo do mês'],
+    ['item', '📜 Histórico de um produto'],
+    ['compras', '🛒 Lista de compras'],
+    ['faltando', '🚨 O que está faltando'],
+    ['parados', '🐌 O que não sai']
   ];
   b.innerHTML = `
   <div class="card">
-    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <h3>📊 Relatórios</h3>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">
       ${rels.map(([k, t]) => `<button class="btn ${EST.rel === k ? '' : 'ghost'} sm" onclick="EST.rel='${k}';estSalvarPref();render()">${t}</button>`).join('')}
     </div>
-    <div id="rel-body"></div>
+    <div id="rel-body" style="margin-top:14px"></div>
   </div>`;
   const alvo = document.getElementById('rel-body');
-  if (EST.rel === 'kardex') estRelKardex(alvo);
-  else if (EST.rel === 'abc') estRelABC(alvo);
-  else if (EST.rel === 'giro') estRelGiro(alvo);
-  else if (EST.rel === 'valor') estRelValor(alvo);
-  else if (EST.rel === 'ruptura') estRelRuptura(alvo);
-  else estRelConsumo(alvo);
+  ({ movs: estRelMovs, mensal: estRelMensal, item: estRelItem, compras: estRelCompras,
+     faltando: estRelFaltando, parados: estRelParados }[EST.rel] || estRelMovs)(alvo);
 }
 
-/* --- Kardex: todas as movimentações de um item, com saldo --- */
-function estRelKardex(alvo) {
+/* --- todas as movimentações (com filtro e impressão) --- */
+function estRelMovs(alvo) {
+  const l = estFiltraMovs();
+  alvo.innerHTML = `
+    <div class="hint">É o mesmo histórico da aba Movimentações — filtre ali e volte aqui para imprimir.</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="EST.aba='movs';view='estoque';render()">← ir aos filtros</button>
+      <button class="btn green sm" onclick="estImprimirMovs()">🖨️ Imprimir</button>
+      <button class="btn ghost sm" onclick="expMovCSV()">⬇️ Baixar Excel</button>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="kpi"><div class="t">Movimentações</div><div class="v">${l.length}</div></div>
+      <div class="kpi"><div class="t">Entradas</div><div class="v" style="color:#2E7D32">${l.filter(m => m.type === 'in').length}</div></div>
+      <div class="kpi"><div class="t">Saídas</div><div class="v" style="color:#C62828">${l.filter(m => m.type === 'out').length}</div></div>
+    </div>
+    <div class="twrap" style="margin-top:12px"><table>
+      <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th>Qtd</th><th>Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
+      <tbody>${l.slice(0, 200).map(m => {
+        const it = (DB.items || []).find(i => i.id === m.itemId) || { name: '(removido)', unit: '' };
+        return `<tr><td>${estData(m.date)}</td><td>${estTipoPill(m)}</td><td>${esc(it.name)}</td>
+        <td>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</td>
+        <td>${m.depois != null ? m.depois : '—'}</td><td>${esc(m.osCode || '')}</td><td>${esc(m.by || '')}</td></tr>`;
+      }).join('')}</tbody></table></div>
+    ${l.length > 200 ? `<div class="hint">Mostrando as 200 primeiras de ${l.length} — use os filtros para refinar.</div>` : ''}`;
+}
+
+/* --- resumo do mês --- */
+function estRelMensal(alvo) {
+  const de = EST.relDe || (estHoje().slice(0, 7) + '-01');
+  const ate = EST.relAte || estHoje();
+  const l = (DB.moves || []).filter(m => String(m.date).slice(0, 10) >= de && String(m.date).slice(0, 10) <= ate);
+  const ent = l.filter(m => m.type === 'in');
+  const sai = l.filter(m => m.type === 'out');
+
+  /* por dia */
+  const porDia = {};
+  l.forEach(m => { const d = String(m.date).slice(0, 10); porDia[d] = porDia[d] || { e: 0, s: 0 }; if (m.type === 'in') porDia[d].e++; else porDia[d].s++; });
+
+  /* por pessoa */
+  const porPessoa = {};
+  l.forEach(m => { const q = m.by || '—'; porPessoa[q] = porPessoa[q] || { e: 0, s: 0 }; if (m.type === 'in') porPessoa[q].e++; else porPessoa[q].s++; });
+
+  /* mais movimentados */
+  const porItem = {};
+  sai.forEach(m => { porItem[m.itemId] = (porItem[m.itemId] || 0) + (+m.qty || 0); });
+  const top = Object.entries(porItem).sort((a, b) => b[1] - a[1]).slice(0, 12)
+    .map(([id, q]) => ({ it: (DB.items || []).find(i => i.id === id) || { name: '(removido)', unit: '' }, q }));
+
+  alvo.innerHTML = `
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+      <div><label>De</label><input type="date" value="${de}" onchange="EST.relDe=this.value;estSalvarPref();render()"></div>
+      <div><label>Até</label><input type="date" value="${ate}" onchange="EST.relAte=this.value;estSalvarPref();render()"></div>
+      <button class="btn green sm" onclick="estImprimirMensal('${de}','${ate}')">🖨️ Imprimir</button>
+    </div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="kpi"><div class="t">Movimentações</div><div class="v">${l.length}</div></div>
+      <div class="kpi"><div class="t">Entradas</div><div class="v" style="color:#2E7D32">${ent.length}</div></div>
+      <div class="kpi"><div class="t">Saídas</div><div class="v" style="color:#C62828">${sai.length}</div></div>
+      <div class="kpi"><div class="t">Pessoas</div><div class="v">${Object.keys(porPessoa).length}</div></div>
+    </div>
+    <h3 style="margin-top:16px">👤 Por pessoa</h3>
+    <div class="twrap"><table><thead><tr><th>Pessoa</th><th>Entradas</th><th>Saídas</th></tr></thead>
+    <tbody>${Object.entries(porPessoa).sort((a, b) => b[1].e + b[1].s - a[1].e - a[1].s).map(([q, v]) =>
+      `<tr><td><b>${esc(q)}</b></td><td>${v.e}</td><td>${v.s}</td></tr>`).join('') || '<tr><td colspan="3">sem dados</td></tr>'}</tbody></table></div>
+    <h3 style="margin-top:16px">🔥 Produtos mais usados</h3>
+    <div class="twrap"><table><thead><tr><th>Produto</th><th>Quantidade saída</th></tr></thead>
+    <tbody>${top.map(x => `<tr><td>${esc(x.it.name)}</td><td>${x.q} ${esc(x.it.unit || '')}</td></tr>`).join('') || '<tr><td colspan="2">sem saídas no período</td></tr>'}</tbody></table></div>`;
+}
+
+function estImprimirMensal(de, ate) {
+  const l = (DB.moves || []).filter(m => String(m.date).slice(0, 10) >= de && String(m.date).slice(0, 10) <= ate);
+  const porPessoa = {};
+  l.forEach(m => { const q = m.by || '—'; porPessoa[q] = porPessoa[q] || { e: 0, s: 0 }; if (m.type === 'in') porPessoa[q].e++; else porPessoa[q].s++; });
+  const porItem = {};
+  l.filter(m => m.type === 'out').forEach(m => { porItem[m.itemId] = (porItem[m.itemId] || 0) + (+m.qty || 0); });
+  const top = Object.entries(porItem).sort((a, b) => b[1] - a[1]).slice(0, 20);
+
+  estImprimir('Resumo — ' + estData(de) + ' a ' + estData(ate), `
+    <div class="tot" style="margin-bottom:12px"><b>${l.length}</b> movimentações ·
+      ${l.filter(m => m.type === 'in').length} entradas · ${l.filter(m => m.type === 'out').length} saídas</div>
+    <h3 style="font-size:12px;margin:12px 0 4px">Por pessoa</h3>
+    <table><thead><tr><th>Pessoa</th><th style="text-align:right">Entradas</th><th style="text-align:right">Saídas</th></tr></thead>
+    <tbody>${Object.entries(porPessoa).sort((a, b) => b[1].e + b[1].s - a[1].e - a[1].s).map(([q, v]) =>
+      `<tr><td>${esc(q)}</td><td style="text-align:right">${v.e}</td><td style="text-align:right">${v.s}</td></tr>`).join('')}</tbody></table>
+    <h3 style="font-size:12px;margin:14px 0 4px">Produtos mais usados</h3>
+    <table><thead><tr><th>Produto</th><th style="text-align:right">Qtd saída</th></tr></thead>
+    <tbody>${top.map(([id, q]) => {
+      const it = (DB.items || []).find(i => i.id === id) || { name: '(removido)', unit: '' };
+      return `<tr><td>${esc(it.name)}</td><td style="text-align:right">${q} ${esc(it.unit || '')}</td></tr>`;
+    }).join('')}</tbody></table>`);
+}
+
+/* --- histórico de um produto (kardex) --- */
+function estRelItem(alvo) {
   const itens = [...(DB.items || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'));
   const sel = EST.relItem || (itens[0] && itens[0].id) || '';
   const it = itens.find(i => i.id === sel);
-  let mvs = (DB.moves || []).filter(m => m.itemId === sel)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  let mvs = (DB.moves || []).filter(m => m.itemId === sel).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   if (EST.relDe) mvs = mvs.filter(m => String(m.date).slice(0, 10) >= EST.relDe);
   if (EST.relAte) mvs = mvs.filter(m => String(m.date).slice(0, 10) <= EST.relAte);
 
   let saldo = 0;
   const linhas = mvs.map(m => {
     const q = +m.qty || 0;
-    if (m.type === 'in') saldo += q;
-    else if (m.type === 'ajuste') saldo = q;
-    else saldo -= q;
+    if (m.type === 'in') saldo += q; else if (m.type === 'ajuste') saldo = q; else saldo -= q;
     return { ...m, saldoCalc: saldo };
   });
 
   alvo.innerHTML = `
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
-      <div style="flex:1;min-width:200px"><label>Produto</label>
+      <div style="flex:1;min-width:220px"><label>Produto</label>
         <select onchange="EST.relItem=this.value;estSalvarPref();render()">
           ${itens.map(i => `<option value="${i.id}"${i.id === sel ? ' selected' : ''}>${esc(i.name)}</option>`).join('')}
         </select></div>
       <div><label>De</label><input type="date" value="${EST.relDe}" onchange="EST.relDe=this.value;estSalvarPref();render()"></div>
       <div><label>Até</label><input type="date" value="${EST.relAte}" onchange="EST.relAte=this.value;estSalvarPref();render()"></div>
-      <button class="btn ghost sm" onclick="expKardexCSV('${sel}')">⬇️ Baixar</button>
+      <button class="btn green sm" onclick="estImprimirKardex('${sel}')">🖨️ Imprimir</button>
+      <button class="btn ghost sm" onclick="expKardexCSV('${sel}')">⬇️ Excel</button>
     </div>
-    ${it ? `<div class="grid g3" style="margin-top:12px">
+    ${it ? `<div class="grid g4" style="margin-top:12px">
       <div class="kpi"><div class="t">Saldo atual</div><div class="v">${estSaldo(it)}</div><div class="s">${esc(it.unit || '')}</div></div>
       <div class="kpi"><div class="t">Mínimo</div><div class="v">${it.min || 0}</div><div class="s">${estStatusPill(estStatus(it))}</div></div>
-      <div class="kpi"><div class="t">Saída/dia (90d)</div><div class="v">${estConsumoDiario(it.id).toFixed(2)}</div><div class="s">média</div></div>
+      <div class="kpi"><div class="t">Sai por dia</div><div class="v">${estConsumoDiario(it.id).toFixed(2)}</div><div class="s">média 90 dias</div></div>
+      <div class="kpi"><div class="t">Cobertura</div><div class="v">${estCobertura(it) === null ? '—' : estCobertura(it) + 'd'}</div><div class="s">quanto dura</div></div>
     </div>` : ''}
-    <div style="margin-top:12px">
-    ${linhas.length ? `<div class="twrap"><table>
-      <thead><tr><th>Data</th><th>Tipo</th><th>Qtd</th><th>Saldo</th><th>Origem/OS</th><th>Quem</th></tr></thead>
-      <tbody>${linhas.map(m => `<tr>
-        <td style="white-space:nowrap">${estData(m.date)}</td>
-        <td>${estTipoPill(m)}</td>
-        <td><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '' : '−'}${m.qty}</b></td>
-        <td><b>${m.saldoCalc}</b></td>
-        <td style="font-size:12px;color:#5A6B78">${esc((m.osCode || '') + (m.note ? (m.osCode ? ' · ' : '') + m.note : '')) || '—'}</td>
-        <td>${esc(m.by || '')}</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty">Nenhuma movimentação deste item no período.</div>'}
+    <div class="twrap" style="margin-top:12px">
+    ${linhas.length ? `<table><thead><tr><th>Data</th><th>Tipo</th><th>Qtd</th><th>Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
+      <tbody>${linhas.map(m => `<tr><td>${estData(m.date)}</td><td>${estTipoPill(m)}</td>
+        <td>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</td>
+        <td><b>${m.saldoCalc}</b></td><td>${esc(m.osCode || '')}</td><td>${esc(m.by || '')}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">Nenhuma movimentação deste produto no período.</div>'}
     </div>`;
 }
 
-function expKardexCSV(sel) {
+function estImprimirKardex(sel) {
   const it = (DB.items || []).find(i => i.id === sel);
-  const mvs = (DB.moves || []).filter(m => m.itemId === sel).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  let mvs = (DB.moves || []).filter(m => m.itemId === sel).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  if (EST.relDe) mvs = mvs.filter(m => String(m.date).slice(0, 10) >= EST.relDe);
+  if (EST.relAte) mvs = mvs.filter(m => String(m.date).slice(0, 10) <= EST.relAte);
   let saldo = 0;
-  const linhas = [['Data', 'Tipo', 'Quantidade', 'Saldo', 'Origem/OS', 'Quem']];
-  mvs.forEach(m => {
-    const q = +m.qty || 0;
-    if (m.type === 'in') saldo += q; else if (m.type === 'ajuste') saldo = q; else saldo -= q;
-    linhas.push([estData(m.date), m.type === 'in' ? 'ENTRADA' : m.type === 'ajuste' ? 'AJUSTE' : 'SAIDA', q, saldo, (m.osCode || '') + (m.note || ''), m.by || '']);
-  });
-  baixarCSV('kardex-' + (it ? it.name.replace(/[^\w]+/g, '-').toLowerCase() : 'item') + '.csv', linhas);
+  estImprimir('Ficha do produto — ' + (it ? it.name : ''), `
+    ${it ? `<div class="tot" style="margin-bottom:12px">
+      Saldo atual: <b>${estSaldo(it)} ${esc(it.unit || '')}</b> · Mínimo: ${it.min || 0} ·
+      Categoria: ${esc(estCat(it))} · ${it.cost ? 'Custo: ' + BRL(it.cost) : 'sem custo cadastrado'}</div>` : ''}
+    <table><thead><tr><th>Data</th><th>Tipo</th><th style="text-align:right">Qtd</th><th style="text-align:right">Saldo</th><th>Usina/OS</th><th>Quem</th></tr></thead>
+    <tbody>${mvs.map(m => {
+      saldo += m.type === 'in' ? (+m.qty || 0) : m.type === 'ajuste' ? ((+m.qty || 0) - saldo) : (-(+m.qty || 0));
+      const st = m.subtipo || (m.type === 'in' ? 'in' : m.type === 'ajuste' ? 'ajuste' : 'out');
+      const tp = { in: 'Entrada', out: 'Saída', ajuste: 'Ajuste', perda: 'Perda', devolucao: 'Devolução' }[st] || 'Saída';
+      return `<tr><td>${estData(m.date)}</td><td>${tp}</td>
+        <td style="text-align:right">${m.type === 'in' ? '+' : m.type === 'ajuste' ? '' : '−'}${m.qty}</td>
+        <td style="text-align:right"><b>${saldo}</b></td>
+        <td>${esc(m.osCode || '')}</td><td>${esc(m.by || '')}</td></tr>`;
+    }).join('')}</tbody></table>`);
 }
 
-/* --- Curva ABC: quais 20% dos itens movem 80% do valor --- */
-function estRelABC(alvo) {
-  const itens = (DB.items || []).map(i => {
-    const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type !== 'in');
-    const qtdSaida = saidas.reduce((a, m) => a + (+m.qty || 0), 0);
-    /* sem custo cadastrado, a curva usa a QUANTIDADE como peso —
-       senão tudo vira 0% e o relatório não serve para nada */
-    const valorSaida = saidas.reduce((a, m) => a + ((+m.qty || 0) * (i.cost || 0)), 0);
-    return { i, qtdSaida, valorSaida };
-  }).filter(x => x.qtdSaida > 0);
-
-  /* se nenhum item tem custo, pondera pela quantidade (senão dá tudo 0%) */
-  const temCusto = itens.some(x => x.valorSaida > 0);
-  itens.forEach(x => { x.peso = temCusto ? x.valorSaida : x.qtdSaida; });
-  itens.sort((a, b) => b.peso - a.peso);
-
-  const total = itens.reduce((a, x) => a + x.peso, 0);
-  let acum = 0;
-  const comClasse = itens.map(x => {
-    acum += x.peso;
-    const pct = total ? (acum / total) * 100 : 0;
-    return { ...x, pct, classe: pct <= 80 ? 'A' : pct <= 95 ? 'B' : 'C' };
-  });
-
-  const cor = { A: ['#E8F5E9', '#1B5E20'], B: ['#FFF3E0', '#E65100'], C: ['#ECEFF1', '#37474F'] };
-  const nA = comClasse.filter(x => x.classe === 'A').length;
-
+/* --- lista de compras (relatório) --- */
+function estRelCompras(alvo) {
+  const l = estListaCompras();
   alvo.innerHTML = `
-    <div class="hint">${!temCusto?"<b>Sem custo cadastrado</b> — a curva está ponderando pela <b>quantidade</b> movimentada. Cadastre o custo dos itens para ver por valor. ":""}A <b>classe A</b> concentra o que mais movimenta valor — é onde vale apertar o controle. <b>C</b> é o que fica parado.</div>
-    <div class="grid g3" style="margin-top:12px">
-      <div class="kpi"><div class="t">Classe A</div><div class="v">${nA}</div><div class="s">${total ? Math.round((comClasse.filter(x => x.classe === 'A').reduce((a, x) => a + x.peso, 0) / total) * 100) : 0}% do ${temCusto ? 'valor' : 'volume'} movimentado</div></div>
-      <div class="kpi"><div class="t">Classe B</div><div class="v">${comClasse.filter(x => x.classe === 'B').length}</div></div>
-      <div class="kpi"><div class="t">Classe C</div><div class="v">${comClasse.filter(x => x.classe === 'C').length}</div></div>
+    <div class="hint">${l.length} item(ns) para comprar.</div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn green sm" onclick="estImprimirCompras()">🖨️ Imprimir</button>
+      <button class="btn ghost sm" onclick="EST.aba='comprar';view='estoque';render()">← abrir a aba Comprar (com filtros)</button>
     </div>
-    <div style="margin-top:12px">
-    ${comClasse.length ? `<div class="twrap"><table>
-      <thead><tr><th>Classe</th><th>Produto</th><th>Qtd saída</th><th>Peso</th><th>% acum.</th></tr></thead>
-      <tbody>${comClasse.slice(0, 100).map(x => `<tr>
-        <td><span style="background:${cor[x.classe][0]};color:${cor[x.classe][1]};padding:3px 10px;border-radius:10px;font-weight:800">${x.classe}</span></td>
-        <td>${esc(x.i.name)}</td>
-        <td>${x.qtdSaida} ${esc(x.i.unit || '')}</td>
-        <td>${temCusto ? BRL(x.valorSaida) : x.qtdSaida}</td>
-        <td>${x.pct.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty">Ainda não há saídas registradas para calcular a curva.</div>'}
-    </div>`;
-}
-
-/* --- Giro: o que gira e o que está parado --- */
-function estRelGiro(alvo) {
-  const hoje = Date.now();
-  const dados = (DB.items || []).map(i => {
-    const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type !== 'in');
-    const ultima = saidas.length ? saidas.map(m => String(m.date)).sort().pop() : null;
-    const diasParado = ultima ? Math.floor((hoje - new Date(ultima + 'T12:00:00').getTime()) / 86400000) : null;
-    const qtd90 = saidas.filter(m => new Date(String(m.date).slice(0, 10) + 'T12:00:00').getTime() >= hoje - 90 * 86400000)
-      .reduce((a, m) => a + (+m.qty || 0), 0);
-    return { i, ultima, diasParado, qtd90, cd: qtd90 / 90, saldo: estSaldo(i) };
-  });
-
-  const parados = dados.filter(x => x.diasParado === null || x.diasParado > 60).sort((a, b) => (b.diasParado || 9999) - (a.diasParado || 9999));
-  const giram = dados.filter(x => x.cd > 0).sort((a, b) => b.cd - a.cd);
-
-  alvo.innerHTML = `
-    <div class="grid g3" style="margin-top:4px">
-      <div class="kpi"><div class="t">Parados &gt; 60 dias</div><div class="v" style="color:#E65100">${parados.length}</div></div>
-      <div class="kpi"><div class="t">Com saída (90d)</div><div class="v" style="color:#2E7D32">${giram.length}</div></div>
-      <div class="kpi"><div class="t">Capital parado</div><div class="v" style="font-size:19px">${BRL(parados.reduce((a, x) => a + estValor(x.i), 0))}</div></div>
-    </div>
-    <h3 style="margin-top:16px">⚡ Mais giro (saída média/dia)</h3>
-    <div class="twrap"><table><thead><tr><th>Produto</th><th>Saída/dia</th><th>Saldo</th><th>Cobertura</th></tr></thead>
-    <tbody>${giram.slice(0, 15).map(x => `<tr>
-      <td>${esc(x.i.name)}</td><td>${x.cd.toFixed(2)}</td><td>${x.saldo}</td>
-      <td>${x.cd > 0 ? Math.round(x.saldo / x.cd) + ' dias' : '—'}</td></tr>`).join('') || '<tr><td colspan="4">sem dados</td></tr>'}</tbody></table></div>
-    <h3 style="margin-top:16px">🐌 Parados</h3>
-    <div class="twrap"><table><thead><tr><th>Produto</th><th>Última saída</th><th>Dias parado</th><th>Valor parado</th></tr></thead>
-    <tbody>${parados.slice(0, 20).map(x => `<tr>
-      <td>${esc(x.i.name)}</td><td>${x.ultima ? estData(x.ultima) : 'nunca saiu'}</td>
-      <td>${x.diasParado === null ? '—' : x.diasParado}</td><td>${BRL(estValor(x.i))}</td></tr>`).join('') || '<tr><td colspan="4">nenhum</td></tr>'}</tbody></table></div>`;
-}
-
-/* --- Valor por categoria --- */
-function estRelValor(alvo) {
-  const por = {};
-  (DB.items || []).forEach(i => {
-    const c = i.cat || estCategoriaAuto(i.name);
-    por[c] = por[c] || { qtd: 0, valor: 0, itens: 0 };
-    por[c].qtd += estSaldo(i);
-    por[c].valor += estValor(i);
-    por[c].itens++;
-  });
-  const arr = Object.entries(por).sort((a, b) => b[1].valor - a[1].valor);
-  const total = arr.reduce((a, [, v]) => a + v.valor, 0);
-  alvo.innerHTML = `
-    <div class="hint">Valor do estoque a preço de custo, por categoria.</div>
     <div class="twrap" style="margin-top:12px"><table>
-      <thead><tr><th>Categoria</th><th>Itens</th><th>Unidades</th><th>Valor</th><th>%</th></tr></thead>
-      <tbody>${arr.map(([c, v]) => `<tr>
-        <td><b>${esc(c)}</b></td><td>${v.itens}</td><td>${v.qtd}</td>
-        <td>${BRL(v.valor)}</td><td>${total ? ((v.valor / total) * 100).toFixed(1) : 0}%</td></tr>`).join('')}
-      <tr style="background:#F5F7F9"><td><b>TOTAL</b></td><td>${(DB.items || []).length}</td><td>—</td><td><b>${BRL(total)}</b></td><td>100%</td></tr>
-      </tbody></table></div>`;
+      <thead><tr><th>Produto</th><th>Categoria</th><th>Saldo</th><th>Comprar</th></tr></thead>
+      <tbody>${l.map(x => `<tr><td>${esc(x.i.name)}</td><td>${esc(estCat(x.i))}</td>
+        <td>${estSaldo(x.i)}</td><td><b>${x.sugestao}</b> ${esc(x.i.unit || '')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-/* --- Ruptura: itens zerados que já tiveram saída (faltando de verdade) --- */
-function estRelRuptura(alvo) {
+/* --- o que está faltando --- */
+function estRelFaltando(alvo) {
   const rup = (DB.items || []).filter(i => estSaldo(i) <= 0 &&
-    (DB.moves || []).some(m => m.itemId === i.id && m.type !== 'in'))
+    (DB.moves || []).some(m => m.itemId === i.id && m.type === 'out'))
     .map(i => {
-      const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type !== 'in');
-      const ult = saidas.map(m => String(m.date)).sort().pop();
-      return { i, ult, cd: estConsumoDiario(i.id) };
+      const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type === 'out');
+      return { i, ult: saidas.map(m => String(m.date)).sort().pop(), cd: estConsumoDiario(i.id) };
     }).sort((a, b) => b.cd - a.cd);
 
   alvo.innerHTML = `
-    <div class="hint">Itens <b>zerados</b> que já tiveram saída — quer dizer que faltaram de verdade.</div>
-    ${rup.length ? `<div class="twrap" style="margin-top:12px"><table>
-      <thead><tr><th>Produto</th><th>Última saída</th><th>Saída/dia</th><th>Dias em falta</th><th></th></tr></thead>
-      <tbody>${rup.map(x => `<tr>
-        <td><b>${esc(x.i.name)}</b></td><td>${estData(x.ult)}</td><td>${x.cd.toFixed(2)}</td>
-        <td>${x.ult ? estDias(x.ult) : '—'}</td>
-        <td><button class="btn green sm" onclick="estNovaEntrada('${x.i.id}')">📥 Repor</button></td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty"><div class="e">✅</div><b>Nenhuma ruptura</b></div>'}`;
+    <div class="hint">Produtos <b>zerados que já tiveram saída</b> — quer dizer que faltaram de verdade.</div>
+    ${rup.length ? `<div class="row" style="gap:8px;margin:10px 0">
+      <button class="btn green sm" onclick="estImprimirFaltando()">🖨️ Imprimir</button></div>
+    <div class="twrap"><table><thead><tr><th>Produto</th><th>Última saída</th><th>Sai por dia</th><th>Dias em falta</th><th></th></tr></thead>
+    <tbody>${rup.map(x => `<tr><td><b>${esc(x.i.name)}</b></td><td>${estData(x.ult)}</td>
+      <td>${x.cd.toFixed(2)}</td><td>${x.ult ? estDias(x.ult) : '—'}</td>
+      <td><button class="btn green sm" onclick="estNovaEntrada('${x.i.id}')">📥 Repor</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty"><div class="e">✅</div><b>Nada faltando</b></div>'}`;
 }
 
-/* --- Consumo por período --- */
-function estRelConsumo(alvo) {
-  const de = EST.relDe || new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
-  const ate = EST.relAte || estHoje();
-  const saidas = (DB.moves || []).filter(m => m.type !== 'in' &&
-    String(m.date).slice(0, 10) >= de && String(m.date).slice(0, 10) <= ate);
-  const porItem = {};
-  saidas.forEach(m => {
-    porItem[m.itemId] = porItem[m.itemId] || { qtd: 0, valor: 0 };
-    const it = (DB.items || []).find(i => i.id === m.itemId);
-    porItem[m.itemId].qtd += (+m.qty || 0);
-    porItem[m.itemId].valor += ((+m.qty || 0) * ((it && it.cost) || 0));
-  });
-  const arr = Object.entries(porItem).map(([id, v]) => ({
-    it: (DB.items || []).find(i => i.id === id) || { name: '(removido)', unit: '' }, ...v
-  })).sort((a, b) => b.valor - a.valor);
-  const totVal = arr.reduce((a, x) => a + x.valor, 0);
+function estImprimirFaltando() {
+  const rup = (DB.items || []).filter(i => estSaldo(i) <= 0 &&
+    (DB.moves || []).some(m => m.itemId === i.id && m.type === 'out'));
+  estImprimir('Produtos em falta', `
+    <table><thead><tr><th>Produto</th><th>Categoria</th><th>Sai por dia</th></tr></thead>
+    <tbody>${rup.map(i => `<tr><td>${esc(i.name)}</td><td>${esc(estCat(i))}</td>
+      <td style="text-align:right">${estConsumoDiario(i.id).toFixed(2)}</td></tr>`).join('')}</tbody></table>
+    <div class="tot"><b>${rup.length}</b> produto(s) zerado(s) que já tiveram saída.</div>`);
+}
+
+/* --- o que não sai --- */
+function estRelParados(alvo) {
+  const hoje = Date.now();
+  const dados = (DB.items || []).map(i => {
+    const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type === 'out');
+    const ultima = saidas.length ? saidas.map(m => String(m.date)).sort().pop() : null;
+    return {
+      i, ultima, saldo: estSaldo(i),
+      diasParado: ultima ? Math.floor((hoje - new Date(ultima + 'T12:00:00').getTime()) / 86400000) : null
+    };
+  }).filter(x => x.saldo > 0)
+    .filter(x => x.diasParado === null || x.diasParado > 60)
+    .sort((a, b) => (b.diasParado || 99999) - (a.diasParado || 99999));
 
   alvo.innerHTML = `
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
-      <div><label>De</label><input type="date" value="${de}" onchange="EST.relDe=this.value;estSalvarPref();render()"></div>
-      <div><label>Até</label><input type="date" value="${ate}" onchange="EST.relAte=this.value;estSalvarPref();render()"></div>
+    <div class="hint">Com saldo em estoque e <b>sem saída há mais de 60 dias</b> — dinheiro parado na prateleira.</div>
+    <div class="grid g2" style="margin:12px 0">
+      <div class="kpi"><div class="t">Itens parados</div><div class="v" style="color:#E65100">${dados.length}</div></div>
+      <div class="kpi"><div class="t">Valor parado</div><div class="v" style="font-size:19px">${BRL(dados.reduce((a, x) => a + estValor(x.i), 0))}</div></div>
     </div>
-    <div class="grid g2" style="margin-top:12px">
-      <div class="kpi"><div class="t">Itens consumidos</div><div class="v">${arr.length}</div></div>
-      <div class="kpi"><div class="t">Valor consumido</div><div class="v" style="font-size:19px">${BRL(totVal)}</div></div>
-    </div>
-    ${arr.length ? `<div class="twrap" style="margin-top:12px"><table>
-      <thead><tr><th>Produto</th><th>Qtd consumida</th><th>Valor</th><th>%</th></tr></thead>
-      <tbody>${arr.map(x => `<tr><td>${esc(x.it.name)}</td>
-        <td>${x.qtd} ${esc(x.it.unit || '')}</td><td>${BRL(x.valor)}</td>
-        <td>${totVal ? ((x.valor / totVal) * 100).toFixed(1) : 0}%</td></tr>`).join('')}</tbody></table></div>`
-      : '<div class="empty">Nenhuma saída no período.</div>'}`;
+    <div class="row" style="margin-bottom:10px"><button class="btn green sm" onclick="estImprimirParados()">🖨️ Imprimir</button></div>
+    <div class="twrap"><table><thead><tr><th>Produto</th><th>Saldo</th><th>Última saída</th><th>Dias parado</th><th>Valor</th></tr></thead>
+    <tbody>${dados.slice(0, 60).map(x => `<tr><td>${esc(x.i.name)}</td>
+      <td>${x.saldo} ${esc(x.i.unit || '')}</td><td>${x.ultima ? estData(x.ultima) : 'nunca saiu'}</td>
+      <td>${x.diasParado === null ? '—' : x.diasParado}</td><td>${BRL(estValor(x.i))}</td></tr>`).join('') || '<tr><td colspan="5">nenhum item parado</td></tr>'}</tbody></table></div>`;
+}
+
+function estImprimirParados() {
+  const hoje = Date.now();
+  const dados = (DB.items || []).map(i => {
+    const saidas = (DB.moves || []).filter(m => m.itemId === i.id && m.type === 'out');
+    const ultima = saidas.length ? saidas.map(m => String(m.date)).sort().pop() : null;
+    return { i, ultima, saldo: estSaldo(i), diasParado: ultima ? Math.floor((hoje - new Date(ultima + 'T12:00:00').getTime()) / 86400000) : null };
+  }).filter(x => x.saldo > 0 && (x.diasParado === null || x.diasParado > 60));
+
+  estImprimir('Itens parados (sem saída há mais de 60 dias)', `
+    <table><thead><tr><th>Produto</th><th style="text-align:right">Saldo</th><th>Última saída</th><th style="text-align:right">Dias</th><th style="text-align:right">Valor</th></tr></thead>
+    <tbody>${dados.map(x => `<tr><td>${esc(x.i.name)}</td><td style="text-align:right">${x.saldo} ${esc(x.i.unit || '')}</td>
+      <td>${x.ultima ? estData(x.ultima) : 'nunca saiu'}</td>
+      <td style="text-align:right">${x.diasParado === null ? '—' : x.diasParado}</td>
+      <td style="text-align:right">${BRL(estValor(x.i))}</td></tr>`).join('')}</tbody></table>
+    <div class="tot"><b>${dados.length}</b> item(ns) · valor parado ${BRL(dados.reduce((a, x) => a + estValor(x.i), 0))}</div>`);
 }
 
 /* ===================== JANELAS DE LANÇAMENTO ===================== */
@@ -2428,9 +2586,12 @@ function estItemOptions(sel) {
   return [...(DB.items || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'pt-BR'))
     .map(i => `<option value="${i.id}"${i.id === sel ? ' selected' : ''}>${esc(i.name)} (${estSaldo(i)} ${esc(i.unit || '')})</option>`).join('');
 }
-
 function estModal(corpo, titulo) {
   modal(`<div class="mh"><b>${titulo}</b><button class="x" onclick="closeM(this)">✕</button></div>${corpo}`);
+}
+function estFechaModal() {
+  const m = document.querySelector('.modal');
+  if (m) { const x = m.querySelector('.x'); closeM(x || m); }
 }
 
 /* --- ENTRADA --- */
@@ -2439,10 +2600,12 @@ function estNovaEntrada(itemId) {
   if (!(DB.items || []).length) return toast('Cadastre um item primeiro', true);
   estModal(`
     <label>Produto</label>
-    <select id="en-item" onchange="estPreviewEntrada()">${estItemOptions(itemId)}</select>
+    <select id="en-item" onchange="estPreview('entrada')">${estItemOptions(itemId)}</select>
     <div class="row" style="gap:8px;margin-top:8px">
-      <div style="flex:1"><label>Quantidade</label><input type="number" inputmode="decimal" id="en-qty" value="1" min="0" step="any" oninput="estPreviewEntrada()"></div>
-      <div style="flex:1"><label>Custo unitário (R$)</label><input type="number" inputmode="decimal" id="en-cost" placeholder="opcional" step="0.01" oninput="estPreviewEntrada()"></div>
+      <div style="flex:1"><label>Quantidade</label>
+        <input type="number" inputmode="decimal" id="en-qty" value="1" min="0" step="any" oninput="estPreview('entrada')"></div>
+      <div style="flex:1"><label>Custo unitário (R$)</label>
+        <input type="number" inputmode="decimal" id="en-cost" placeholder="opcional" step="0.01"></div>
     </div>
     <label>Nota fiscal / fornecedor</label>
     <input id="en-nf" placeholder="Ex.: NF 9101 - Fotus">
@@ -2450,19 +2613,91 @@ function estNovaEntrada(itemId) {
     <input id="en-obs" placeholder="opcional">
     <div id="en-prev" class="hint" style="margin-top:10px"></div>
     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
-      <button class="btn ghost" onclick="closeM(document.getElementById('en-qty'))">Cancelar</button>
+      <button class="btn ghost" onclick="estFechaModal()">Cancelar</button>
       <button class="btn green" onclick="estSalvarEntrada()">📥 Confirmar entrada</button>
     </div>`, '📥 Entrada de estoque');
-  estPreviewEntrada();
+  estPreview('entrada');
 }
 
-function estPreviewEntrada() {
-  const el = document.getElementById('en-prev');
-  if (!el) return;
-  const it = (DB.items || []).find(i => i.id === document.getElementById('en-item').value);
-  const q = +document.getElementById('en-qty').value || 0;
+/* --- SAÍDA --- */
+function estNovaSaida(itemId) {
+  if (!estPodeEditar()) return toast('Sem permissão para movimentar', true);
+  if (!(DB.items || []).length) return toast('Cadastre um item primeiro', true);
+  const usinas = estUsinas();
+  estModal(`
+    <label>Produto</label>
+    <select id="sa-item" onchange="estPreview('saida')">${estItemOptions(itemId)}</select>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <div style="flex:1"><label>Quantidade</label>
+        <input type="number" inputmode="decimal" id="sa-qty" value="1" min="0" step="any" oninput="estPreview('saida')"></div>
+      <div style="flex:1"><label>Motivo</label>
+        <select id="sa-tipo">
+          <option value="out">Uso em obra</option>
+          <option value="perda">Perda / avaria</option>
+          <option value="devolucao">Devolução ao fornecedor</option>
+        </select></div>
+    </div>
+    <label>Usina / OS / cliente</label>
+    <input id="sa-os" list="lista-usinas" placeholder="Ex.: USINA JARLENE ou OS 221">
+    <datalist id="lista-usinas">${usinas.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+    <label>Observação</label>
+    <input id="sa-obs" placeholder="opcional">
+    <div id="sa-prev" class="hint" style="margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="estFechaModal()">Cancelar</button>
+      <button class="btn orange" onclick="estSalvarSaida()">📤 Confirmar saída</button>
+    </div>`, '📤 Saída de estoque');
+  estPreview('saida');
+}
+
+/* --- AJUSTE --- */
+function estNovoAjuste(itemId) {
+  if (!estPodeEditar()) return toast('Sem permissão', true);
+  if (!(DB.items || []).length) return toast('Cadastre um item primeiro', true);
+  estModal(`
+    <div class="hint">Use quando a contagem física não bate com o sistema. Você informa o <b>saldo real</b> e o sistema registra a diferença.</div>
+    <label style="margin-top:10px">Produto</label>
+    <select id="aj-item" onchange="estPreview('ajuste')">${estItemOptions(itemId)}</select>
+    <label>Saldo contado (real)</label>
+    <input type="number" inputmode="decimal" id="aj-qty" value="0" step="any" oninput="estPreview('ajuste')">
+    <label>Motivo</label>
+    <input id="aj-obs" placeholder="Ex.: inventário mensal, divergência de conferência">
+    <div id="aj-prev" class="hint" style="margin-top:10px"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn ghost" onclick="estFechaModal()">Cancelar</button>
+      <button class="btn" onclick="estSalvarAjuste()">⚖️ Confirmar ajuste</button>
+    </div>`, '⚖️ Ajuste de inventário');
+  estPreview('ajuste');
+}
+
+/* --- prévia do saldo (uma função para os três) --- */
+function estPreview(tipo) {
+  const cfg = {
+    entrada: { item: 'en-item', qty: 'en-qty', out: 'en-prev' },
+    saida: { item: 'sa-item', qty: 'sa-qty', out: 'sa-prev' },
+    ajuste: { item: 'aj-item', qty: 'aj-qty', out: 'aj-prev' }
+  }[tipo];
+  if (!cfg) return;
+  const eItem = document.getElementById(cfg.item);
+  const eQty = document.getElementById(cfg.qty);
+  const el = document.getElementById(cfg.out);
+  if (!eItem || !eQty || !el) return;
+  const it = (DB.items || []).find(i => i.id === eItem.value);
   if (!it) return;
-  el.innerHTML = `Saldo atual <b>${estSaldo(it)}</b> ${esc(it.unit || '')} → depois da entrada <b style="color:#2E7D32">${estSaldo(it) + q}</b>`;
+  const q = +eQty.value || 0;
+  const antes = estSaldo(it);
+  const un = esc(it.unit || '');
+
+  if (tipo === 'entrada') {
+    el.innerHTML = `Saldo atual <b>${antes}</b> ${un} → depois <b style="color:#2E7D32">${antes + q}</b> ${un}`;
+  } else if (tipo === 'saida') {
+    const d = antes - q;
+    el.innerHTML = `Saldo atual <b>${antes}</b> ${un} → depois <b style="color:${d < 0 ? '#C62828' : '#E65100'}">${d}</b> ${un}${d < 0 ? ' ⚠️ vai ficar negativo' : ''}`;
+  } else {
+    const dif = q - antes;
+    el.innerHTML = `Sistema: <b>${antes}</b> · contado: <b>${q}</b> → diferença
+      <b style="color:${dif === 0 ? '#5A6B78' : dif > 0 ? '#2E7D32' : '#C62828'}">${dif > 0 ? '+' : ''}${dif}</b>`;
+  }
 }
 
 function estSalvarEntrada() {
@@ -2474,50 +2709,10 @@ function estSalvarEntrada() {
   if (q <= 0) return toast('Quantidade inválida', true);
   const it = (DB.items || []).find(i => i.id === itemId);
   if (cost > 0 && it) { it.cost = cost; delete it._nuvem; }
-  const obsFinal = [nf, obs].filter(Boolean).join(' · ');
-  const mv = estRegistrar(itemId, 'in', q, obsFinal);
+  const mv = estRegistrar(itemId, 'in', q, [nf, obs].filter(Boolean).join(' · '));
   if (!mv) return;
-  closeM(document.getElementById('en-qty'));
-  render();
+  estFechaModal(); render();
   toast(`📥 +${q} ${it.unit || ''} em ${it.name}`);
-}
-
-/* --- SAÍDA --- */
-function estNovaSaida(itemId) {
-  if (!estPodeEditar()) return toast('Sem permissão para movimentar', true);
-  if (!(DB.items || []).length) return toast('Cadastre um item primeiro', true);
-  estModal(`
-    <label>Produto</label>
-    <select id="sa-item" onchange="estPreviewSaida()">${estItemOptions(itemId)}</select>
-    <div class="row" style="gap:8px;margin-top:8px">
-      <div style="flex:1"><label>Quantidade</label><input type="number" inputmode="decimal" id="sa-qty" value="1" min="0" step="any" oninput="estPreviewSaida()"></div>
-      <div style="flex:1"><label>Tipo</label>
-        <select id="sa-tipo">
-          <option value="out">Uso / consumo</option>
-          <option value="perda">Perda / avaria</option>
-          <option value="devolucao">Devolução ao fornecedor</option>
-        </select></div>
-    </div>
-    <label>OS / cliente / destino</label>
-    <input id="sa-os" placeholder="Ex.: OS 221 - Jarlene">
-    <label>Observação</label>
-    <input id="sa-obs" placeholder="opcional">
-    <div id="sa-prev" class="hint" style="margin-top:10px"></div>
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
-      <button class="btn ghost" onclick="closeM(document.getElementById('sa-qty'))">Cancelar</button>
-      <button class="btn orange" onclick="estSalvarSaida()">📤 Confirmar saída</button>
-    </div>`, '📤 Saída de estoque');
-  estPreviewSaida();
-}
-
-function estPreviewSaida() {
-  const el = document.getElementById('sa-prev');
-  if (!el) return;
-  const it = (DB.items || []).find(i => i.id === document.getElementById('sa-item').value);
-  const q = +document.getElementById('sa-qty').value || 0;
-  if (!it) return;
-  const depois = estSaldo(it) - q;
-  el.innerHTML = `Saldo atual <b>${estSaldo(it)}</b> ${esc(it.unit || '')} → depois <b style="color:${depois < 0 ? '#C62828' : '#E65100'}">${depois}</b>${depois < 0 ? ' ⚠️ ficará negativo' : ''}`;
 }
 
 function estSalvarSaida() {
@@ -2528,42 +2723,10 @@ function estSalvarSaida() {
   const obs = document.getElementById('sa-obs').value.trim();
   if (q <= 0) return toast('Quantidade inválida', true);
   const it = (DB.items || []).find(i => i.id === itemId);
-  const obsFinal = [os, obs].filter(Boolean).join(' · ');
-  const mv = estRegistrar(itemId, tipo, q, obsFinal, { osCode: os });
+  const mv = estRegistrar(itemId, tipo, q, obs, { osCode: os });
   if (!mv) return;
-  closeM(document.getElementById('sa-qty'));
-  render();
+  estFechaModal(); render();
   toast(`📤 −${q} ${it.unit || ''} em ${it.name}`);
-}
-
-/* --- AJUSTE (inventário) --- */
-function estNovoAjuste(itemId) {
-  if (!estPodeEditar()) return toast('Sem permissão', true);
-  if (!(DB.items || []).length) return toast('Cadastre um item primeiro', true);
-  estModal(`
-    <div class="hint">Use quando a contagem física não bate com o sistema. Você informa o <b>saldo real</b> e o sistema registra a diferença.</div>
-    <label style="margin-top:10px">Produto</label>
-    <select id="aj-item" onchange="estPreviewAjuste()">${estItemOptions(itemId)}</select>
-    <label>Saldo contado (real)</label>
-    <input type="number" inputmode="decimal" id="aj-qty" value="0" step="any" oninput="estPreviewAjuste()">
-    <label>Motivo</label>
-    <input id="aj-obs" placeholder="Ex.: inventário mensal, divergência de conferência">
-    <div id="aj-prev" class="hint" style="margin-top:10px"></div>
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">
-      <button class="btn ghost" onclick="closeM(document.getElementById('aj-qty'))">Cancelar</button>
-      <button class="btn" onclick="estSalvarAjuste()">⚖️ Confirmar ajuste</button>
-    </div>`, '⚖️ Ajuste de inventário');
-  estPreviewAjuste();
-}
-
-function estPreviewAjuste() {
-  const el = document.getElementById('aj-prev');
-  if (!el) return;
-  const it = (DB.items || []).find(i => i.id === document.getElementById('aj-item').value);
-  const q = +document.getElementById('aj-qty').value || 0;
-  if (!it) return;
-  const dif = q - estSaldo(it);
-  el.innerHTML = `Sistema: <b>${estSaldo(it)}</b> · contado: <b>${q}</b> → diferença <b style="color:${dif === 0 ? '#5A6B78' : dif > 0 ? '#2E7D32' : '#C62828'}">${dif > 0 ? '+' : ''}${dif}</b>`;
 }
 
 function estSalvarAjuste() {
@@ -2574,40 +2737,12 @@ function estSalvarAjuste() {
   if (q === estSaldo(it)) return toast('O saldo já é esse', true);
   const mv = estRegistrar(itemId, 'ajuste', q, obs);
   if (!mv) return;
-  closeM(document.getElementById('aj-qty'));
-  render();
+  estFechaModal(); render();
   toast(`⚖️ Ajustado: ${it.name} = ${q}`);
 }
 
-/* --- HISTÓRICO DE UM ITEM (abre o Kardex já nele) --- */
 function estHistoricoItem(itemId) {
-  EST.aba = 'relatorios'; EST.rel = 'kardex'; EST.relItem = itemId; estSalvarPref(); render();
-}
-
-/* ===================== BAIXA AUTOMÁTICA =====================
-   Quando a OS é executada, os materiais saem do estoque sozinhos.
-   Aqui fica a versão do estoque novo (mantém compatibilidade com o que já existe). */
-function estBaixaPorOS(os) {
-  if (!os || !os.mats || !os.mats.length) return [];
-  const out = [];
-  os.mats.forEach(mm => {
-    const it = (DB.items || []).find(i => i.id === mm.itemId);
-    if (!it) return;
-    const mv = estRegistrar(mm.itemId, 'out', +mm.qty || 0, 'Baixa automática da OS', { osCode: os.code, techId: ME ? ME.id : '' });
-    if (mv) out.push(`${it.name} −${mm.qty}${it.unit || ''}`);
-  });
-  return out;
-}
-
-/* ===================== FAB (botão +) ===================== */
-function estFab() {
-  estModal(`
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button class="btn green" style="flex:1;min-width:130px" onclick="closeM(document.getElementById('en-qty')||document.body);estNovaEntrada()">📥 Entrada</button>
-      <button class="btn orange" style="flex:1;min-width:130px" onclick="closeM(document.body);estNovaSaida()">📤 Saída</button>
-      <button class="btn ghost" style="flex:1;min-width:130px" onclick="closeM(document.body);estNovoAjuste()">⚖️ Ajuste</button>
-      <button class="btn ghost" style="flex:1;min-width:130px" onclick="closeM(document.body);mItem()">＋ Novo item</button>
-    </div>`, '⚡ O que você quer lançar?');
+  EST.aba = 'relatorios'; EST.rel = 'item'; EST.relItem = itemId; estSalvarPref(); render();
 }
 
 
