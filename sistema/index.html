@@ -811,44 +811,55 @@ function abrirItemForm(item) {
   };
 }
 
+function confirmarAcao(titulo, texto, rotulo, cb) {
+  abrirModal("<h2>" + titulo + "</h2><p style='font-size:16.5px;line-height:1.5;white-space:pre-line;'>" + esc(texto) + "</p><div class='rodape'><button class='btn sec' id='cf-nao'>Cancelar</button><button class='btn perigo' id='cf-sim'>" + esc(rotulo) + "</button></div>");
+  $("cf-nao").onclick = fecharModal;
+  $("cf-sim").onclick = () => { fecharModal(); cb(); };
+}
+
 function excluirItem(id) {
   const it = itemPorId(id); if (!it) return;
-  if (!confirm("Excluir o item \"" + it.name + "\"?\n\nEle some da lista de itens, mas as movimentações dele ficam no histórico.")) return;
-  state.itens = state.itens.filter((i) => i.id !== id);
-  const del = { id: id, tipo: "item", quando: new Date().toISOString() };
-  state.delecoes.push(del);
-  const reg = registrar("Excluiu item", it.name);
-  enqueue({ delecoes: [del], registro: [reg] });
-  toast("Item excluído: " + it.name);
-  renderItens();
+  confirmarAcao("Excluir item?", "Excluir o item \"" + it.name + "\"?\n\nEle some da lista de itens, mas as movimentações dele ficam no histórico.", "Excluir", () => {
+    state.itens = state.itens.filter((i) => i.id !== id);
+    const del = { id: id, tipo: "item", quando: new Date().toISOString() };
+    state.delecoes.push(del);
+    const reg = registrar("Excluiu item", it.name);
+    enqueue({ delecoes: [del], registro: [reg] });
+    toast("Item excluído: " + it.name);
+    renderItens();
+  });
 }
 
 function ehGestor() { return !!usuario && usuario.role === "Gestor"; }
 
 function excluirMove(id) {
   if (!ehGestor()) { toast("Só o gestor pode apagar lançamentos."); return; }
-  const ix = state.moves.findIndex((m) => m.id === id);
-  if (ix < 0) return;
-  const m = state.moves[ix];
-  const it = itemPorId(m.itemid);
-  const nome = it ? it.name : "(item excluído)";
-  if (!confirm("Apagar este lançamento?\n\n" + fmtData(m.date) + " · " + nome + " · " + TIPO_LABEL[m.type] + " " + sinalQtd(m) + "\n\nO efeito dele será desfeito no saldo do produto.")) return;
-  if (it) {
-    if (m.type === "in") it.qty -= m.qty;
-    else if (m.type === "out" || m.type === "perda") it.qty += m.qty;
-    else if (m.type === "ajuste") it.qty -= m.qty;
-  }
-  state.moves.splice(ix, 1);
-  const desc = TIPO_LABEL[m.type] + " " + sinalQtd(m) + " " + nome + " (" + fmtData(m.date) + ", lançado por " + (m.by || "?") + ")";
-  const reg = registrar("Apagou lançamento", desc);
-  const del = { id: m.id, tipo: "move", nome: desc, quando: new Date().toISOString() };
-  state.delecoes.push(del);
-  enqueue({ itens: it ? [it] : [], delecoes: [del], registro: [reg] });
-  toast("Lançamento apagado.");
-  if (viewAtual === "lancamentos") renderLancamentos();
-  if (viewAtual === "inicio") renderInicio();
-  if (viewAtual === "itens") renderItens();
-  if (viewAtual === "relatorios") renderRelatorios();
+  const m0 = state.moves.find((x) => x.id === id);
+  if (!m0) return;
+  const it0 = itemPorId(m0.itemid);
+  const nome0 = it0 ? it0.name : "(item excluído)";
+  confirmarAcao("Apagar lançamento?", fmtData(m0.date) + " · " + nome0 + " · " + TIPO_LABEL[m0.type] + " " + sinalQtd(m0) + "\n\nO efeito dele será desfeito no saldo do produto.", "Apagar", () => {
+    const ix = state.moves.findIndex((x) => x.id === id);
+    if (ix < 0) return;
+    const m = state.moves[ix];
+    const it = itemPorId(m.itemid);
+    if (it) {
+      if (m.type === "in") it.qty -= m.qty;
+      else if (m.type === "out" || m.type === "perda") it.qty += m.qty;
+      else if (m.type === "ajuste") it.qty -= m.qty;
+    }
+    state.moves.splice(ix, 1);
+    const desc = TIPO_LABEL[m.type] + " " + sinalQtd(m) + " " + (it ? it.name : "(item excluído)") + " (" + fmtData(m.date) + ", lançado por " + (m.by || "?") + ")";
+    const reg = registrar("Apagou lançamento", desc);
+    const del = { id: m.id, tipo: "move", nome: desc, quando: new Date().toISOString() };
+    state.delecoes.push(del);
+    enqueue({ itens: it ? [it] : [], delecoes: [del], registro: [reg] });
+    toast("Lançamento apagado.");
+    if (viewAtual === "lancamentos") renderLancamentos();
+    if (viewAtual === "inicio") renderInicio();
+    if (viewAtual === "itens") renderItens();
+    if (viewAtual === "relatorios") renderRelatorios();
+  });
 }
 
 function abrirMoveForm(tipo) {
