@@ -851,6 +851,36 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 </style>
+
+<style>
+/* ===== ESTOQUE no celular: tabela vira cartão, botão grande para o dedo ===== */
+@media(max-width:700px){
+  .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #items-t table,#movs-t table{min-width:0}
+  #items-t thead,#movs-t thead{display:none}
+  #items-t tbody tr,#movs-t tbody tr{
+    display:block;border:1px solid #E3E8EC;border-radius:12px;
+    margin-bottom:10px;padding:10px 12px;background:#fff}
+  #items-t tbody td,#movs-t tbody td{
+    display:flex;justify-content:space-between;align-items:center;
+    border:0;padding:3px 0;font-size:13.5px}
+  #items-t tbody td:before,#movs-t tbody td:before{
+    content:attr(data-l);color:#8494A0;font-size:11.5px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.3px;margin-right:10px}
+  #items-t tbody td:first-child,#movs-t tbody td:first-child{
+    display:block;border-bottom:1px solid #EEF1F4;padding-bottom:6px;margin-bottom:4px}
+  #items-t tbody td:first-child:before,#movs-t tbody td:first-child:before{display:none}
+  #items-t tbody td:last-child{justify-content:flex-end;gap:6px;padding-top:8px}
+  #items-t tbody td:last-child:before{display:none}
+  #items-t .btn.sm,#movs-t .btn.sm{min-width:42px;min-height:38px;font-size:16px}
+  .tabs{overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  .tabs button{flex:0 0 auto}
+  .row.search input,.row input,.row select{font-size:16px} /* evita zoom no iPhone */
+  .kpi .v{font-size:22px}
+  .fab{width:58px;height:58px;font-size:26px;bottom:18px;right:16px}
+  .modal{padding:16px}
+}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -1945,12 +1975,12 @@ function estDesenhaItens() {
       const st = estStatus(i);
       return `<tr>
       <td><b>${esc(i.name)}</b>${i.code ? `<div style="font-size:11px;color:#8494A0">${esc(i.code)}</div>` : ''}</td>
-      <td style="font-size:12px;color:#5A6B78">${esc(i.cat || '—')}</td>
-      <td><b style="font-size:15px">${estSaldo(i)}</b> <span style="font-size:11px;color:#8494A0">${esc(i.unit || '')}</span></td>
-      <td>${i.min || 0}</td>
-      <td>${i.cost ? BRL(i.cost) : '—'}</td>
-      <td>${i.cost ? BRL(estValor(i)) : '—'}</td>
-      <td>${estStatusPill(st)}</td>
+      <td data-l="Categoria" style="font-size:12px;color:#5A6B78">${esc(i.cat || '—')}</td>
+      <td data-l="Saldo"><b style="font-size:15px">${estSaldo(i)}</b> <span style="font-size:11px;color:#8494A0">${esc(i.unit || '')}</span></td>
+      <td data-l="Mínimo">${i.min || 0}</td>
+      <td data-l="Custo">${i.cost ? BRL(i.cost) : '—'}</td>
+      <td data-l="Valor">${i.cost ? BRL(estValor(i)) : '—'}</td>
+      <td data-l="Status">${estStatusPill(st)}</td>
       <td style="text-align:right;white-space:nowrap">
         <button class="btn ghost green sm" title="Entrada" onclick="estNovaEntrada('${i.id}')">📥</button>
         <button class="btn ghost orange sm" title="Saída" onclick="estNovaSaida('${i.id}')">📤</button>
@@ -2036,13 +2066,13 @@ function estDesenhaMovs() {
     <tbody>${paginada.map(m => {
       const it = (DB.items || []).find(i => i.id === m.itemId) || { name: '(removido)', unit: '' };
       return `<tr>
-      <td style="white-space:nowrap">${estData(m.date)}${m.hora ? `<div style="font-size:11px;color:#8494A0">${esc(m.hora)}</div>` : ''}</td>
-      <td>${estTipoPill(m)}</td>
+      <td data-l="Data" style="white-space:nowrap">${estData(m.date)}${m.hora ? `<div style="font-size:11px;color:#8494A0">${esc(m.hora)}</div>` : ''}</td>
+      <td data-l="Tipo">${estTipoPill(m)}</td>
       <td>${esc(it.name)}</td>
-      <td><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</b> ${esc(it.unit || '')}</td>
-      <td>${m.depois != null ? `<b>${m.depois}</b>` : '—'}${m.antes != null ? `<div style="font-size:11px;color:#8494A0">era ${m.antes}</div>` : ''}</td>
-      <td style="font-size:12px;color:#5A6B78">${esc((m.osCode || '') + (m.note ? (m.osCode ? ' · ' : '') + m.note : '')) || '—'}</td>
-      <td>${esc(m.by || '')}</td></tr>`;
+      <td data-l="Qtd"><b>${m.type === 'in' ? '+' : m.type === 'ajuste' ? '±' : '−'}${m.qty}</b> ${esc(it.unit || '')}</td>
+      <td data-l="Saldo">${m.depois != null ? `<b>${m.depois}</b>` : '—'}${m.antes != null ? `<div style="font-size:11px;color:#8494A0">era ${m.antes}</div>` : ''}</td>
+      <td data-l="Origem" style="font-size:12px;color:#5A6B78">${esc((m.osCode || '') + (m.note ? (m.osCode ? ' · ' : '') + m.note : '')) || '—'}</td>
+      <td data-l="Quem">${esc(m.by || '')}</td></tr>`;
     }).join('')}</tbody></table></div>
     ${nPag > 1 ? `<div class="row" style="justify-content:center;gap:8px;margin-top:12px">
       <button class="btn ghost sm" ${pag <= 1 ? 'disabled' : ''} onclick="EST.movPag=${pag - 1};estDesenhaMovs()">← Anterior</button>
