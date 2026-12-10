@@ -6447,32 +6447,53 @@ function shareList(){
 
 /* ============ CONFIGURAÇÕES ============ */
 function pgCfg(p){
+  const lk='https://docs.google.com/spreadsheets/d/1axxLSXpsTIw1eq_eZzx3dPR_Q0KBk_ys7-ONa5oFBBQ/edit';
+  const nIt=(DB.items||[]).length, nMv=(DB.moves||[]).length;
   p.innerHTML=`
   <div class="grid g2">
-  <div class="card"><h3>💾 Backup dos dados</h3>
-  <div class="hint" style="margin-bottom:10px">Os dados ficam neste navegador. Exporte um backup de vez em quando. Ao <b>importar</b>, você escolhe: <b>SOMAR</b> (junta com o que já tem, sem perder nada) ou <b>SUBSTITUIR</b>.</div>
-  <div class="row"><button class="btn green" onclick="expJSON()">⬇️ Exportar backup</button>
-  <input type="file" id="imp-file" accept=".json" style="display:none" onchange="impJSON(this)">
-  <button class="btn ghost" onclick="document.getElementById('imp-file').click()">⬆️ Importar (somar)</button></div>
-  <div class="hint" style="margin-top:8px">💡 <b>Somar</b> é o modo seguro: o backup entra <b>junto</b> com os dados atuais, sem duplicar (compara por ID). Use quando restaurar de outro aparelho.</div></div>
-  <div class="card"><h3>🔄 Restaurar dados de exemplo</h3>
-  <div class="hint" style="margin-bottom:10px">Recarrega os dados de exemplo importados das planilhas (set/2026 + DRE JAN–MAI). Apaga alterações feitas depois.</div>
-  <button class="btn orange" onclick="if(confirm('Restaurar dados de exemplo? Alterações locais serão perdidas.')){localStorage.removeItem(LS_LIMPO);localStorage.removeItem(LS);DB=SEED();save();render();toast('Dados de exemplo restaurados!')}">⚡ Restaurar exemplos</button></div>
-  <div class="card"><h3>🧹 Zerar o sistema (começar do zero)</h3>
-  <div class="hint" style="margin-bottom:10px">Remove <b>TODOS os dados de exemplo</b> (OS, orçamentos, vendas, financeiro e estoque de teste) e o sistema fica <b>vazio de verdade</b> — em todos os aparelhos, o seed não volta. Os <b>usuários e PINs continuam</b>. Os dados que já estão na nuvem (planilha) continuam lá e voltam ao sincronizar.</div>
-  <button class="btn red" onclick="zerarSistema()">🧹 Zerar tudo (exemplos fora)</button></div>
-  <div class="card"><h3>☁️ Sincronização Google Sheets</h3>
-  <div class="hint" style="margin-bottom:8px">Planilha: <b>SERVIÇOS (banco de dados da empresa)</b> — já vem conectada no arquivo. Ninguém precisa configurar nada.</div>
-  <div id="gs-status">⏳ Verificando...</div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" onclick="gsPull().then(n=>toast(n?('☁️ '+n+' lançamento(s) sincronizado(s)'):'Tudo sincronizado!'))">🔄 Sincronizar agora</button>
-  <button class="btn ghost sm" onclick="gsSetup()">⚙️ Trocar URL de gravação</button></div>
-  <div class="hint" style="margin-top:8px">Leitura automática a cada 60s em todos os aparelhos. Gravação: configurada uma vez pelo gestor e já embutida no arquivo.</div></div>
-  <div class="card"><h3>🔒 Proteção de dados</h3>
-  <div class="hint" style="margin-bottom:8px">✅ <b>Dados locais criptografados</b> (quem copiar o arquivo não lê os dados) · ✅ <b>Bloqueio automático</b> após 10 min sem uso (pede PIN de novo) · ✅ <b>Auditoria</b> — quem excluiu o quê (últimas 200 ações)</div>
-  <div class="row"><button class="btn ghost sm" onclick="xVerAuditoria()">📜 Ver auditoria</button>
-  <button class="btn ghost sm" onclick="if(confirm('Limpar registro de auditoria?')){DB.audit=[];save();toast('Auditoria limpa')}">🧽 Limpar auditoria</button></div></div>
-  <div class="card"><h3>👥 Usuários e PINs</h3><div class="hint">Gerencie em <b>Equipe</b>. PINs iniciais: Anderson 1234 · Ana Luiza 2222 · Wilson (CEO) 3333 · Sophia 4444 · Antonio 5555 · Wilson (Montagem) 6666 · Sandra 7777. Edite em Equipe.</div></div>
-  <div class="card"><h3>ℹ️ Sobre</h3><div class="hint">Controle de Estoque Mantena Solar v3.1 · orçamentos, contratos, recibos, vendedor, rotas com mapa de satélite, estoque, OS, financeiro (DRE) e relatórios · nuvem sincronizada (Google Sheets) · funciona offline.</div></div>
+
+  <div class="card"><h3>☁️ Nuvem — onde os dados ficam salvos</h3>
+  <div class="hint" style="margin-bottom:10px">Tudo que você lança vai para uma <b>planilha do Google</b>. Por isso, abrindo no celular, no PC, no tablet ou no notebook, os itens e as movimentações estão sempre lá.</div>
+  <div class="grid g2" style="margin-bottom:10px">
+    <div class="kpi"><div class="t">Itens na nuvem</div><div class="v">${nIt}</div></div>
+    <div class="kpi"><div class="t">Movimentações</div><div class="v">${nMv}</div></div>
+  </div>
+  <div id="gs-status" style="margin-bottom:10px">⏳ Verificando...</div>
+  <a class="btn green" href="${lk}" target="_blank" rel="noopener">📊 Abrir a planilha</a>
+  <button class="btn ghost" onclick="gsPull().then(n=>toast(n?('☁️ '+n+' lançamento(s) sincronizado(s)'):'Tudo sincronizado!'))">🔄 Sincronizar agora</button>
+  <div class="hint" style="margin-top:10px">Link: <a href="${lk}" target="_blank" rel="noopener" style="color:#1565C0;word-break:break-all">${lk}</a></div>
+  <div class="hint" style="margin-top:6px">A planilha tem só as abas do estoque: <b>ITENS_V2</b>, <b>MOVES_V2</b> (movimentações), <b>DELECOES_V2</b>, <b>CONFIG_V2</b>, <b>CATEGORIAS</b> e <b>REGISTRO_V2</b> (histórico de quem fez o quê).</div>
+  </div>
+
+  <div class="card"><h3>💾 Backup no aparelho</h3>
+  <div class="hint" style="margin-bottom:10px">Além da nuvem, você pode guardar uma cópia em arquivo. Ao <b>importar</b>, escolhe <b>SOMAR</b> (junta sem perder nada) ou <b>SUBSTITUIR</b>.</div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn green" onclick="expJSON()">⬇️ Exportar backup</button>
+    <input type="file" id="imp-file" accept=".json" style="display:none" onchange="impJSON(this)">
+    <button class="btn ghost" onclick="document.getElementById('imp-file').click()">⬆️ Importar backup</button>
+  </div></div>
+
+  <div class="card"><h3>👥 Quem pode lançar</h3>
+  <div class="hint">Movimentar estoque: <b>Anderson</b> (gestor) e <b>Ana Luiza</b> (estoque) — ou quem estiver com perfil Gestor/Estoque.</div>
+  <table style="margin-top:8px"><thead><tr><th>Pessoa</th><th>Perfil</th><th>PIN</th></tr></thead>
+  <tbody>${(DB.users||[]).filter(u=>u.ativo!==false).map(u=>`<tr>
+    <td>${esc(u.name)}</td>
+    <td style="font-size:12px">${u.role==='gestor'?'Gestor':u.role==='estoque'?'Estoque':u.role==='fin'?'Financeiro':u.role==='vend'?'Vendedor':'Colaborador'}</td>
+    <td><span style="color:#B0BEC5">••••</span></td></tr>`).join('')}</tbody></table>
+  <div class="hint" style="margin-top:8px">Para trocar um PIN ou incluir alguém, me peça no chat.</div></div>
+
+  <div class="card"><h3>🔒 Segurança</h3>
+  <div class="hint" style="margin-bottom:8px">✅ Dados locais protegidos · ✅ Bloqueio automático após 10 min sem uso · ✅ <b>Histórico de ações</b> (quem movimentou o quê)</div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn ghost sm" onclick="xVerAuditoria()">📜 Ver histórico de ações</button>
+    <button class="btn ghost sm" onclick="if(confirm('Limpar o histórico de ações?')){DB.audit=[];save();toast('Histórico limpo')}">🧽 Limpar histórico</button>
+  </div></div>
+
+  <div class="card"><h3>ℹ️ Sobre</h3>
+  <div class="hint"><b>Mantena Solar — Controle de Estoque v3.0</b><br>
+  Entrada, saída, ajuste de inventário, lista de compras, relatórios e impressão.<br>
+  Funciona em qualquer aparelho com internet · os dados ficam na planilha do Google · dá para imprimir direto do celular.</div></div>
+
   </div>`;
 }
 function xVerAuditoria(){
