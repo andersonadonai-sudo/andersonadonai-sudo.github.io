@@ -8,12 +8,10 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>⏱️</text></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --bg:#0f1729;--card:#182338;--card2:#1f2d47;--line:#2c3d5c;--tx:#eaf0fb;--mut:#93a3bd;
-  --grn:#22c55e;--red:#ef4444;--blu:#3b82f6;--org:#f59e0b;--vio:#8b5cf6;
-}
+:root{--bg:#0f1729;--card:#182338;--card2:#1f2d47;--line:#2c3d5c;--tx:#eaf0fb;--mut:#93a3bd;
+--grn:#22c55e;--red:#ef4444;--blu:#3b82f6;--org:#f59e0b;--vio:#8b5cf6;--cy:#06b6d4}
 body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;font-size:17px;min-height:100vh;padding-bottom:30px}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
 header{text-align:center;padding:22px 10px 6px}
 header h1{font-size:20px;font-weight:800;letter-spacing:.3px}
 header .sub{font-size:13px;color:var(--mut);margin-top:2px}
@@ -38,10 +36,12 @@ header .sub{font-size:13px;color:var(--mut);margin-top:2px}
 .btn.sm{padding:9px 13px;font-size:14px;width:auto;border-radius:10px}
 .btn.gray{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
 input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-family:inherit}
+select{cursor:pointer}
 label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
-.mask{position:fixed;inset:0;background:rgba(6,10,18,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(3px)}
+.mask{position:fixed;inset:0;background:rgba(6,10,18,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(3px);overflow-y:auto}
 .mask.on{display:flex}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow-y:auto;text-align:center}
+.modal.wide{max-width:640px;text-align:left}
 .modal h3{font-size:20px;margin-bottom:4px}
 .modal .quem{font-size:26px;font-weight:800;margin:10px 0 2px}
 .modal .hora{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 16px;letter-spacing:1px}
@@ -52,8 +52,8 @@ label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weigh
 .pin{display:flex;gap:10px;justify-content:center;margin:14px 0}
 .pin input{width:56px;height:62px;text-align:center;font-size:26px;padding:0;font-weight:800}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:800}
+th,td{padding:8px 5px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:800}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
 .err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
@@ -63,12 +63,33 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cdot{width:8px;height:8px;border-radius:50%;background:#5b6b85;display:inline-block;margin-right:5px}
 .cdot.on{background:var(--grn);box-shadow:0 0 7px var(--grn)}
 .selo{position:fixed;bottom:8px;right:10px;font-size:10px;color:#42536e;letter-spacing:.5px}
+.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px;font-weight:800}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:12px}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800}
+.b50{background:rgba(245,158,11,.2);color:var(--org)}
+.b100{background:rgba(239,68,68,.2);color:#f87171}
+.bnorm{background:rgba(59,130,246,.2);color:#60a5fa}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media print{
+  body{background:#fff;color:#000}
+  .mask:not(.on){display:none!important}
+  .btn,.foot,header,.relogio,.selo{display:none!important}
+  .card,.modal{border:1px solid #ccc;box-shadow:none;page-break-inside:avoid}
+  .mask.on{position:static;background:#fff;display:block;padding:0}
+  .modal{max-height:none;overflow:visible;max-width:100%;border:none}
+  th,td{border-bottom:1px solid #ddd;color:#000}
+  th{color:#444}
+  .b50,.b100,.bnorm{color:#000;background:none;border:1px solid #999}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>⏱️ Registro de Ponto</h1>
+    <h1>⏱️ Cartão de Ponto</h1>
     <div class="sub" id="nomeEmpresa">Mantena Solar</div>
   </header>
 
@@ -80,7 +101,6 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="card">
     <h2>Toque no seu nome</h2>
     <div class="grid" id="listaEmp"></div>
-    <div id="semEmp" class="mini hide" style="text-align:center;padding:10px">Nenhum colaborador cadastrado. Entre em ⚙️ Configurações para cadastrar.</div>
   </div>
 
   <div style="text-align:center;margin:6px 0 18px">
@@ -89,10 +109,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
   <div class="foot">
     <span class="cdot" id="cloudDot"></span><span id="cloudTxt">Planilha não configurada</span><br><br>
-    Registro de Ponto · Mantena Solar
+    Cartão de Ponto · Mantena Solar
   </div>
 </div>
-<div class="selo" id="selo">v1.0</div>
+<div class="selo" id="selo">v2.0</div>
 
 <!-- modal ação -->
 <div class="mask" id="mAct">
@@ -149,87 +169,159 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- painel admin -->
 <div class="mask" id="mAdmin" style="align-items:flex-start">
-  <div class="modal" style="text-align:left;max-width:560px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+  <div class="modal wide">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
       <h3 style="margin:0">Gestão de Ponto</h3>
       <button class="btn gray sm" onclick="fecharAdmin()">Fechar</button>
     </div>
 
-    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px">Hoje — quem já bateu</h2>
-    <div id="admHoje"></div>
-
-    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Colaboradores</h2>
-    <div id="admEmps"></div>
-    <button class="btn p sm" style="margin-top:8px" onclick="addEmp()">＋ Cadastrar colaborador</button>
-
-    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Planilha Google</h2>
-    <label>Link do Apps Script (termina em /exec)</label>
-    <input id="cfgSheet" placeholder="https://script.google.com/macros/s/.../exec">
-    <button class="btn g sm" style="margin-top:8px" onclick="salvarSheet()">Salvar e publicar para os celulares</button>
-    <div class="mini" style="margin-top:6px">Depois de salvar, todos os aparelhos que lerem o QR recebem este link sozinhos.</div>
-
-    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Senha do gestor</h2>
-    <input id="cfgSenha" inputmode="numeric" maxlength="8" placeholder="ex.: 1234">
-    <button class="btn gray sm" style="margin-top:8px" onclick="salvarSenha()">Alterar senha</button>
-
-    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Relatórios</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn gray sm" onclick="verPeriodo()">📅 Período / horas</button>
-      <button class="btn gray sm" onclick="expCSV()">⬇️ Exportar CSV</button>
-      <button class="btn gray sm" onclick="sincrAgora()">☁️ Sincronizar agora</button>
-      <button class="btn gray sm" onclick="gerarQR()">🔗 Ver QR da parede</button>
+    <div class="row" style="gap:6px;margin-bottom:6px">
+      <button class="btn gray sm" onclick="admTab('hoje')" id="tab-hoje">Hoje</button>
+      <button class="btn gray sm" onclick="admTab('mes')" id="tab-mes">📅 Mês</button>
+      <button class="btn gray sm" onclick="admTab('emps')" id="tab-emps">👥 Equipe</button>
+      <button class="btn gray sm" onclick="admTab('cfg')" id="tab-cfg">⚙️ Ajustes</button>
     </div>
-    <div id="admPeriodo" style="margin-top:12px"></div>
-    <div class="mini" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px">Registros ficam salvos no aparelho e vão para a planilha. Se a internet cair, o registro espera e sobe depois — nada se perde.</div>
+
+    <!-- ABA HOJE -->
+    <div id="aba-hoje">
+      <div class="sec">Quem já bateu hoje</div>
+      <div id="admHoje"></div>
+    </div>
+
+    <!-- ABA MÊS -->
+    <div id="aba-mes" class="hide">
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <div style="flex:1;min-width:130px"><label>Mês</label>
+          <select id="relMes" onchange="renderRelatorio()"></select></div>
+        <div style="flex:1;min-width:110px"><label>Tipo</label>
+          <select id="relTipo" onchange="renderRelatorio()">
+            <option value="resumo">Resumo por pessoa</option>
+            <option value="detalhe">Dia a dia</option>
+          </select></div>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:12px">
+        <button class="btn gray sm" onclick="expCSVMes()">⬇️ CSV do mês</button>
+        <button class="btn gray sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button class="btn gray sm" onclick="sincrAgora()">☁️ Sincronizar</button>
+      </div>
+      <div id="admRel"></div>
+    </div>
+
+    <!-- ABA EQUIPE -->
+    <div id="aba-emps" class="hide">
+      <div class="sec">Colaboradores</div>
+      <div id="admEmps"></div>
+      <button class="btn p sm" style="margin-top:8px" onclick="addEmp()">＋ Cadastrar colaborador</button>
+      <div class="sec">Feriados do ano</div>
+      <div id="admFer"></div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <input id="ferData" type="date" style="flex:1">
+        <input id="ferNome" placeholder="Nome (ex.: Natal)" style="flex:1.4">
+        <button class="btn gray sm" onclick="addFer()">＋</button>
+      </div>
+      <button class="btn gray sm" style="margin-top:8px" onclick="addFerNacionais()">🇧🇷 Adicionar feriados nacionais do ano</button>
+    </div>
+
+    <!-- ABA AJUSTES -->
+    <div id="aba-cfg" class="hide">
+      <div class="sec">Jornada de trabalho</div>
+      <div class="row" style="gap:8px">
+        <div style="flex:1"><label>Horas por semana</label><input id="cfgJornada" inputmode="numeric" placeholder="42"></div>
+        <div style="flex:1"><label>Almoço (min)</label><input id="cfgAlmoco" inputmode="numeric" placeholder="60"></div>
+      </div>
+      <div style="margin-top:10px"><label>Dias úteis da semana</label>
+        <div class="row" style="gap:6px" id="cfgDias"></div>
+      </div>
+      <div class="mini" style="margin-top:8px" id="cfgJornadaInfo"></div>
+      <button class="btn g sm" style="margin-top:10px" onclick="salvarJornada()">Salvar jornada</button>
+
+      <div class="sec">Planilha Google (mês a mês)</div>
+      <label>Link do Apps Script (termina em /exec)</label>
+      <input id="cfgSheet" placeholder="https://script.google.com/macros/s/.../exec">
+      <button class="btn g sm" style="margin-top:8px" onclick="salvarSheet()">Salvar e publicar para os celulares</button>
+      <div class="mini" style="margin-top:6px">Cada mês vira uma aba própria na planilha (PONTO 2026-10, PONTO 2026-11...).</div>
+
+      <div class="sec">Senha do gestor</div>
+      <input id="cfgSenha" inputmode="numeric" maxlength="8" placeholder="ex.: 1234">
+      <button class="btn gray sm" style="margin-top:8px" onclick="salvarSenha()">Alterar senha</button>
+
+      <div class="sec">QR da parede</div>
+      <button class="btn gray sm" onclick="gerarQR()">🔗 Ver link do QR</button>
+      <div class="mini" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px">Registros ficam salvos no aparelho e vão para a planilha. Sem internet, o registro espera e sobe depois.</div>
+    </div>
   </div>
 </div>
 
 <!-- modal QR -->
 <div class="mask" id="mQR">
   <div class="modal">
-    <h3>QR da parede</h3>
-    <div class="mini" style="margin-bottom:12px">Este é o link que o QR abre. Imprima o cartaz e cole na parede.</div>
-    <div id="qrBox" style="background:#fff;padding:14px;border-radius:14px;display:inline-block"></div>
-    <div class="mini" id="qrLink" style="margin-top:10px;word-break:break-all"></div>
+    <h3>Link do QR da parede</h3>
+    <div class="mini" style="margin-bottom:12px">O cartaz impresso aponta para este endereço.</div>
+    <div id="qrLink" style="word-break:break-all;font-size:13px;color:#93a3bd;background:#1f2d47;padding:12px;border-radius:10px"></div>
     <button class="btn p" style="margin-top:12px" onclick="copiarLink()">Copiar link</button>
     <button class="btn gray" style="width:100%;margin-top:8px" onclick="document.getElementById('mQR').classList.remove('on')">Fechar</button>
   </div>
 </div>
 
 <script>
-/* =================== CONFIG / ESTADO =================== */
-const LS='mantena_ponto_v1';
-const SELO='v1.0 · 10/12';
+/* ================= CONFIG / ESTADO ================= */
+const LS='mantena_ponto_v2';
+const LSV1='mantena_ponto_v1';
+const SELO='v2.0 · 10/12';
 const TOKEN='ponto2026';
 const NTFY_CFG='https://ntfy.sh/mantena-ponto-cfg-'+TOKEN;
-let DB={emps:[],recs:[],cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN},fila:[]};
+
+let DB={
+  emps:[],recs:[],feriados:[],fila:[],
+  cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN,jornada:42,almoco:60,diasUteis:[1,2,3,4,5]}
+};
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
 function load(){
-  try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);DB={...DB,...d};DB.cfg={...DB.cfg,...(d.cfg||{})};DB.fila=DB.fila||[]}}catch(e){}
+  try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);if(d){
+    DB.emps=d.emps||[];DB.recs=d.recs||[];DB.feriados=d.feriados||[];DB.fila=d.fila||[];
+    DB.cfg={...DB.cfg,...(d.cfg||{})};
+  }}}catch(e){}
+  // migra da v1 (não perde histórico)
+  if(!DB.emps.length){
+    try{const r1=localStorage.getItem(LSV1);if(r1){const d1=JSON.parse(r1);
+      if(d1&&d1.emps&&d1.emps.length){
+        DB.emps=d1.emps.map(e=>({...e,almocoAuto:e.almocoAuto!==undefined?e.almocoAuto:!(/sandra|anderson|wilson|sofia|junia/i.test(e.nome||'')),almocoMin:e.almocoMin||60}));
+        DB.recs=d1.recs||[];DB.fila=d1.fila||[];
+        DB.cfg={...DB.cfg,...(d1.cfg||{})};
+      }
+    }}catch(e){}
+  }
   if(!DB.emps.length)DB.emps=[
-    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão'},
-    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor'},
-    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm'},
-    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro'},
-    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas'},
-    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico'},
-    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico'},
-    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante'},
-    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante'}
+    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão',almocoAuto:false,almocoMin:60},
+    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor',almocoAuto:false,almocoMin:60},
+    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm',almocoAuto:false,almocoMin:60},
+    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro',almocoAuto:false,almocoMin:60},
+    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas',almocoAuto:false,almocoMin:60},
+    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
+    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
+    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60},
+    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60}
   ];
+  if(!DB.cfg.diasUteis||!DB.cfg.diasUteis.length)DB.cfg.diasUteis=[1,2,3,4,5];
+  if(!DB.cfg.jornada)DB.cfg.jornada=42;
 }
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
+function empById(id){return DB.emps.find(e=>e.id===id)}
 
-/* =================== TEMPO =================== */
+/* ================= TEMPO ================= */
 function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function hhmm(d){d=d||new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function hhmmss(d){d=d||new Date();return hhmm(d)+':'+String(d.getSeconds()).padStart(2,'0')}
 function dataBR(s){if(!s)return'';const[a,b,c]=String(s).split('-');return c+'/'+b+'/'+a}
 function diaSemana(){
-  const d=new Date(),ds=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const d=new Date(),ds=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
   return ds[d.getDay()]+', '+d.getDate()+'/'+String(d.getMonth()+1);
 }
+function mesAnoDe(data){return String(data||hoje()).slice(0,7)}
+function mesBR(ma){if(!ma)return'';const[a,b]=String(ma).split('-');const N=['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return N[+b]+' de '+a}
 function tique(){
   const n=new Date();
   const h=document.getElementById('horaAgora');if(h)h.textContent=hhmmss(n);
@@ -237,39 +329,52 @@ function tique(){
 }
 setInterval(tique,1000);
 
-/* =================== REGRAS DE BATIDA =================== */
+/* minutos -> "8h24" */
+function hMin(min){
+  if(min==null||isNaN(min))return '';
+  const neg=min<0;min=Math.abs(Math.round(min));
+  const h=Math.floor(min/60),m=min%60;
+  return (neg?'-':'')+h+'h'+String(m).padStart(2,'0');
+}
+
+/* ================= REGRAS DE BATIDA ================= */
 const TIPOS={
   ENTRADA:{lbl:'ENTRADA',tag:'e',cor:'g',ico:'▶️'},
   INICIO_ALMOCO:{lbl:'SAÍDA P/ ALMOÇO',tag:'a',cor:'o',ico:'🍽️'},
   FIM_ALMOCO:{lbl:'VOLTA DO ALMOÇO',tag:'e',cor:'g',ico:'🔄'},
   SAIDA:{lbl:'SAÍDA',tag:'s',cor:'r',ico:'⏹️'}
 };
-function recsHoje(empId){return DB.recs.filter(r=>r.empId===empId&&r.data===hoje()).sort((a,b)=>a.ts-b.ts)}
+function recsDia(empId,data){return DB.recs.filter(r=>r.empId===empId&&r.data===data).sort((a,b)=>a.ts-b.ts)}
+function recsHoje(empId){return recsDia(empId,hoje())}
+
 function proximaBatida(empId){
+  const e=empById(empId)||{};
   const r=recsHoje(empId);
+  if(e.almocoAuto){
+    if(!r.length)return 'ENTRADA';
+    return r[r.length-1].tipo==='ENTRADA'?'SAIDA':'ENTRADA';
+  }
   if(!r.length)return 'ENTRADA';
-  const ult=r[r.length-1].tipo;
-  if(ult==='ENTRADA')return 'INICIO_ALMOCO';
-  if(ult==='INICIO_ALMOCO')return 'FIM_ALMOCO';
-  if(ult==='FIM_ALMOCO')return 'SAIDA';
+  const u=r[r.length-1].tipo;
+  if(u==='ENTRADA')return 'INICIO_ALMOCO';
+  if(u==='INICIO_ALMOCO')return 'FIM_ALMOCO';
+  if(u==='FIM_ALMOCO')return 'SAIDA';
   return 'ENTRADA';
 }
 function statusTxt(empId){
   const r=recsHoje(empId);
   if(!r.length)return{txt:'não bateu',on:false};
   const u=r[r.length-1].tipo;
-  if(u==='ENTRADA')return{txt:'trabalhando',on:true};
+  if(u==='ENTRADA'||u==='FIM_ALMOCO')return{txt:'trabalhando',on:true};
   if(u==='INICIO_ALMOCO')return{txt:'no almoço',on:false};
-  if(u==='FIM_ALMOCO')return{txt:'trabalhando',on:true};
   return{txt:'saiu',on:false};
 }
 
-/* =================== TELAS =================== */
-let empSel=null, tipoSel=null, pinAlvo=null;
+/* ================= TELAS ================= */
+let empSel=null,tipoSel=null,pinAlvo=null;
 function renderLista(){
-  const el=document.getElementById('listaEmp');
+  const el=document.getElementById('listaEmp');if(!el)return;
   const ativos=DB.emps.filter(e=>e.ativo!==false);
-  document.getElementById('semEmp').classList.toggle('hide',ativos.length>0);
   el.innerHTML=ativos.map(e=>{
     const st=statusTxt(e.id);
     const ini=(e.nome||'?').trim().charAt(0).toUpperCase();
@@ -279,10 +384,8 @@ function renderLista(){
     </div>`;
   }).join('');
 }
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
 function abrirAct(id){
-  empSel=DB.emps.find(e=>e.id===id);if(!empSel)return;
+  empSel=empById(id);if(!empSel)return;
   tipoSel=proximaBatida(id);
   document.getElementById('actEmp').textContent=empSel.nome;
   document.getElementById('actHora').textContent=hhmm();
@@ -292,9 +395,9 @@ function abrirAct(id){
   document.getElementById('actUltimo').innerHTML=r.length
     ? 'Hoje: '+r.map(x=>hhmm(new Date(x.ts))+' '+TIPOS[x.tipo].lbl.split(' ')[0].toLowerCase()).join(' · ')
     : 'Primeira batida do dia';
-  const cor=t.cor;
+  const alm=empSel.almocoAuto?'<div class="mini" style="margin:4px 0 8px">🍽️ Almoço descontado automático ('+(empSel.almocoMin||60)+' min)</div>':'';
   document.getElementById('actBtns').innerHTML=
-    `<button class="btn ${cor}" style="width:100%;margin-bottom:8px" onclick="confirmar()">${t.ico} ${t.lbl}</button>
+    `<button class="btn ${t.cor}" style="width:100%;margin-bottom:8px" onclick="confirmar()">${t.ico} ${t.lbl}</button>${alm}
      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
        ${Object.keys(TIPOS).filter(k=>k!==tipoSel).map(k=>`<button class="btn gray sm" onclick="forcar('${k}')">${TIPOS[k].lbl}</button>`).join('')}
      </div>`;
@@ -332,11 +435,8 @@ function pinFim(){
 
 function gravar(){
   const agora=new Date();
-  const rec={
-    id:uid(),empId:empSel.id,nome:empSel.nome,tipo:tipoSel,
-    ts:agora.getTime(),data:hoje(),hora:hhmm(agora),
-    disp:(navigator.userAgent||'').slice(0,0)+'web'
-  };
+  const rec={id:uid(),empId:empSel.id,nome:empSel.nome,tipo:tipoSel,
+    ts:agora.getTime(),data:hoje(),hora:hhmm(agora),disp:'web'};
   DB.recs.push(rec);save();
   document.getElementById('okNome').textContent=rec.nome;
   document.getElementById('okHora').textContent=rec.hora;
@@ -355,49 +455,151 @@ function gravar(){
 }
 function fecharOk(){document.getElementById('mOk').classList.remove('on')}
 
-/* =================== NUVEM (Google Sheets via Apps Script) =================== */
+/* ================= REGRAS TRABALHISTAS ================= */
+function tipoDia(data){
+  if((DB.feriados||[]).some(f=>f.data===data))return 'feriado';
+  const d=new Date(data+'T12:00:00');
+  const dow=d.getDay();
+  if(dow===0)return 'domingo';
+  if(!(DB.cfg.diasUteis||[1,2,3,4,5]).includes(dow))return dow===6?'sabado':'folga';
+  return 'util';
+}
+function cargaDiaMin(){
+  const n=(DB.cfg.diasUteis||[1,2,3,4,5]).length||5;
+  return Math.round((Number(DB.cfg.jornada)||42)*60/n);
+}
+/* minutos trabalhados no dia (com almoço automático quando só há 2 batidas) */
+function minutosDia(empId,data){
+  const r=recsDia(empId,data);
+  if(!r.length)return 0;
+  let ms=0,ini=null;
+  r.forEach(x=>{
+    if(x.tipo==='ENTRADA'||x.tipo==='FIM_ALMOCO'){if(ini==null)ini=x.ts}
+    else if(x.tipo==='INICIO_ALMOCO'||x.tipo==='SAIDA'){if(ini!=null){ms+=x.ts-ini;ini=null}}
+  });
+  if(ini!=null&&data===hoje())ms+=Date.now()-ini; // em andamento
+  let min=Math.round(ms/60000);
+  const e=empById(empId)||{};
+  const bateuAlmoco=r.some(x=>x.tipo==='INICIO_ALMOCO'||x.tipo==='FIM_ALMOCO');
+  if(e.almocoAuto&&!bateuAlmoco&&min>0)min-=(Number(e.almocoMin)||Number(DB.cfg.almoco)||60);
+  return Math.max(0,min);
+}
+/* classifica o dia em normal / extra 50% / extra 100% */
+function calcDia(empId,data){
+  const min=minutosDia(empId,data);
+  const td=tipoDia(data);
+  const carga=cargaDiaMin();
+  let norm=0,e50=0,e100=0;
+  if(td==='util'){norm=Math.min(min,carga);e50=Math.max(0,min-carga)}
+  else if(td==='sabado'||td==='folga'){e50=min}
+  else{e100=min}
+  return{min,norm,e50,e100,td};
+}
+/* semanas ISO (segunda a domingo) dentro de um mês */
+function semanasDoMes(ma){
+  const [a,m]=ma.split('-').map(Number);
+  const ini=new Date(a,m-1,1,12,0,0);
+  const fim=new Date(a,m,0,12,0,0);
+  const sem=[];
+  let d=new Date(ini);
+  while(d<=fim){
+    const dow=d.getDay();
+    const seg=new Date(d);seg.setDate(d.getDate()-((dow+6)%7));
+    const key=seg.getFullYear()+'-'+String(seg.getMonth()+1).padStart(2,'0')+'-'+String(seg.getDate()).padStart(2,'0');
+    if(!sem.some(s=>s.key===key))sem.push({key,ini:new Date(seg),fim:(()=>{const f2=new Date(seg);f2.setDate(f2.getDate()+6);return f2})()});
+    d.setDate(d.getDate()+1);
+  }
+  return sem;
+}
+/* horas de um colaborador num mês */
+function calcMes(empId,ma){
+  const [a,m]=ma.split('-').map(Number);
+  const ultimo=new Date(a,m,0).getDate();
+  let norm=0,e50=0,e100=0,dias=0,faltas=0,minTot=0;
+  const diasDetalhe=[];
+  for(let dia=1;dia<=ultimo;dia++){
+    const data=a+'-'+String(m).padStart(2,'0')+'-'+String(dia).padStart(2,'0');
+    const c=calcDia(empId,data);
+    if(c.min>0){dias++;minTot+=c.min}
+    // falta: dia útil/feriado-sem-trabalho anterior a hoje e sem nenhum registro
+    const td=tipoDia(data);
+    if(td==='util'&&c.min===0&&data<hoje())faltas++;
+    norm+=c.norm;e50+=c.e50;e100+=c.e100;
+    if(c.min>0)diasDetalhe.push({data,...c});
+  }
+  return{norm,e50,e100,dias,faltas,minTot,diasDetalhe};
+}
+/* conferência semanal contra a jornada */
+function semanasMes(empId,ma){
+  return semanasDoMes(ma).map(s=>{
+    let min=0;
+    const d=new Date(s.ini);
+    for(let i=0;i<7;i++){
+      const data=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(mesAnoDe(data)===ma)min+=minutosDia(empId,data);
+      d.setDate(d.getDate()+1);
+    }
+    const alvo=Number(DB.cfg.jornada)||42;
+    return{ini:s.ini,min,alvo,excedeu:min>alvo*60};
+  });
+}
+
+/* ================= NUVEM ================= */
 function enfileirar(rec){DB.fila=DB.fila||[];if(!DB.fila.some(f=>f.id===rec.id))DB.fila.push(rec);save()}
+function nomeAba(rec){return 'PONTO '+mesAnoDe(rec.data)}
+function linhaRec(rec){return [rec.id,rec.data,rec.hora,rec.nome,rec.tipo,rec.disp||'web',new Date(rec.ts).toISOString()]}
+
 function cloudWrite(rec){
-  if(!DB.cfg.sheet){return Promise.resolve(false)}
-  const row=[rec.id,rec.data,rec.hora,rec.nome,rec.tipo,rec.disp,new Date(rec.ts).toISOString()];
-  return fetch(DB.cfg.sheet,{
-    method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({sheet:'PONTO',rows:[row]})
-  }).then(r=>r.json()).then(j=>{
-    if(j&&j.ok){DB.recs.filter(x=>x.id===rec.id).forEach(x=>x._nuvem=1);save();return true}
-    enfileirar(rec);return false;
-  }).catch(()=>{enfileirar(rec);return false});
+  if(!DB.cfg.sheet)return Promise.resolve(false);
+  return fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({sheet:nomeAba(rec),rows:[linhaRec(rec)]})})
+    .then(r=>r.json()).then(j=>{
+      if(j&&j.ok){DB.recs.filter(x=>x.id===rec.id).forEach(x=>x._nuvem=1);save();return true}
+      enfileirar(rec);return false;
+    }).catch(()=>{enfileirar(rec);return false});
 }
 function enviarFila(){
   const f=(DB.fila||[]).slice();if(!f.length||!DB.cfg.sheet)return Promise.resolve();
-  const rows=f.map(r=>[r.id,r.data,r.hora,r.nome,r.tipo,r.disp,new Date(r.ts).toISOString()]);
-  return fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sheet:'PONTO',rows:rows})})
-    .then(r=>r.json()).then(j=>{if(j&&j.ok){DB.fila=DB.fila.filter(x=>!f.some(y=>y.id===x.id));save()}}).catch(()=>{});
+  const porAba={};
+  f.forEach(r=>{const a=nomeAba(r);(porAba[a]=porAba[a]||[]).push(linhaRec(r))});
+  return Promise.all(Object.keys(porAba).map(aba=>
+    fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({sheet:aba,rows:porAba[aba]})})
+      .then(r=>r.json()).then(j=>{
+        if(j&&j.ok){
+          const ids=porAba[aba].map(x=>x[0]);
+          DB.fila=DB.fila.filter(x=>!ids.includes(x.id));
+        }
+      }).catch(()=>{})
+  )).then(()=>save());
 }
 function cloudRead(){
   if(!DB.cfg.sheet)return Promise.resolve();
-  return fetch(DB.cfg.sheet).then(r=>r.json()).then(j=>{
+  const aba='PONTO '+mesAnoDe(hoje());
+  return fetch(DB.cfg.sheet+'?sheet='+encodeURIComponent(aba)).then(r=>r.json()).then(j=>{
     if(!j||!j.ok||!j.rows)return;
     let novo=0;
     j.rows.forEach((row,i)=>{
-      if(i===0)return; // cabeçalho
+      if(i===0)return;
       const id=String(row[0]||'');if(!id||id.length<5)return;
       if(DB.recs.some(x=>x.id===id))return;
-      DB.recs.push({id,data:String(row[1]||''),hora:String(row[2]||''),nome:String(row[3]||''),tipo:String(row[4]||''),empId:empIdPorNome(String(row[3]||'')),ts:new Date(String(row[6]||row[1])).getTime()||Date.now(),disp:String(row[5]||''),_nuvem:1});
+      const nome=String(row[3]||'');
+      const e=DB.emps.find(x=>(x.nome||'').toLowerCase()===nome.toLowerCase());
+      DB.recs.push({id,data:String(row[1]||''),hora:String(row[2]||''),nome,
+        tipo:String(row[4]||''),empId:e?e.id:'ext-'+nome.toLowerCase().replace(/[^a-z0-9]/g,''),
+        ts:new Date(String(row[6]||row[1])).getTime()||Date.now(),disp:String(row[5]||''),_nuvem:1});
       novo++;
     });
     if(novo){save();renderLista();if(document.getElementById('mAdmin').classList.contains('on'))adminRender()}
     atualizaCloud();
   }).catch(()=>{});
 }
-function empIdPorNome(n){const e=DB.emps.find(x=>(x.nome||'').toLowerCase()===String(n||'').toLowerCase());return e?e.id:'ext-'+(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function atualizaCloud(){
   const d=document.getElementById('cloudDot'),t=document.getElementById('cloudTxt');
   if(!d)return;
   if(DB.cfg.sheet){d.classList.add('on');t.textContent='Planilha conectada'+((DB.fila&&DB.fila.length)?' · '+DB.fila.length+' esperando':'')}
   else{d.classList.remove('on');t.textContent='Planilha não configurada'}
 }
-/* configuração publicada pelo gestor: qualquer celular que abrir o QR recebe o link */
 function puxarCfgNuvem(){
   if(DB.cfg.sheet)return;
   fetch(NTFY_CFG+'/json?poll=1&since=all').then(r=>r.text()).then(raw=>{
@@ -412,7 +614,8 @@ function puxarCfgNuvem(){
   }).catch(()=>{});
 }
 
-/* =================== ADMIN =================== */
+/* ================= ADMIN ================= */
+let abaAtual='hoje';
 function abrirAdmin(){
   if(sessionStorage.getItem('ponto_adm')==='1'){adminAbrir();return}
   document.getElementById('admSenha').value='';
@@ -434,67 +637,201 @@ function entrarAdmin(){
 function adminAbrir(){
   document.getElementById('cfgSheet').value=DB.cfg.sheet||'';
   document.getElementById('cfgSenha').value='';
-  document.getElementById('admPeriodo').innerHTML='';
+  document.getElementById('cfgJornada').value=DB.cfg.jornada||42;
+  document.getElementById('cfgAlmoco').value=DB.cfg.almoco||60;
+  renderDiasCfg();
+  renderMeses();
   adminRender();
+  admTab(abaAtual);
   document.getElementById('mAdmin').classList.add('on');
   cloudRead();
 }
 function fecharAdmin(){document.getElementById('mAdmin').classList.remove('on')}
+function admTab(t){
+  abaAtual=t;
+  ['hoje','mes','emps','cfg'].forEach(x=>{
+    document.getElementById('aba-'+x).classList.toggle('hide',x!==t);
+    const b=document.getElementById('tab-'+x);
+    if(b)b.style.background=x===t?'var(--blu)':'';
+    if(b)b.style.color=x===t?'#fff':'';
+  });
+  if(t==='mes')renderRelatorio();
+}
 function adminRender(){
-  // hoje
   const ativos=DB.emps.filter(e=>e.ativo!==false);
   const linhas=ativos.map(e=>{
     const r=recsHoje(e.id);
     const st=statusTxt(e.id);
-    const h=horasDia(e.id,hoje());
-    return `<tr><td>${esc(e.nome)}</td><td>${r.length?r.map(x=>hhmm(new Date(x.ts))).join(' · '):'<span style="color:#5b6b85">—</span>'}</td>
-      <td class="num">${h?h:'—'}</td><td style="font-size:11px;color:${st.on?'var(--grn)':'var(--mut)'}">${st.txt}</td></tr>`;
+    const min=minutosDia(e.id,hoje());
+    const c=calcDia(e.id,hoje());
+    let badge='';
+    if(c.e50)badge+=' <span class="badge b50">+'+hMin(c.e50)+' 50%</span>';
+    if(c.e100)badge+=' <span class="badge b100">+'+hMin(c.e100)+' 100%</span>';
+    return `<tr><td>${esc(e.nome)}</td>
+      <td style="font-size:12px">${r.length?r.map(x=>hhmm(new Date(x.ts))).join(' · '):'<span style="color:#5b6b85">—</span>'}</td>
+      <td class="num">${min?hMin(min):'—'}${badge}</td>
+      <td style="font-size:11px;color:${st.on?'var(--grn)':'var(--mut)'}">${st.txt}</td></tr>`;
   }).join('');
-  document.getElementById('admHoje').innerHTML=`<table><tr><th>Colaborador</th><th>Batidas de hoje</th><th style="text-align:right">Horas</th><th>Status</th></tr>${linhas}</table>`;
-  // colaboradores
-  document.getElementById('admEmps').innerHTML=DB.emps.map(e=>`<tr><td>${esc(e.nome)}${e.ativo===false?' <span style="color:#5b6b85">(inativo)</span>':''}</td>
-    <td style="font-size:12px;color:var(--mut)">${esc(e.cargo||'')}${e.pin?' · PIN':' · sem PIN'}</td>
+  document.getElementById('admHoje').innerHTML=`<table><tr><th>Colaborador</th><th>Batidas</th><th style="text-align:right">Horas</th><th>Status</th></tr>${linhas}</table>`;
+  // equipe
+  document.getElementById('admEmps').innerHTML='<table>'+DB.emps.map(e=>`<tr>
+    <td>${esc(e.nome)}${e.ativo===false?' <span style="color:#5b6b85">(inativo)</span>':''}</td>
+    <td style="font-size:11px;color:var(--mut)">${esc(e.cargo||'')}${e.almocoAuto?' · 🍽️ auto':' · marca almoço'}${e.pin?' · PIN':''}</td>
     <td style="text-align:right;white-space:nowrap">
       <button class="btn gray sm" onclick="editEmp('${e.id}')">✏️</button>
-      <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button>
-    </td></tr>`).join('');
-  document.getElementById('admEmps').innerHTML='<table>'+document.getElementById('admEmps').innerHTML+'</table>';
+      <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button></td></tr>`).join('')+'</table>';
+  // feriados
+  const fer=(DB.feriados||[]).slice().sort((a,b)=>a.data.localeCompare(b.data));
+  document.getElementById('admFer').innerHTML=fer.length?'<table>'+fer.map((f,i)=>`<tr><td>${dataBR(f.data)}</td><td>${esc(f.nome)}</td>
+    <td style="text-align:right"><button class="btn gray sm" onclick="delFer(${i})">✕</button></td></tr>`).join('')+'</table>':'<div class="mini">Nenhum feriado cadastrado.</div>';
+}
+function renderMeses(){
+  const sel=document.getElementById('relMes');if(!sel)return;
+  const set=new Set();
+  DB.recs.forEach(r=>{if(r.data)set.add(mesAnoDe(r.data))});
+  set.add(mesAnoDe(hoje()));
+  const arr=[...set].sort().reverse();
+  sel.innerHTML=arr.map(m=>`<option value="${m}">${mesBR(m)}</option>`).join('');
+}
+function renderRelatorio(){
+  const ma=document.getElementById('relMes').value;
+  const tipo=document.getElementById('relTipo').value;
+  const el=document.getElementById('admRel');if(!el||!ma)return;
+  const ativos=DB.emps.filter(e=>e.ativo!==false);
+
+  if(tipo==='resumo'){
+    let tn=0,t50=0,t100=0,tfal=0;
+    const rows=ativos.map(e=>{
+      const c=calcMes(e.id,ma);
+      tn+=c.norm;t50+=c.e50;t100+=c.e100;tfal+=c.faltas;
+      return `<tr><td>${esc(e.nome)}</td>
+        <td class="num">${c.dias}</td>
+        <td class="num">${hMin(c.norm)}</td>
+        <td class="num">${c.e50?'<span class="badge b50">'+hMin(c.e50)+'</span>':'—'}</td>
+        <td class="num">${c.e100?'<span class="badge b100">'+hMin(c.e100)+'</span>':'—'}</td>
+        <td class="num" style="font-size:12px">${hMin(c.minTot)}</td>
+        <td class="num" style="font-size:12px;color:${c.faltas?'var(--red)':'var(--mut)'}">${c.faltas||'—'}</td></tr>`;
+    }).join('');
+    el.innerHTML=`<div class="sec">${mesBR(ma)} — resumo</div>
+      <div class="kpi">
+        <div><b>${hMin(tn)}</b><span>normais</span></div>
+        <div><b>${hMin(t50)}</b><span>extra 50%</span></div>
+        <div><b>${hMin(t100)}</b><span>extra 100%</span></div>
+        <div><b>${tfal}</b><span>faltas</span></div>
+      </div>
+      <table><tr><th>Colaborador</th><th style="text-align:right">Dias</th><th style="text-align:right">Normais</th>
+      <th style="text-align:right">E50</th><th style="text-align:right">E100</th><th style="text-align:right">Total</th><th style="text-align:right">Faltas</th></tr>${rows}</table>
+      <div class="mini" style="margin-top:10px">Jornada: ${DB.cfg.jornada}h/semana · ${hMin(cargaDiaMin())}/dia útil · sábado = extra 50% · domingo/feriado = extra 100%</div>`;
+  }else{
+    // detalhe dia a dia
+    let html='';
+    ativos.forEach(e=>{
+      const c=calcMes(e.id,ma);
+      if(!c.diasDetalhe.length)return;
+      html+='<div class="sec">'+esc(e.nome)+'</div><table><tr><th>Dia</th><th style="text-align:right">Horas</th><th style="text-align:right">Normal</th><th style="text-align:right">E50</th><th style="text-align:right">E100</th></tr>';
+      c.diasDetalhe.forEach(d=>{
+        const ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(d.data+'T12:00:00').getDay()];
+        html+=`<tr><td>${dataBR(d.data).slice(0,6)} <span style="color:#5b6b85;font-size:11px">${ds}</span></td>
+          <td class="num">${hMin(d.min)}</td><td class="num">${d.norm?hMin(d.norm):'—'}</td>
+          <td class="num">${d.e50?'<span class="badge b50">'+hMin(d.e50)+'</span>':'—'}</td>
+          <td class="num">${d.e100?'<span class="badge b100">'+hMin(d.e100)+'</span>':'—'}</td></tr>`;
+      });
+      // semanas
+      const sem=semanasMes(e.id,ma);
+      html+='<tr><td colspan="5" style="padding-top:8px;font-size:11px;color:var(--mut)">Semanas: '+
+        sem.map(s=>dataBR(s.ini.toISOString().slice(0,10)).slice(0,5)+' → '+hMin(s.min)+(s.excedeu?' ⚠️':'')).join(' · ')+'</td></tr>';
+      html+='</table>';
+    });
+    el.innerHTML=html||'<div class="mini">Sem registros no mês.</div>';
+  }
 }
 
-/* horas trabalhadas de um dia: soma pares ENTRADA→(INICIO_ALMOCO|SAIDA) + FIM_ALMOCO→SAIDA */
-function horasDia(empId,data){
-  const r=DB.recs.filter(x=>x.empId===empId&&x.data===data).sort((a,b)=>a.ts-b.ts);
-  if(!r.length)return '';
-  let ms=0,ini=null;
-  r.forEach(x=>{
-    if(x.tipo==='ENTRADA'||x.tipo==='FIM_ALMOCO'){if(ini==null)ini=x.ts}
-    else if(x.tipo==='INICIO_ALMOCO'||x.tipo==='SAIDA'){if(ini!=null){ms+=x.ts-ini;ini=null}}
-  });
-  if(ini!=null)ms+=Date.now()-ini; // em andamento
-  if(ms<=0)return '';
-  const h=Math.floor(ms/3600000),m=Math.round((ms%3600000)/60000);
-  return h+'h'+String(m).padStart(2,'0');
-}
+/* ---- equipe ---- */
 function addEmp(){
   const nome=prompt('Nome do colaborador:');
   if(!nome||!nome.trim())return;
   const cargo=prompt('Função (ex.: Elétrico, Ajudante, Adm):','')||'';
-  const pin=prompt('PIN de 4 números (deixe vazio para não pedir senha):','');
-  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:(pin||'').trim().slice(0,4)});
+  const alm=confirm('Trabalha EXTERNO (não marca almoço)?\n\nOK = desconta o almoço automaticamente\nCancelar = ele bate o almoço normalmente');
+  const pin=alm?'':(prompt('PIN de 4 números (vazio = sem PIN):','')||'');
+  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:String(pin).trim().slice(0,4),almocoAuto:alm,almocoMin:Number(DB.cfg.almoco)||60});
   save();renderLista();adminRender();
 }
 function editEmp(id){
-  const e=DB.emps.find(x=>x.id===id);if(!e)return;
+  const e=empById(id);if(!e)return;
   const nome=prompt('Nome:',e.nome);if(nome===null)return;
   const cargo=prompt('Função:',e.cargo||'');if(cargo===null)return;
+  const alm=confirm('Trabalha EXTERNO (almoço automático)?\n\nOK = sim   /   Cancelar = marca almoço'); 
   const pin=prompt('PIN de 4 números (vazio = sem PIN):',e.pin||'');if(pin===null)return;
-  e.nome=nome.trim()||e.nome;e.cargo=cargo.trim();e.pin=(pin||'').trim().slice(0,4);
+  e.nome=nome.trim()||e.nome;e.cargo=cargo.trim();e.almocoAuto=alm;
+  e.almocoMin=Number(DB.cfg.almoco)||60;e.pin=String(pin).trim().slice(0,4);
   save();renderLista();adminRender();
 }
 function delEmp(id){
-  const e=DB.emps.find(x=>x.id===id);if(!e)return;
+  const e=empById(id);if(!e)return;
   if(!confirm('Remover "'+e.nome+'" da lista? O histórico de pontos dele continua salvo.'))return;
   e.ativo=false;save();renderLista();adminRender();
+}
+
+/* ---- feriados ---- */
+function addFer(){
+  const d=document.getElementById('ferData').value;
+  const n=document.getElementById('ferNome').value.trim();
+  if(!d){alert('Escolha a data');return}
+  if((DB.feriados||[]).some(f=>f.data===d)){alert('Já existe feriado nessa data');return}
+  DB.feriados=DB.feriados||[];
+  DB.feriados.push({data:d,nome:n||'Feriado'});
+  document.getElementById('ferData').value='';document.getElementById('ferNome').value='';
+  save();adminRender();
+}
+function delFer(i){DB.feriados.splice(i,1);save();adminRender()}
+function addFerNacionais(){
+  const ano=(new Date()).getFullYear();
+  const lista=[
+    [ano+'-01-01','Confraternização Universal'],
+    [ano+'-04-21','Tiradentes'],
+    [ano+'-05-01','Dia do Trabalho'],
+    [ano+'-09-07','Independência'],
+    [ano+'-10-12','Nossa Senhora Aparecida'],
+    [ano+'-11-02','Finados'],
+    [ano+'-11-15','Proclamação da República'],
+    [ano+'-11-20','Consciência Negra'],
+    [ano+'-12-25','Natal'],
+    [ano+'-12-24','Véspera de Natal'],
+    [ano+'-12-31','Véspera de Ano Novo']
+  ];
+  DB.feriados=DB.feriados||[];
+  let n=0;
+  lista.forEach(([d,nome])=>{
+    if(!DB.feriados.some(f=>f.data===d)){DB.feriados.push({data:d,nome});n++}
+  });
+  save();adminRender();
+  alert(n+' feriado(s) adicionado(s) de '+ano);
+}
+
+/* ---- ajustes ---- */
+function renderDiasCfg(){
+  const el=document.getElementById('cfgDias');if(!el)return;
+  const nomes={0:'D',1:'S',2:'T',3:'Q',4:'Q',5:'S',6:'S'};
+  el.innerHTML=[1,2,3,4,5,6].map(d=>{
+    const on=(DB.cfg.diasUteis||[]).includes(d);
+    return `<button class="btn sm ${on?'p':'gray'}" onclick="toggleDia(${d})" style="min-width:44px">${{1:'Seg',2:'Ter',3:'Qua',4:'Qui',5:'Sex',6:'Sáb'}[d]}</button>`;
+  }).join('');
+  const info=document.getElementById('cfgJornadaInfo');
+  if(info)info.textContent='Carga diária: '+hMin(cargaDiaMin())+' · '+DB.cfg.jornada+'h ÷ '+(DB.cfg.diasUteis||[]).length+' dias';
+}
+function toggleDia(d){
+  let l=DB.cfg.diasUteis||[];
+  if(l.includes(d))l=l.filter(x=>x!==d);else l=l.concat(d).sort();
+  if(!l.length){alert('Selecione pelo menos um dia');return}
+  DB.cfg.diasUteis=l;save();renderDiasCfg();
+}
+function salvarJornada(){
+  const j=parseFloat(document.getElementById('cfgJornada').value);
+  const a=parseInt(document.getElementById('cfgAlmoco').value);
+  if(!j||j<1||j>60){alert('Horas por semana inválidas');return}
+  DB.cfg.jornada=j;DB.cfg.almoco=a||60;save();
+  renderDiasCfg();renderRelatorio();
+  alert('Jornada salva: '+j+'h por semana ('+hMin(cargaDiaMin())+'/dia útil)');
 }
 function salvarSheet(){
   const v=document.getElementById('cfgSheet').value.trim();
@@ -512,47 +849,29 @@ function salvarSenha(){
   DB.cfg.senha=v;save();document.getElementById('cfgSenha').value='';
   alert('Senha do gestor alterada.');
 }
-function sincrAgora(){enviarFila();cloudRead().then(()=>{adminRender();alert('Sincronizado com a planilha.')})}
+function sincrAgora(){enviarFila();cloudRead().then(()=>{adminRender();renderRelatorio();alert('Sincronizado com a planilha.')})}
 
-function verPeriodo(){
-  const ini=prompt('Data inicial (AAAA-MM-DD):',hoje());
-  if(!ini)return;
-  const fim=prompt('Data final (AAAA-MM-DD):',hoje());
-  if(!fim)return;
-  const dias={};
-  DB.recs.filter(r=>r.data>=ini&&r.data<=fim).forEach(r=>{dias[r.data]=dias[r.data]||{}});
-  const datas=Object.keys(dias).sort();
-  if(!datas.length){document.getElementById('admPeriodo').innerHTML='<div class="err">Nenhum registro no período.</div>';return}
-  let html='<table><tr><th>Data</th><th>Colaborador</th><th style="text-align:right">Horas</th></tr>';
-  datas.forEach(d=>{
-    DB.emps.filter(e=>e.ativo!==false).forEach(e=>{
-      const h=horasDia(e.id,d);if(!h)return;
-      html+=`<tr><td>${dataBR(d)}</td><td>${esc(e.nome)}</td><td class="num">${h}</td></tr>`;
-    });
+/* ---- export ---- */
+function expCSVMes(){
+  const ma=document.getElementById('relMes').value;
+  const ativos=DB.emps.filter(e=>e.ativo!==false);
+  let csv='COLABORADOR;DIAS;HORAS NORMAIS;EXTRA 50%;EXTRA 100%;TOTAL;FALTAS\n';
+  ativos.forEach(e=>{
+    const c=calcMes(e.id,ma);
+    csv+=[e.nome,c.dias,hMin(c.norm),hMin(c.e50),hMin(c.e100),hMin(c.minTot),c.faltas].join(';')+'\n';
   });
-  html+='</table>';
-  document.getElementById('admPeriodo').innerHTML='<h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;margin:14px 0 8px">Horas por dia ('+dataBR(ini)+' a '+dataBR(fim)+')</h2>'+html;
-}
-function expCSV(){
-  let csv='ID;DATA;HORA;COLABORADOR;TIPO;TIMESTAMP\n';
-  DB.recs.slice().sort((a,b)=>a.ts-b.ts).forEach(r=>{
-    csv+=[r.id,r.data,r.hora,r.nome,r.tipo,new Date(r.ts).toISOString()].join(';')+'\n';
+  csv+='\nDETALHE\nDATA;COLABORADOR;HORAS;NORMAL;E50;E100;TIPO DIA\n';
+  ativos.forEach(e=>{
+    const c=calcMes(e.id,ma);
+    c.diasDetalhe.forEach(d=>{csv+=[d.data,e.nome,hMin(d.min),hMin(d.norm),hMin(d.e50),hMin(d.e100),d.td].join(';')+'\n'});
   });
   const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);
-  a.download='ponto-mantena-'+hoje()+'.csv';a.click();
+  a.download='ponto-'+ma+'.csv';a.click();
 }
-function urlQR(){return 'https://casaencantada.app.br/ponto/#q='+TOKEN}
+function urlQR(){return 'https://casaencantada.app.br/ponto/'}
 function gerarQR(){
-  const link=urlQR();
-  document.getElementById('qrLink').textContent=link;
-  const box=document.getElementById('qrBox');
-  box.innerHTML='';
-  if(window.QRCode){
-    new QRCode(box,{text:link,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
-  }else{
-    box.innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(link)+'" width="220" height="220" alt="QR">';
-  }
+  document.getElementById('qrLink').textContent=urlQR();
   document.getElementById('mQR').classList.add('on');
 }
 function copiarLink(){
@@ -561,22 +880,15 @@ function copiarLink(){
   else prompt('Copie:',l);
 }
 
-/* =================== INIT =================== */
+/* ================= INIT ================= */
 load();
 document.getElementById('nomeEmpresa').textContent=DB.cfg.empresa||'Mantena Solar';
 document.getElementById('selo').textContent=SELO;
 tique();renderLista();atualizaCloud();
 puxarCfgNuvem();
 setTimeout(()=>{enviarFila();cloudRead()},1200);
-setInterval(()=>{enviarFila();cloudRead()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){enviarFila();cloudRead()}});
-// token do QR
-(function(){
-  const m=(location.hash||'').match(/q=([a-z0-9-]+)/i);
-  if(m&&m[1]!==TOKEN){/* token de outra unidade: mantém funcionando */}
-  if(!localStorage.getItem('ponto_qr_ok')&&m){localStorage.setItem('ponto_qr_ok',String(Date.now()))}
-})();
+setInterval(()=>{save();enviarFila();cloudRead()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){enviarFila();cloudRead();renderLista()}});
 </script>
-
 </body>
 </html>
