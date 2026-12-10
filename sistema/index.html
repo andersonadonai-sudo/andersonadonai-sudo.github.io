@@ -1115,7 +1115,7 @@ function pin(k){
   else if(k==='ok'){
     const u=DB.users.find(x=>x.id===document.getElementById('lg-user').value);
     if(u&&u.ativo===false)return toast('Usuário desativado. Fale com o gestor.',true);
-    if(u&&pinBuf===u.pin){ME=u;view=u.id==='u3'?'ceodash':u.role==='gestor'?'dash':u.role==='estoque'?'estdash':u.role==='fin'?'findash':u.role==='vend'?'venddash':'myweek';render();gsPull();gsPullAll();}
+    if(u&&pinBuf===u.pin){ME=u;view=SO_ESTOQUE?'estdash':(u.id==='u3'?'ceodash':u.role==='gestor'?'dash':u.role==='estoque'?'estdash':u.role==='fin'?'findash':u.role==='vend'?'venddash':'myweek');render();gsPull();gsPullAll();}
     else{toast('PIN incorreto',true);pinBuf='';}
     dots();return;
   } else if(pinBuf.length<4){pinBuf+=k;}
@@ -1147,13 +1147,17 @@ const NAVS=[
   {v:'equipe',ic:'👥',t:'Equipe',role:'gestor'},
   {v:'cfg',ic:'⚙️',t:'Configurações',role:'all'}
 ];
+/* ===== MODO SÓ ESTOQUE (04/12) =====
+   A pedido do Anderson, o sistema passa a ter SÓ o estoque.
+   As outras telas continuam no arquivo (nada foi apagado) — basta
+   trocar SO_ESTOQUE para false para elas voltarem. */
+const SO_ESTOQUE=true;
 const NAVS_ESTOQUE=[
   {v:'estdash',ic:'📊',t:'Início Estoque',role:'x'},
   {sep:1,t:'Estoque'},
   {v:'estoque',ic:'📦',t:'Itens e Compras',role:'x'},
   {v:'lanc',ic:'📝',t:'Lançamentos',role:'x'},
   {sep:1,t:'Equipe'},
-  {v:'myweek',ic:'📅',t:'Minha Semana',role:'x'},
   {v:'cfg',ic:'⚙️',t:'Configurações',role:'x'}
 ];
 /* módulos que o gestor pode ligar/desligar por usuário (aba Gestor) */
@@ -1175,7 +1179,7 @@ const MODULOS=[
 ];
 function uMods(u){return Array.isArray(u.mods)?u.mods:undefined;}
 function navForUser(u){
-  const base=u.role==='estoque'?NAVS_ESTOQUE:u.role==='fin'?NAVS_FIN:u.role==='colab'?NAVS_COLAB:u.role==='vend'?NAVS_VEND:NAVS;
+  const base=SO_ESTOQUE?NAVS_ESTOQUE:(u.role==='estoque'?NAVS_ESTOQUE:u.role==='fin'?NAVS_FIN:u.role==='colab'?NAVS_COLAB:u.role==='vend'?NAVS_VEND:NAVS);
   const mods=uMods(u);
   /* sem configuração = menu padrão do perfil, sem restrição */
   if(!Array.isArray(mods))return base;
@@ -1214,6 +1218,11 @@ const NAVS_FIN=[
   {v:'cfg',ic:'⚙️',t:'Configurações',role:'x'}
 ];
 function render(){
+  /* MODO SÓ ESTOQUE: se cair em qualquer outra tela, volta para o estoque */
+  if(typeof SO_ESTOQUE!=='undefined'&&SO_ESTOQUE){
+    const ok=['estdash','estoque','lanc','cfg','login'];
+    if(ME&&ok.indexOf(view)<0)view='estdash';
+  }
   const r=document.getElementById('root');
   if(!ME){renderLogin();return;}
   if(Array.isArray(ME.mods)&&MODULOS.some(m=>m.v===view)&&!ME.mods.includes(view))view=ME.role==='estoque'?'estdash':ME.role==='fin'?'findash':ME.role==='colab'?'myweek':ME.role==='vend'?'venddash':'dash';
