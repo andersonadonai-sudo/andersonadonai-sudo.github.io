@@ -200,7 +200,9 @@
     #print-area table { display: table; width: 100%; border-collapse: collapse; font-size: 12.5px; }
     #print-area thead { display: table-header-group; }
     #print-area tr { display: table-row; page-break-inside: avoid; }
-    #print-area th, #print-area td { display: table-cell; border: 1px solid #9aa7b8; padding: 5px 7px; text-align: left; vertical-align: middle; }
+    #print-area th, #print-area td { display: table-cell; border: 1px solid #9aa7b8; padding: 7px 9px; text-align: left; vertical-align: middle; }
+    #print-area table.p-compras { table-layout: fixed; }
+    #print-area td.n { white-space: nowrap; }
     #print-area td::before { content: none !important; }
     #print-area th { background: #0a3d91 !important; color: #fff !important; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
     #print-area tbody tr:nth-child(even) td { background: #eef2f8; }
@@ -1051,6 +1053,13 @@ function tabelaComprasHTML(lista) {
   lista.forEach((x) => { h += "<tr><td>" + esc(x.item.name) + "</td><td>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td>" + fmtQ(x.item.qty) + "</td><td>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</td></tr>"; });
   return h + "</tbody></table>";
 }
+function tabelaComprasPrintHTML(lista) {
+  const totalSug = lista.reduce((s, x) => s + x.sugerido, 0);
+  let h = "<div class='p-resumo'><div class='box'><b>" + lista.length + "</b><span>itens para comprar</span></div><div class='box'><b>" + fmtQ(totalSug) + "</b><span>total sugerido (un/m)</span></div></div>";
+  h += "<table class='p-compras'><colgroup><col style='width:38%'><col style='width:16%'><col style='width:14%'><col style='width:16%'><col style='width:16%'></colgroup><thead><tr><th>Produto</th><th class='n'>Saídas (30 dias)</th><th class='n'>Saldo</th><th class='n'>Cobertura</th><th class='n'>Sugerido</th></tr></thead><tbody>";
+  lista.forEach((x) => { h += "<tr><td><strong>" + esc(x.item.name) + "</strong></td><td class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td class='n'><strong>" + fmtQ(x.item.qty) + " " + esc(x.item.unit) + "</strong></td><td class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td class='n'><strong>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</strong></td></tr>"; });
+  return h + "</tbody></table>";
+}
 function imprimir(titulo, htmlInterno) {
   $("print-area").innerHTML = "<h1>Mantena Solar — " + esc(titulo) + "</h1><div class='p-sub'>Gerado em " + new Date().toLocaleString("pt-BR") + " por " + esc(usuario ? usuario.name : "") + "</div>" + htmlInterno;
   window.print();
@@ -1265,7 +1274,7 @@ function ligarEventos() {
     const sel = ev.target.closest("select[data-cat]");
     if (sel) { const it = itemPorId(sel.getAttribute("data-cat")); if (it) { state.config["cat:" + it.id] = sel.value; enqueue({ config: [{ chave: "cat:" + it.id, valor: sel.value, quando: new Date().toISOString() }] }); toast("Categoria de " + it.name + ": " + sel.value); } }
   });
-  $("btn-compras-print").addEventListener("click", () => { const l = listaCompras(); if (!l.length) { toast("Nada para imprimir."); return; } imprimir("Lista de Compras", tabelaComprasHTML(l)); });
+  $("btn-compras-print").addEventListener("click", () => { const l = listaCompras(); if (!l.length) { toast("Nada para imprimir."); return; } imprimir("Lista de Compras", tabelaComprasPrintHTML(l)); });
   $("btn-compras-csv").addEventListener("click", () => {
     const linhas = [["Produto", "Saídas 30 dias", "Saldo", "Cobertura (dias)", "Sugerido", "Unidade"]];
     listaCompras().forEach((x) => { linhas.push([x.item.name, fmtQ(x.s30), fmtQ(x.item.qty), x.cobertura === null ? "" : x.cobertura, fmtQ(x.sugerido), x.item.unit]); });
