@@ -883,8 +883,8 @@ function load(){
     if(d.reciboSeq===undefined)d.reciboSeq=0;
     if(!d.contratos)d.contratos=[];
     /* garante os vendedores ALISSON e LEONARDO em quem já usa o sistema */
-    if(!d.users.some(u=>u.id==='u8'))d.users.push({id:'u8',name:'ALISSON',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8888'});
-    if(!d.users.some(u=>u.id==='u9v'))d.users.push({id:'u9v',name:'LEONARDO',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8899'});
+    if(!d.users.some(u=>u.id==='u8'))d.users.push({id:'u8',name:'ALISSON',func:'Estoque',role:'vend',pin:'8888'});
+    if(!d.users.some(u=>u.id==='u9v'))d.users.push({id:'u9v',name:'LEONARDO',func:'Estoque',role:'vend',pin:'8899'});
     /* ===== EQUIPE ATUAL (04/12) =====
        Estoque: Ana Luiza, Anderson e Sandra. Wilson tem UM login só.
        Leonardo saiu. Nada é apagado: quem não usa fica "desativado"
@@ -962,7 +962,7 @@ function clientOptions(sel){const cs=[...new Set([...DB.sales.map(s=>s.client),.
 /* ============ DADOS REAIS (planilhas de 09-10/2026) ============ */
 function SEED(){
   const users=[
-    {id:'u1',name:'Anderson',func:'Gerente/Gestor',role:'gestor',pin:'1234'},
+    {id:'u1',name:'Anderson',func:'Gestor',role:'gestor',pin:'1234'},
     {id:'u2',name:'Ana Luiza',func:'Estoque',role:'estoque',pin:'2222'},
     {id:'u3',name:'Wilson',func:'Diretor',role:'gestor',pin:'3333'},
     {id:'u4',name:'Sophia',func:'Financeiro',role:'fin',pin:'4444'},
@@ -970,7 +970,7 @@ function SEED(){
     /* Wilson duplicado (Montagem) fica desativado: um só login para ele */
     {id:'u6',name:'Wilson',func:'Montagem',role:'colab',pin:'6666',ativo:false},
     {id:'u7',name:'Sandra',func:'Estoque',role:'estoque',pin:'7777'},
-    {id:'u8',name:'ALISSON',func:'Vendedor — visitas e orçamentos',role:'vend',pin:'8888'},
+    {id:'u8',name:'ALISSON',func:'Estoque',role:'vend',pin:'8888'},
     /* Leonardo saiu da empresa — mantido só para o histórico antigo */
     {id:'u9v',name:'LEONARDO',func:'Vendedor (saiu)',role:'vend',pin:'8899',ativo:false},
     {id:'u10',name:'Junia',func:'Vendedora',role:'vend',pin:'1010'}
