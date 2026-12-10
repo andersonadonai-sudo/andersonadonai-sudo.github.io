@@ -226,14 +226,18 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div id="aba-cfg" class="hide">
       <div class="sec">Jornada de trabalho</div>
       <div class="row" style="gap:8px">
-        <div style="flex:1"><label>Horas por semana</label><input id="cfgJornada" inputmode="numeric" placeholder="42"></div>
+        <div style="flex:1"><label>Horas por semana</label><input id="cfgJornada" inputmode="numeric" placeholder="44"></div>
         <div style="flex:1"><label>Almoço (min)</label><input id="cfgAlmoco" inputmode="numeric" placeholder="60"></div>
       </div>
       <div style="margin-top:10px"><label>Dias úteis da semana</label>
         <div class="row" style="gap:6px" id="cfgDias"></div>
       </div>
       <div class="mini" style="margin-top:8px" id="cfgJornadaInfo"></div>
-      <button class="btn g sm" style="margin-top:10px" onclick="salvarJornada()">Salvar jornada</button>
+      <div class="row" style="gap:8px;margin-top:10px">
+        <div style="flex:1"><label>Divisor mensal (h)</label><input id="cfgDivisor" inputmode="numeric" placeholder="220"></div>
+        <div style="flex:2;display:flex;align-items:flex-end"><button class="btn g sm" onclick="salvarJornada()">Salvar jornada</button></div>
+      </div>
+      <div class="mini" style="margin-top:6px">Divisor 220 = padrão para 44h/semana. É ele que transforma o salário mensal em valor da hora.</div>
 
       <div class="sec">Planilha Google (mês a mês)</div>
       <label>Link do Apps Script (termina em /exec)</label>
@@ -273,7 +277,7 @@ const NTFY_CFG='https://ntfy.sh/mantena-ponto-cfg-'+TOKEN;
 
 let DB={
   emps:[],recs:[],feriados:[],fila:[],
-  cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN,jornada:42,almoco:60,diasUteis:[1,2,3,4,5]}
+  cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN,jornada:44,almoco:60,diasUteis:[1,2,3,4,5],divisor:220}
 };
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -295,18 +299,28 @@ function load(){
     }}catch(e){}
   }
   if(!DB.emps.length)DB.emps=[
-    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão',almocoAuto:false,almocoMin:60},
-    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor',almocoAuto:false,almocoMin:60},
-    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm',almocoAuto:false,almocoMin:60},
-    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro',almocoAuto:false,almocoMin:60},
-    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas',almocoAuto:false,almocoMin:60},
-    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
-    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
-    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60},
-    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60}
+    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão',almocoAuto:false,almocoMin:60,salario:5000},
+    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor',almocoAuto:false,almocoMin:60,salario:7000},
+    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm',almocoAuto:false,almocoMin:60,salario:2200},
+    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro',almocoAuto:false,almocoMin:60,salario:2900},
+    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas',almocoAuto:false,almocoMin:60,salario:1621},
+    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60,salario:6000},
+    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60,salario:3000},
+    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60,salario:1621},
+    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60,salario:1621}
   ];
   if(!DB.cfg.diasUteis||!DB.cfg.diasUteis.length)DB.cfg.diasUteis=[1,2,3,4,5];
-  if(!DB.cfg.jornada)DB.cfg.jornada=42;
+  if(!DB.cfg.jornada||DB.cfg.jornada===42)DB.cfg.jornada=44;
+  if(!DB.cfg.divisor)DB.cfg.divisor=220;
+  // MIGRAÇÃO: preenche salários oficiais em quem ainda está sem (informados pelo Anderson 10/12)
+  const SALARIOS={anderson:5000,wilson:7000,sofia:2200,sandra:2900,junia:1621,antonio:6000,graciano:3000,stenio:1621,vitor:1621};
+  DB.emps.forEach(e=>{
+    if(!Number(e.salario)){
+      const k=String(e.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      if(SALARIOS[k])e.salario=SALARIOS[k];
+    }
+    if(e.almocoAuto===undefined)e.almocoAuto=!(/sandra|anderson|wilson|sofia|junia/i.test(e.nome||''));
+  });
 }
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
 function empById(id){return DB.emps.find(e=>e.id===id)}
@@ -544,6 +558,26 @@ function semanasMes(empId,ma){
   });
 }
 
+/* ================= DINHEIRO ================= */
+function valorHora(e){
+  const div=Number(DB.cfg.divisor)||220;
+  const s=Number(e&&e.salario)||0;
+  return s/div;
+}
+/* valor do dia de falta = salario/30 */
+function valorDiaFalta(e){return (Number(e&&e.salario)||0)/30}
+function calcMesR$(empId,ma){
+  const e=empById(empId)||{};
+  const c=calcMes(empId,ma);
+  const vh=valorHora(e);
+  const vNorm=c.norm/60*vh;
+  const v50=c.e50/60*vh*1.5;
+  const v100=c.e100/60*vh*2;
+  const descFalta=c.faltas*valorDiaFalta(e);
+  return {c,vh,vNorm,v50,v100,descFalta,totalExtra:v50+v100};
+}
+function moeda(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
 /* ================= NUVEM ================= */
 function enfileirar(rec){DB.fila=DB.fila||[];if(!DB.fila.some(f=>f.id===rec.id))DB.fila.push(rec);save()}
 function nomeAba(rec){return 'PONTO '+mesAnoDe(rec.data)}
@@ -637,8 +671,9 @@ function entrarAdmin(){
 function adminAbrir(){
   document.getElementById('cfgSheet').value=DB.cfg.sheet||'';
   document.getElementById('cfgSenha').value='';
-  document.getElementById('cfgJornada').value=DB.cfg.jornada||42;
+  document.getElementById('cfgJornada').value=DB.cfg.jornada||44;
   document.getElementById('cfgAlmoco').value=DB.cfg.almoco||60;
+  document.getElementById('cfgDivisor').value=DB.cfg.divisor||220;
   renderDiasCfg();
   renderMeses();
   adminRender();
@@ -676,7 +711,8 @@ function adminRender(){
   // equipe
   document.getElementById('admEmps').innerHTML='<table>'+DB.emps.map(e=>`<tr>
     <td>${esc(e.nome)}${e.ativo===false?' <span style="color:#5b6b85">(inativo)</span>':''}</td>
-    <td style="font-size:11px;color:var(--mut)">${esc(e.cargo||'')}${e.almocoAuto?' · 🍽️ auto':' · marca almoço'}${e.pin?' · PIN':''}</td>
+    <td style="font-size:11px;color:var(--mut)">${esc(e.cargo||'')}${e.almocoAuto?' · 🍽️ auto':' · almoço manual'}${e.pin?' · PIN':''}<br>
+      <span style="color:${Number(e.salario)>0?'var(--grn)':'var(--org)'}">${Number(e.salario)>0?moeda(e.salario)+' · '+moeda(valorHora(e))+'/h':'⚠️ sem salário'}</span></td>
     <td style="text-align:right;white-space:nowrap">
       <button class="btn gray sm" onclick="editEmp('${e.id}')">✏️</button>
       <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button></td></tr>`).join('')+'</table>';
@@ -700,16 +736,21 @@ function renderRelatorio(){
   const ativos=DB.emps.filter(e=>e.ativo!==false);
 
   if(tipo==='resumo'){
-    let tn=0,t50=0,t100=0,tfal=0;
+    let tn=0,t50=0,t100=0,tfal=0,tR50=0,tR100=0,tFolha=0,tDesc=0;
     const rows=ativos.map(e=>{
-      const c=calcMes(e.id,ma);
+      const r=calcMesR$(e.id,ma);
+      const c=r.c;
       tn+=c.norm;t50+=c.e50;t100+=c.e100;tfal+=c.faltas;
-      return `<tr><td>${esc(e.nome)}</td>
+      tR50+=r.v50;tR100+=r.v100;tFolha+=(Number(e.salario)||0);tDesc+=r.descFalta;
+      const semSal=!(Number(e.salario)>0);
+      return `<tr><td>${esc(e.nome)}<div style="font-size:10px;color:#5b6b85">${semSal?'sem salário':moeda(e.salario)+' · '+moeda(r.vh)+'/h'}</div></td>
         <td class="num">${c.dias}</td>
         <td class="num">${hMin(c.norm)}</td>
         <td class="num">${c.e50?'<span class="badge b50">'+hMin(c.e50)+'</span>':'—'}</td>
         <td class="num">${c.e100?'<span class="badge b100">'+hMin(c.e100)+'</span>':'—'}</td>
-        <td class="num" style="font-size:12px">${hMin(c.minTot)}</td>
+        <td class="num">${semSal?'—':moeda(r.v50)}</td>
+        <td class="num">${semSal?'—':moeda(r.v100)}</td>
+        <td class="num" style="font-weight:800;color:${r.totalExtra?'var(--grn)':'var(--mut)'}">${semSal?'—':moeda(r.totalExtra)}</td>
         <td class="num" style="font-size:12px;color:${c.faltas?'var(--red)':'var(--mut)'}">${c.faltas||'—'}</td></tr>`;
     }).join('');
     el.innerHTML=`<div class="sec">${mesBR(ma)} — resumo</div>
@@ -717,11 +758,30 @@ function renderRelatorio(){
         <div><b>${hMin(tn)}</b><span>normais</span></div>
         <div><b>${hMin(t50)}</b><span>extra 50%</span></div>
         <div><b>${hMin(t100)}</b><span>extra 100%</span></div>
+        <div><b>${moeda(tR50+tR100)}</b><span>extras em R$</span></div>
         <div><b>${tfal}</b><span>faltas</span></div>
       </div>
-      <table><tr><th>Colaborador</th><th style="text-align:right">Dias</th><th style="text-align:right">Normais</th>
-      <th style="text-align:right">E50</th><th style="text-align:right">E100</th><th style="text-align:right">Total</th><th style="text-align:right">Faltas</th></tr>${rows}</table>
-      <div class="mini" style="margin-top:10px">Jornada: ${DB.cfg.jornada}h/semana · ${hMin(cargaDiaMin())}/dia útil · sábado = extra 50% · domingo/feriado = extra 100%</div>`;
+      <div style="overflow-x:auto"><table>
+      <tr><th>Colaborador</th><th style="text-align:right">Dias</th><th style="text-align:right">Normais</th>
+      <th style="text-align:right">E50</th><th style="text-align:right">E100</th>
+      <th style="text-align:right">R$ 50%</th><th style="text-align:right">R$ 100%</th>
+      <th style="text-align:right">Total extra</th><th style="text-align:right">Faltas</th></tr>${rows}
+      <tr style="background:var(--card2);font-weight:800">
+        <td>TOTAL</td><td class="num">—</td><td class="num">${hMin(tn)}</td>
+        <td class="num">${hMin(t50)}</td><td class="num">${hMin(t100)}</td>
+        <td class="num">${moeda(tR50)}</td><td class="num">${moeda(tR100)}</td>
+        <td class="num">${moeda(tR50+tR100)}</td><td class="num">${tfal}</td></tr>
+      </table></div>
+      <div class="card" style="margin-top:12px;background:var(--card2)">
+        <div class="mini" style="line-height:1.9">
+          <b style="color:var(--tx)">FECHAMENTO DO MÊS</b><br>
+          Folha base (salários): <b>${moeda(tFolha)}</b><br>
+          + Horas extras: <b style="color:var(--grn)">${moeda(tR50+tR100)}</b><br>
+          − Desconto de faltas: <b style="color:var(--red)">${moeda(tDesc)}</b> (${tfal} falta${tfal===1?'':'s'})<br>
+          <span style="font-size:15px">= TOTAL DO MÊS: <b style="color:var(--tx)">${moeda(tFolha+tR50+tR100-tDesc)}</b></span>
+        </div>
+      </div>
+      <div class="mini" style="margin-top:10px">Jornada: ${DB.cfg.jornada}h/semana · ${hMin(cargaDiaMin())}/dia útil · sábado = extra 50% · domingo/feriado = extra 100% · divisor ${DB.cfg.divisor}h · falta = salário ÷ 30</div>`;
   }else{
     // detalhe dia a dia
     let html='';
@@ -752,8 +812,9 @@ function addEmp(){
   if(!nome||!nome.trim())return;
   const cargo=prompt('Função (ex.: Elétrico, Ajudante, Adm):','')||'';
   const alm=confirm('Trabalha EXTERNO (não marca almoço)?\n\nOK = desconta o almoço automaticamente\nCancelar = ele bate o almoço normalmente');
+  const sal=prompt('Salário mensal (R$) — só números, ex.: 1621:','');
   const pin=alm?'':(prompt('PIN de 4 números (vazio = sem PIN):','')||'');
-  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:String(pin).trim().slice(0,4),almocoAuto:alm,almocoMin:Number(DB.cfg.almoco)||60});
+  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:String(pin).trim().slice(0,4),almocoAuto:alm,almocoMin:Number(DB.cfg.almoco)||60,salario:parseFloat(String(sal).replace(',','.'))||0});
   save();renderLista();adminRender();
 }
 function editEmp(id){
@@ -761,9 +822,11 @@ function editEmp(id){
   const nome=prompt('Nome:',e.nome);if(nome===null)return;
   const cargo=prompt('Função:',e.cargo||'');if(cargo===null)return;
   const alm=confirm('Trabalha EXTERNO (almoço automático)?\n\nOK = sim   /   Cancelar = marca almoço'); 
+  const sal=prompt('Salário mensal (R$):',e.salario?String(e.salario):'');if(sal===null)return;
   const pin=prompt('PIN de 4 números (vazio = sem PIN):',e.pin||'');if(pin===null)return;
   e.nome=nome.trim()||e.nome;e.cargo=cargo.trim();e.almocoAuto=alm;
   e.almocoMin=Number(DB.cfg.almoco)||60;e.pin=String(pin).trim().slice(0,4);
+  e.salario=parseFloat(String(sal).replace(',','.'))||0;
   save();renderLista();adminRender();
 }
 function delEmp(id){
@@ -828,8 +891,9 @@ function toggleDia(d){
 function salvarJornada(){
   const j=parseFloat(document.getElementById('cfgJornada').value);
   const a=parseInt(document.getElementById('cfgAlmoco').value);
+  const dv=parseInt(document.getElementById('cfgDivisor').value)||220;
   if(!j||j<1||j>60){alert('Horas por semana inválidas');return}
-  DB.cfg.jornada=j;DB.cfg.almoco=a||60;save();
+  DB.cfg.jornada=j;DB.cfg.almoco=a||60;DB.cfg.divisor=dv;save();
   renderDiasCfg();renderRelatorio();
   alert('Jornada salva: '+j+'h por semana ('+hMin(cargaDiaMin())+'/dia útil)');
 }
@@ -855,10 +919,11 @@ function sincrAgora(){enviarFila();cloudRead().then(()=>{adminRender();renderRel
 function expCSVMes(){
   const ma=document.getElementById('relMes').value;
   const ativos=DB.emps.filter(e=>e.ativo!==false);
-  let csv='COLABORADOR;DIAS;HORAS NORMAIS;EXTRA 50%;EXTRA 100%;TOTAL;FALTAS\n';
+  let csv='COLABORADOR;SALARIO;VALOR HORA;DIAS;HORAS NORMAIS;EXTRA 50%;EXTRA 100%;HORAS TOTAL;FALTAS;R$ EXTRA 50;R$ EXTRA 100;R$ TOTAL EXTRA;R$ DESCONTO FALTA\n';
   ativos.forEach(e=>{
-    const c=calcMes(e.id,ma);
-    csv+=[e.nome,c.dias,hMin(c.norm),hMin(c.e50),hMin(c.e100),hMin(c.minTot),c.faltas].join(';')+'\n';
+    const r=calcMesR$(e.id,ma);const c=r.c;
+    csv+=[e.nome,(e.salario||0).toFixed(2).replace('.',','),r.vh.toFixed(2).replace('.',','),c.dias,hMin(c.norm),hMin(c.e50),hMin(c.e100),hMin(c.minTot),c.faltas,
+      r.v50.toFixed(2).replace('.',','),r.v100.toFixed(2).replace('.',','),r.totalExtra.toFixed(2).replace('.',','),r.descFalta.toFixed(2).replace('.',',')].join(';')+'\n';
   });
   csv+='\nDETALHE\nDATA;COLABORADOR;HORAS;NORMAL;E50;E100;TIPO DIA\n';
   ativos.forEach(e=>{
