@@ -271,9 +271,10 @@ function salariosMap_() {
       sh.getRange(2, 1, seed.length, 3).setValues(seed);
       sh.setColumnWidth(1, 180);
       sh.setColumnWidth(2, 120);
-      sh.setColumnWidth(3, 170);
-      sh.getRange(5, 1).setValue('S = trabalha externo, almoço descontado automático (1h)');
-      sh.getRange(5, 1).setFontColor('#666').setFontSize(9);
+      sh.setColumnWidth(3, 190);
+      // instrução fica na coluna E (não sobrescreve nenhum salário)
+      sh.getRange(1, 5).setValue('ALMOCO_AUTO: S = trabalha externo (desconta 1h de almoço) · N = bate o almoço');
+      sh.getRange(1, 5).setFontColor('#666').setFontSize(9);
     }
     var ult = sh.getLastRow();
     if (ult > 1) {
