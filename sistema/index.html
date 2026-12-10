@@ -2243,7 +2243,7 @@ function estRelABC(alvo) {
   alvo.innerHTML = `
     <div class="hint">${!temCusto?"<b>Sem custo cadastrado</b> — a curva está ponderando pela <b>quantidade</b> movimentada. Cadastre o custo dos itens para ver por valor. ":""}A <b>classe A</b> concentra o que mais movimenta valor — é onde vale apertar o controle. <b>C</b> é o que fica parado.</div>
     <div class="grid g3" style="margin-top:12px">
-      <div class="kpi"><div class="t">Classe A</div><div class="v">${nA}</div><div class="s">${total ? Math.round((comClasse.filter(x => x.classe === 'A').reduce((a, x) => a + x.valorSaida, 0) / total) * 100) : 0}% do valor movimentado</div></div>
+      <div class="kpi"><div class="t">Classe A</div><div class="v">${nA}</div><div class="s">${total ? Math.round((comClasse.filter(x => x.classe === 'A').reduce((a, x) => a + x.peso, 0) / total) * 100) : 0}% do ${temCusto ? 'valor' : 'volume'} movimentado</div></div>
       <div class="kpi"><div class="t">Classe B</div><div class="v">${comClasse.filter(x => x.classe === 'B').length}</div></div>
       <div class="kpi"><div class="t">Classe C</div><div class="v">${comClasse.filter(x => x.classe === 'C').length}</div></div>
     </div>
