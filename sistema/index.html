@@ -173,14 +173,35 @@
 
   /* ---------- IMPRESSÃO ---------- */
   @media print {
+    @page { size: A4; margin: 11mm; }
     body { background: #fff; }
     body > *:not(#print-area) { display: none !important; }
-    #print-area { display: block !important; font-size: 13px; color: #000; }
-    #print-area h1 { font-size: 19px; margin-bottom: 2px; }
-    #print-area .p-sub { color: #444; margin-bottom: 12px; font-size: 12.5px; }
-    #print-area table { font-size: 13px; }
-    #print-area th { background: #eee !important; color: #000; border-bottom: 2px solid #999; padding: 6px 8px; }
-    #print-area td { padding: 5px 8px; border-bottom: 1px solid #ccc; }
+    #print-area { display: block !important; font-size: 12.5px; color: #000; font-family: Arial, Helvetica, sans-serif; }
+    #print-area * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #print-area h1 { font-size: 18px; margin: 0 0 2px; padding-bottom: 6px; border-bottom: 2.5px solid #0a3d91; color: #0a3d91; }
+    #print-area .p-sub { color: #444; margin-bottom: 12px; font-size: 11.5px; }
+    #print-area h3 { font-size: 14px; margin: 14px 0 6px; padding: 0 !important; color: #0a3d91; }
+    #print-area p { padding: 0 !important; }
+    #print-area table { display: table; width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    #print-area thead { display: table-header-group; }
+    #print-area tr { display: table-row; page-break-inside: avoid; }
+    #print-area th, #print-area td { display: table-cell; border: 1px solid #9aa7b8; padding: 5px 7px; text-align: left; vertical-align: middle; }
+    #print-area td::before { content: none !important; }
+    #print-area th { background: #0a3d91 !important; color: #fff !important; font-size: 12px; text-transform: uppercase; letter-spacing: .3px; }
+    #print-area tbody tr:nth-child(even) td { background: #eef2f8; }
+    #print-area td.n, #print-area th.n { text-align: right; }
+    #print-area td.c, #print-area th.c { text-align: center; }
+    #print-area .badge { border: 1.2px solid #555; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; background: none !important; color: #000 !important; }
+    #print-area button, #print-area select { display: none !important; }
+    #print-area .p-resumo { display: flex; gap: 8px; margin-bottom: 12px; }
+    #print-area .p-resumo .box { flex: 1; border: 1.5px solid #0a3d91; border-radius: 8px; padding: 8px 10px; text-align: center; }
+    #print-area .p-resumo .box b { display: block; font-size: 19px; color: #0a3d91; }
+    #print-area .p-resumo .box span { font-size: 11px; color: #333; text-transform: uppercase; }
+    #print-area .p-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+    #print-area .p-card { width: 48.5%; border: 1.5px solid #9aa7b8; border-radius: 8px; padding: 9px 11px; page-break-inside: avoid; box-sizing: border-box; }
+    #print-area .p-card .nm { font-weight: 800; font-size: 13.5px; margin-bottom: 4px; }
+    #print-area .p-card .ln { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    #print-area .p-card .cls { display: inline-block; border: 1.5px solid #0a3d91; color: #0a3d91; border-radius: 5px; padding: 0 7px; font-weight: 800; }
   }
 </style>
 </head>
@@ -982,7 +1003,7 @@ function imprimir(titulo, htmlInterno) {
 }
 
 /* ------------------------- RELATÓRIOS ------------------------- */
-let relHTMLAtual = "", relTituloAtual = "";
+let relHTMLAtual = "", relTituloAtual = "", relHTMLPrint = "";
 function renderRelatorio() {
   Array.prototype.forEach.call($("rel-menu").querySelectorAll("button"), (b) => { b.classList.toggle("ativo", b.getAttribute("data-rel") === relAtual); });
   const ctrl = $("rel-controles");
@@ -1006,7 +1027,7 @@ function renderRelatorio() {
     if (relAtual === "falta") relFalta();
   }
 }
-function setRel(titulo, html) { relTituloAtual = titulo; relHTMLAtual = html; $("rel-saida").innerHTML = html; }
+function setRel(titulo, html, htmlPrint) { relTituloAtual = titulo; relHTMLAtual = html; relHTMLPrint = htmlPrint || ""; $("rel-saida").innerHTML = html; }
 function relFicha(itemid) {
   const it = itemPorId(itemid);
   if (!it) { setRel("Ficha do item", '<div class="vazio">Cadastre um item primeiro.</div>'); return; }
@@ -1038,7 +1059,20 @@ function relMaisSaem() {
     h += "<tr><td data-l='#'>" + (ix + 1) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Saída' class='n'>" + (usarValor ? fmtR(x.valor) : fmtQ(x.qtd) + " " + esc(x.it.unit)) + "</td><td data-l='%' class='n'>" + pct.toFixed(1).replace(".", ",") + "%</td><td data-l='% acum.' class='n'>" + acum.toFixed(1).replace(".", ",") + "%</td><td data-l='Classe' class='c'><strong>" + classe + "</strong></td></tr>";
   });
   if (!linhas.length) h += "<tr><td colspan='6' class='c'>Nenhuma saída registrada.</td></tr>";
-  setRel("Itens que mais saem", h + "</tbody></table>");
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos com saída</span></div><div class='box'><b>" + (usarValor ? fmtR(total) : fmtQ(total)) + "</b><span>" + (usarValor ? "valor total de saída" : "total de saídas (un)") + "</span></div></div>";
+  if (linhas.length) {
+    hp += "<div class='p-cards'>";
+    let acumP = 0;
+    linhas.forEach((x, ix) => {
+      const v = usarValor ? x.valor : x.qtd;
+      const pct = total > 0 ? (v / total) * 100 : 0;
+      acumP += pct;
+      const classe = acumP <= 80 ? "A" : acumP <= 95 ? "B" : "C";
+      hp += "<div class='p-card'><div class='nm'>" + (ix + 1) + ". " + esc(x.it.name) + "</div><div class='ln'><span>Saída: <strong>" + (usarValor ? fmtR(x.valor) : fmtQ(x.qtd) + " " + esc(x.it.unit)) + "</strong></span><span>" + pct.toFixed(1).replace(".", ",") + "% do total</span><span class='cls'>Classe " + classe + "</span></div></div>";
+    });
+    hp += "</div>";
+  } else { hp += "<p>Nenhuma saída registrada.</p>"; }
+  setRel("Itens que mais saem", h + "</tbody></table>", hp);
 }
 function ultimaMoveData(itemid) { let d = ""; state.moves.forEach((m) => { if (m.itemid === itemid && m.date > d) d = m.date; }); return d; }
 function ultimaSaidaData(itemid) { let d = ""; state.moves.forEach((m) => { if (m.itemid === itemid && (m.type === "out" || m.type === "perda") && m.date > d) d = m.date; }); return d; }
@@ -1049,7 +1083,11 @@ function relParados() {
   let h = "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody>";
   linhas.forEach((x) => { h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td data-l='Última mov.'>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td data-l='Situação'>" + (x.ult ? "Parado há 30+ dias" : "Nunca movimentou") + "</td></tr>"; });
   if (!linhas.length) h += "<tr><td colspan='4' class='c'>Nenhum item parado. 🎉</td></tr>";
-  setRel("Itens parados", h + "</tbody></table>");
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos parados há 30+ dias</span></div></div><table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody>";
+  linhas.forEach((x) => { hp += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td>" + (x.ult ? "Parado há 30+ dias" : "Nunca movimentou") + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='4' class='c'>Nenhum item parado.</td></tr>";
+  hp += "</tbody></table>";
+  setRel("Itens parados", h + "</tbody></table>", hp);
 }
 function relFalta() {
   const linhas = state.itens.filter((i) => i.qty === 0 || (i.min > 0 && i.qty <= i.min)).map((i) => ({ it: i, ult: ultimaSaidaData(i.id) }));
@@ -1057,7 +1095,13 @@ function relFalta() {
   let h = "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Última saída</th><th>Status</th></tr></thead><tbody>";
   linhas.forEach((x) => { const st = statusItem(x.it); h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.it.qty) + "</strong></td><td data-l='Mínimo' class='n'>" + fmtQ(x.it.min) + "</td><td data-l='Última saída'>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td></tr>"; });
   if (!linhas.length) h += "<tr><td colspan='5' class='c'>Nada em falta. 🎉</td></tr>";
-  setRel("Em falta", h + "</tbody></table>");
+  const zerados = linhas.filter((x) => x.it.qty === 0).length;
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos em falta</span></div><div class='box'><b>" + zerados + "</b><span>zerados</span></div><div class='box'><b>" + (linhas.length - zerados) + "</b><span>abaixo do mínimo</span></div></div>";
+  hp += "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Última saída</th><th>Status</th></tr></thead><tbody>";
+  linhas.forEach((x) => { const st = statusItem(x.it); hp += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td class='n'>" + fmtQ(x.it.min) + "</td><td>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td>" + st.t + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='5' class='c'>Nada em falta.</td></tr>";
+  hp += "</tbody></table>";
+  setRel("Em falta", h + "</tbody></table>", hp);
 }
 function relConsumo() {
   const de = $("rel-de") ? $("rel-de").value : diasAtras(30);
@@ -1070,7 +1114,12 @@ function relConsumo() {
   linhas.forEach((x) => { te += x.ent; ts += x.sai; h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Entradas' class='n'>" + fmtQ(x.ent) + "</td><td data-l='Saídas' class='n'>" + fmtQ(x.sai) + "</td></tr>"; });
   if (!linhas.length) h += "<tr><td colspan='3' class='c'>Sem movimentações no período.</td></tr>";
   h += "<tr><td data-l='Produto'><strong>TOTAL</strong></td><td data-l='Entradas' class='n'><strong>" + fmtQ(te) + "</strong></td><td data-l='Saídas' class='n'><strong>" + fmtQ(ts) + "</strong></td></tr></tbody></table>";
-  setRel("Consumo por período (" + fmtData(de) + " a " + fmtData(ate) + ")", h);
+  let hp = "<div class='p-resumo'><div class='box'><b>" + fmtQ(te) + "</b><span>total de entradas</span></div><div class='box'><b>" + fmtQ(ts) + "</b><span>total de saídas</span></div><div class='box'><b>" + linhas.length + "</b><span>produtos movimentados</span></div></div>";
+  hp += "<table><thead><tr><th>Produto</th><th class='n'>Entradas</th><th class='n'>Saídas</th><th class='n'>Diferença</th></tr></thead><tbody>";
+  linhas.forEach((x) => { hp += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td class='n'>" + fmtQ(x.ent) + "</td><td class='n'>" + fmtQ(x.sai) + "</td><td class='n'>" + fmtQ(x.ent - x.sai) + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='4' class='c'>Sem movimentações no período.</td></tr>";
+  hp += "<tr><td><strong>TOTAL</strong></td><td class='n'><strong>" + fmtQ(te) + "</strong></td><td class='n'><strong>" + fmtQ(ts) + "</strong></td><td class='n'><strong>" + fmtQ(te - ts) + "</strong></td></tr></tbody></table>";
+  setRel("Consumo por período (" + fmtData(de) + " a " + fmtData(ate) + ")", h, hp);
 }
 const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function relMensal() {
@@ -1176,7 +1225,7 @@ function ligarEventos() {
     catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Lista copiada! Cole no WhatsApp."); }
   });
   $("rel-menu").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-rel]"); if (b) { relAtual = b.getAttribute("data-rel"); renderRelatorio(); } });
-  $("btn-rel-print").addEventListener("click", () => { if (!relHTMLAtual) { toast("Nada para imprimir."); return; } imprimir(relTituloAtual, relHTMLAtual); });
+  $("btn-rel-print").addEventListener("click", () => { if (!relHTMLAtual) { toast("Nada para imprimir."); return; } imprimir(relTituloAtual, relHTMLPrint || relHTMLAtual); });
   $("btn-cfg-salvar").addEventListener("click", async () => {
     const url = $("cfg-url").value.trim();
     if (url) localStorage.setItem("ms2_url", url); else localStorage.removeItem("ms2_url");
