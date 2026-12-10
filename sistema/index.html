@@ -121,6 +121,11 @@
   .modal label { display: block; font-weight: 700; font-size: 15px; margin: 12px 0 5px; color: #33475e; }
   .modal input, .modal select, .modal textarea { width: 100%; padding: 11px; border: 1.5px solid #c4d2e4; border-radius: 9px; min-height: 46px; }
   .previa { background: #e8effa; border-radius: 10px; padding: 12px 14px; margin-top: 14px; font-size: 17px; font-weight: 700; color: #0a3d91; text-align: center; }
+  .sugestoes { border: 1.5px solid #c9d4e6; border-radius: 10px; margin-top: 6px; max-height: 240px; overflow-y: auto; background: #fff; }
+  .sugestoes:empty { display: none; }
+  .sugestoes button { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #eef2f8; padding: 13px 14px; font-size: 16.5px; color: #1c2733; }
+  .sugestoes button:last-child { border-bottom: none; }
+  .sugestoes button small { color: #5b6b80; font-size: 14px; }
   .modal .rodape { display: flex; gap: 10px; margin-top: 18px; }
   .modal .rodape .btn { flex: 1; }
 
@@ -796,10 +801,9 @@ function excluirItem(id) {
 function abrirMoveForm(tipo) {
   const ehAjuste = tipo === "ajuste";
   const titulo = tipo === "in" ? "📥 Lançar ENTRADA" : tipo === "out" ? "📤 Lançar SAÍDA" : "⚖️ AJUSTE de inventário";
-  const listaItens = state.itens.slice().sort((a, b) => a.name.localeCompare(b.name)).map((i) => '<option value="' + esc(i.name) + '">').join("");
   abrirModal(
     "<h2>" + titulo + "</h2>" +
-    "<label>Produto (digite para buscar)</label><input type='text' id='m-busca' list='m-itens' placeholder='Nome do produto...' autocomplete='off'><datalist id='m-itens'>" + listaItens + "</datalist>" +
+    "<label>Produto (digite para buscar e toque no produto)</label><input type='text' id='m-busca' placeholder='Nome do produto...' autocomplete='off'><div id='m-sug' class='sugestoes'></div>" +
     (ehAjuste ? "<label>Saldo correto (contagem)</label><input type='number' id='m-qtd' step='any' placeholder='Quanto tem de verdade?'>" : "<label>Quantidade</label><input type='number' id='m-qtd' step='any' min='0' placeholder='0'>") +
     "<label>Data</label><input type='date' id='m-data' value='" + hoje() + "'>" +
     "<label>Usina / Obra</label><input type='text' id='m-usina' placeholder='Ex.: Usina do Sr. José'>" +
@@ -807,8 +811,15 @@ function abrirMoveForm(tipo) {
     "<div class='previa' id='m-previa'>Escolha o produto para ver o saldo</div>" +
     "<div class='rodape'><button class='btn sec' id='m-cancelar'>Cancelar</button><button class='btn verde' id='m-salvar'>Confirmar</button></div>"
   );
-  const busca = $("m-busca"), qtd = $("m-qtd"), previa = $("m-previa");
-  const achar = () => state.itens.find((i) => i.name.toLowerCase() === busca.value.trim().toLowerCase()) || null;
+  const busca = $("m-busca"), qtd = $("m-qtd"), previa = $("m-previa"), sug = $("m-sug");
+  let selecionado = null;
+  const normTxt = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+  const achar = () => {
+    if (selecionado && normTxt(selecionado.name) === normTxt(busca.value)) return selecionado;
+    const alvo = normTxt(busca.value);
+    if (!alvo) return null;
+    return state.itens.find((i) => normTxt(i.name) === alvo) || null;
+  };
   const atualizarPrevia = () => {
     const it = achar();
     if (!it) { previa.textContent = "Escolha o produto para ver o saldo"; return; }
@@ -821,7 +832,24 @@ function abrirMoveForm(tipo) {
       previa.textContent = "Saldo atual: " + fmtQ(it.qty) + "  →  Novo saldo: " + fmtQ(novo) + " " + it.unit;
     }
   };
-  busca.addEventListener("input", atualizarPrevia);
+  const mostrarSugestoes = () => {
+    const alvo = normTxt(busca.value);
+    const lista = state.itens.filter((i) => !alvo || normTxt(i.name).indexOf(alvo) >= 0).slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 12);
+    sug.innerHTML = lista.map((i) => '<button type="button" data-pick="' + i.id + '">' + esc(i.name) + " <small>· saldo " + fmtQ(i.qty) + " " + esc(i.unit) + "</small></button>").join("");
+  };
+  sug.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-pick]");
+    if (!b) return;
+    const it = itemPorId(b.getAttribute("data-pick"));
+    if (!it) return;
+    selecionado = it;
+    busca.value = it.name;
+    sug.innerHTML = "";
+    atualizarPrevia();
+    qtd.focus();
+  });
+  busca.addEventListener("input", () => { selecionado = null; mostrarSugestoes(); atualizarPrevia(); });
+  busca.addEventListener("focus", mostrarSugestoes);
   qtd.addEventListener("input", atualizarPrevia);
   $("m-cancelar").onclick = fecharModal;
   $("m-salvar").onclick = () => {
