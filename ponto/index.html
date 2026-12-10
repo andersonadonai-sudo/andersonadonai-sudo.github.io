@@ -2,148 +2,333 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<meta name="theme-color" content="#0f1729">
-<title>Registro de Ponto — Mantena Solar</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>⏱️</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cartão de Ponto — Mantena Solar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f1729'/><path d='M50 24a26 26 0 1 0 18.4 7.6' stroke='%2322c55e' stroke-width='9' fill='none' stroke-linecap='round'/><path d='M50 36v16l11 7' stroke='%23fff' stroke-width='8' fill='none' stroke-linecap='round'/></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0f1729;--card:#182338;--card2:#1f2d47;--line:#2c3d5c;--tx:#eaf0fb;--mut:#93a3bd;
---grn:#22c55e;--red:#ef4444;--blu:#3b82f6;--org:#f59e0b;--vio:#8b5cf6;--cy:#06b6d4}
-body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;font-size:17px;min-height:100vh;padding-bottom:30px}
-.wrap{max-width:680px;margin:0 auto;padding:0 14px}
-header{text-align:center;padding:22px 10px 6px}
-header h1{font-size:20px;font-weight:800;letter-spacing:.3px}
-header .sub{font-size:13px;color:var(--mut);margin-top:2px}
-.relogio{text-align:center;margin:14px 0 6px}
-.relogio .h{font-size:46px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
-.relogio .d{font-size:14px;color:var(--mut);margin-top:4px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
-.card h2{font-size:15px;font-weight:800;margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:360px){.grid{grid-template-columns:1fr}}
-.emp{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:.13s;font-weight:700;font-size:16px;line-height:1.2}
-.emp:active{transform:scale(.97);border-color:var(--blu)}
-.emp .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--blu));display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px;font-weight:800}
-.emp .st{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:4px}
-.emp .st.on{color:var(--grn)}
-.btn{border:none;border-radius:14px;padding:16px 20px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.13s}
-.btn:active{transform:scale(.98)}
-.btn.p{background:var(--blu);color:#fff;width:100%}
-.btn.g{background:var(--grn);color:#04220f;width:100%}
-.btn.r{background:var(--red);color:#fff;width:100%}
-.btn.o{background:var(--org);color:#2a1500;width:100%}
-.btn.sm{padding:9px 13px;font-size:14px;width:auto;border-radius:10px}
-.btn.gray{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
-input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-family:inherit}
-select{cursor:pointer}
-label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
-.mask{position:fixed;inset:0;background:rgba(6,10,18,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(3px);overflow-y:auto}
-.mask.on{display:flex}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow-y:auto;text-align:center}
-.modal.wide{max-width:640px;text-align:left}
-.modal h3{font-size:20px;margin-bottom:4px}
-.modal .quem{font-size:26px;font-weight:800;margin:10px 0 2px}
-.modal .hora{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 16px;letter-spacing:1px}
-.tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
-.tag.e{background:rgba(34,197,94,.15);color:var(--grn)}
-.tag.s{background:rgba(239,68,68,.15);color:var(--red)}
-.tag.a{background:rgba(245,158,11,.15);color:var(--org)}
-.pin{display:flex;gap:10px;justify-content:center;margin:14px 0}
-.pin input{width:56px;height:62px;text-align:center;font-size:26px;padding:0;font-weight:800}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 5px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:800}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
-.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
-.mini{font-size:12px;color:var(--mut);line-height:1.55}
-.foot{text-align:center;padding:26px 10px 10px;font-size:11px;color:#5b6b85}
-.hide{display:none!important}
-.cdot{width:8px;height:8px;border-radius:50%;background:#5b6b85;display:inline-block;margin-right:5px}
+:root{
+  --bg:#0a0e17; --bg2:#0f1523; --card:#141b2b; --card2:#1a2436; --card3:#212d42;
+  --line:#25334d; --line2:#2e3f5c;
+  --tx:#f0f4fb; --tx2:#c3cfdf; --mut:#7d8da6; --mut2:#5a6980;
+  --grn:#22c55e; --grn2:#16a34a; --red:#f43f5e; --blu:#3b82f6; --org:#f59e0b;
+  --vio:#8b5cf6; --cy:#06b6d4; --gold:#eab308;
+  --sh:0 4px 24px -8px rgba(0,0,0,.6);
+  --r:18px;
+}
+body{background:var(--bg);color:var(--tx);font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  font-size:16px;min-height:100vh;padding-bottom:calc(80px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 400px at 50% -180px,rgba(59,130,246,.16),transparent 70%)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+
+/* ---------- HEADER ---------- */
+header{position:sticky;top:0;z-index:40;
+  background:rgba(10,14,23,.82);backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:1px solid rgba(37,51,77,.7)}
+.hd{max-width:760px;margin:0 auto;padding:13px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--grn),#0d9488);
+  display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(34,197,94,.6)}
+.logo svg{width:22px;height:22px}
+.hd-tit{line-height:1.15;min-width:0}
+.hd-tit h1{font-size:15.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-tit span{font-size:11.5px;color:var(--mut);font-weight:500}
+.hd-dir{margin-left:auto;text-align:right;flex-shrink:0}
+.hd-dir b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;display:block;line-height:1}
+.hd-dir span{font-size:10.5px;color:var(--mut);text-transform:capitalize}
+
+/* ---------- DASHBOARD ---------- */
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0 12px}
+@media(max-width:520px){.dash{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:14px;padding:13px 12px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:.85}
+.kpi.k1::after{background:linear-gradient(90deg,var(--grn),transparent)}
+.kpi.k2::after{background:linear-gradient(90deg,var(--blu),transparent)}
+.kpi.k3::after{background:linear-gradient(90deg,var(--org),transparent)}
+.kpi.k4::after{background:linear-gradient(90deg,var(--vio),transparent)}
+.kpi .lab{font-size:9.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:700;margin-bottom:6px;display:block}
+.kpi .val{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.8px;line-height:1}
+.kpi .sub{font-size:10.5px;color:var(--mut2);margin-top:3px;font-weight:600}
+.kpi .val small{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:0}
+
+/* ---------- SEÇÕES ---------- */
+.sec-h{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
+.sec-h h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--tx2)}
+.sec-h .cnt{font-size:10.5px;background:var(--card3);color:var(--mut);padding:2px 7px;border-radius:99px;font-weight:800}
+.sec-h .r{margin-left:auto;font-size:11.5px;color:var(--blu);font-weight:700;cursor:pointer}
+
+/* ---------- GRID EQUIPE ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+@media(max-width:400px){.grid{grid-template-columns:1fr 1fr}}
+.emp{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:15px;padding:13px 12px;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s;
+  display:flex;align-items:center;gap:10px;position:relative;overflow:hidden}
+.emp:active{transform:scale(.975)}
+.emp:hover{border-color:var(--line2);box-shadow:0 7px 22px -12px #000}
+.emp.on{border-color:rgba(34,197,94,.45);background:linear-gradient(160deg,rgba(34,197,94,.1),var(--card))}
+.emp.out{opacity:.62}
+.av{width:36px;height:36px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;
+  font-weight:800;font-size:14px;color:#fff;letter-spacing:-.3px;position:relative}
+.av.a0{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.av.a1{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.av.a2{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.av.a3{background:linear-gradient(135deg,#22c55e,#15803d)}
+.av.a4{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+.av.a5{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.av .dot{position:absolute;bottom:-2px;right:-2px;width:11px;height:11px;border-radius:50%;
+  border:2.5px solid var(--card);background:var(--mut2)}
+.av .dot.on{background:var(--grn);box-shadow:0 0 8px var(--grn)}
+.emp-info{min-width:0;flex:1}
+.emp-nm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.emp-st{font-size:10.5px;color:var(--mut);font-weight:600;margin-top:1px}
+.emp-st.on{color:var(--grn)}
+
+/* ---------- LISTA REGISTROS ---------- */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid rgba(37,51,77,.6)}
+.li:last-child{border-bottom:none}
+.li-av{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;
+  font-weight:800;font-size:12.5px;color:#fff}
+.li-b{flex:1;min-width:0}
+.li-nm{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-tm{font-size:10.5px;color:var(--mut);font-weight:600;margin-top:1px}
+.li-h{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.li-tag{font-size:9.5px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.4px;white-space:nowrap}
+.t-e{background:rgba(34,197,94,.16);color:#4ade80}
+.t-s{background:rgba(244,63,94,.16);color:#fb7185}
+.t-a{background:rgba(245,158,11,.16);color:#fbbf24}
+.empty{padding:30px 16px;text-align:center;color:var(--mut2);font-size:13px;line-height:1.6}
+.empty .ic{font-size:30px;display:block;margin-bottom:8px;opacity:.5}
+
+/* ---------- BOTÕES ---------- */
+.btn{border:none;border-radius:13px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;
+  font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .1s,filter .1s;letter-spacing:-.2px}
+.btn:active{transform:scale(.977)}
+.btn.p{background:linear-gradient(135deg,var(--blu),#2563eb);color:#fff;box-shadow:0 6px 18px -8px rgba(59,130,246,.9)}
+.btn.g{background:linear-gradient(135deg,var(--grn),var(--grn2));color:#04230f;box-shadow:0 6px 18px -8px rgba(34,197,94,.9)}
+.btn.r{background:linear-gradient(135deg,var(--red),#be123c);color:#fff;box-shadow:0 6px 18px -8px rgba(244,63,94,.9)}
+.btn.o{background:linear-gradient(135deg,var(--org),#b45309);color:#2a1500;box-shadow:0 6px 18px -8px rgba(245,158,11,.9)}
+.btn.v{background:linear-gradient(135deg,var(--vio),#6d28d9);color:#fff}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:10px;gap:5px}
+.btn.gray{background:var(--card2);color:var(--tx2);border:1px solid var(--line)}
+.btn.gray:hover{border-color:var(--line2)}
+.btn.full{width:100%}
+.ico-btn{width:40px;height:40px;padding:0;border-radius:12px;background:var(--card2);
+  border:1px solid var(--line);color:var(--tx2);display:grid;place-items:center;cursor:pointer;font-size:17px}
+
+/* ---------- FORM ---------- */
+input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--tx);font-size:15px;font-family:inherit;outline:none;transition:border-color .12s}
+input:focus,select:focus{border-color:var(--blu)}
+select{cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237d8da6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+label{display:block;font-size:10.5px;color:var(--mut);margin-bottom:6px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.7px}
+
+/* ---------- MODAIS ---------- */
+.mask{position:fixed;inset:0;background:rgba(5,8,14,.8);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:100;overflow-y:auto}
+.mask.on{display:flex;animation:fadeIn .16s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(22px);opacity:0}to{transform:none;opacity:1}}
+.modal{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line2);
+  border-radius:22px;padding:22px;width:100%;max-width:410px;max-height:92vh;overflow-y:auto;
+  text-align:center;box-shadow:0 30px 80px -20px #000;animation:slideUp .2s ease}
+.modal.wide{max-width:680px;text-align:left}
+.modal h3{font-size:19px;margin-bottom:3px;letter-spacing:-.4px;font-weight:800}
+.modal .quem{font-size:25px;font-weight:800;margin:10px 0 2px;letter-spacing:-.6px}
+.modal .hora{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 14px;
+  letter-spacing:-1.5px;line-height:1}
+.tag{display:inline-block;padding:5px 13px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.5px}
+.tag.e{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
+.tag.s{background:rgba(244,63,94,.16);color:#fb7185;border:1px solid rgba(244,63,94,.3)}
+.tag.a{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.pin{display:flex;gap:9px;justify-content:center;margin:16px 0}
+.pin input{width:54px;height:60px;text-align:center;font-size:24px;padding:0;font-weight:800;border-radius:14px}
+
+/* ---------- TABELAS ---------- */
+.tw{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:9px 9px;text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--mut);font-weight:800;background:var(--card3);white-space:nowrap;
+  position:sticky;top:0;border-bottom:1px solid var(--line2)}
+td{padding:9px 9px;border-bottom:1px solid rgba(37,51,77,.55);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(59,130,246,.045)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot td{background:var(--card3);font-weight:800;border-top:1px solid var(--line2)}
+
+/* ---------- ALERTAS ---------- */
+.ok,.warn,.err{border-radius:12px;padding:12px 14px;font-size:13px;margin-top:12px;text-align:left;line-height:1.5}
+.ok{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+.err{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);color:#fda4af}
+
+/* ---------- TABS ---------- */
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1;padding:9px 12px;border:none;background:none;color:var(--mut);font-family:inherit;
+  font-size:12.5px;font-weight:800;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.13s;letter-spacing:-.1px}
+.tabs button.on{background:var(--blu);color:#fff;box-shadow:0 4px 14px -6px rgba(59,130,246,.9)}
+
+/* ---------- BOTTOM NAV ---------- */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:60;
+  background:rgba(15,21,35,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);padding:7px 12px calc(7px + env(safe-area-inset-bottom));
+  display:flex;max-width:760px;margin:0 auto}
+.bnav button{flex:1;background:none;border:none;color:var(--mut2);font-family:inherit;font-size:9.5px;
+  font-weight:700;padding:5px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  border-radius:10px;transition:.13s;letter-spacing:.2px}
+.bnav button .ic{font-size:19px;line-height:1}
+.bnav button.on{color:var(--blu)}
+.bnav button:active{background:rgba(59,130,246,.1)}
+
+.mini{font-size:11.5px;color:var(--mut2);line-height:1.6}
+.foot{text-align:center;padding:24px 10px 6px;font-size:10.5px;color:var(--mut2)}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--mut2);display:inline-block;margin-right:5px}
 .cdot.on{background:var(--grn);box-shadow:0 0 7px var(--grn)}
-.selo{position:fixed;bottom:8px;right:10px;font-size:10px;color:#42536e;letter-spacing:.5px}
-.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px;font-weight:800}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:12px}
-.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
-.kpi span{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800}
-.b50{background:rgba(245,158,11,.2);color:var(--org)}
-.b100{background:rgba(239,68,68,.2);color:#f87171}
-.bnorm{background:rgba(59,130,246,.2);color:#60a5fa}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hide{display:none!important}
+.selo{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:10px;font-size:9px;color:#31405a;
+  letter-spacing:.4px;z-index:30;pointer-events:none}
+.sec-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--tx2);margin:18px 0 8px}
+
+/* ---------- IMPRESSÃO ---------- */
 @media print{
-  body{background:#fff;color:#000}
+  body{background:#fff;color:#000;padding:0}
+  body::before,header,.bnav,.selo,.no-print,.foot,.dash,.grid,.sec-h{display:none!important}
+  .mask.on{position:static;background:#fff;display:block;padding:0;backdrop-filter:none}
   .mask:not(.on){display:none!important}
-  .btn,.foot,header,.relogio,.selo{display:none!important}
-  .card,.modal{border:1px solid #ccc;box-shadow:none;page-break-inside:avoid}
-  .mask.on{position:static;background:#fff;display:block;padding:0}
-  .modal{max-height:none;overflow:visible;max-width:100%;border:none}
-  th,td{border-bottom:1px solid #ddd;color:#000}
-  th{color:#444}
-  .b50,.b100,.bnorm{color:#000;background:none;border:1px solid #999}
+  .modal{max-width:none;max-height:none;border:none;padding:0;box-shadow:none;background:#fff;color:#000}
+  table{font-size:10pt}
+  th{background:#eee!important;color:#000!important;border:1px solid #999}
+  td{border:1px solid #ccc;color:#000}
+  .tw{border:1px solid #999}
+  .kpi,.card{border:1px solid #ccc;background:#fff;color:#000}
+  .tag{border:1px solid #999;color:#000!important;background:#f5f5f5!important}
 }
 </style>
 </head>
 <body>
+
+<header>
+  <div class="hd">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>
+      </svg>
+    </div>
+    <div class="hd-tit">
+      <h1 id="nomeEmpresa">Mantena Solar</h1>
+      <span>Cartão de Ponto</span>
+    </div>
+    <div class="hd-dir">
+      <b id="horaAgora">--:--</b>
+      <span id="dataAgora">—</span>
+    </div>
+  </div>
+</header>
+
 <div class="wrap">
-  <header>
-    <h1>⏱️ Cartão de Ponto</h1>
-    <div class="sub" id="nomeEmpresa">Mantena Solar</div>
-  </header>
 
-  <div class="relogio">
-    <div class="h" id="horaAgora">--:--</div>
-    <div class="d" id="dataAgora">—</div>
+  <!-- DASHBOARD -->
+  <div class="dash">
+    <div class="kpi k1">
+      <span class="lab">Trabalhando</span>
+      <div class="val" id="kpiPresentes">0</div>
+      <div class="sub" id="kpiPresentesSub">de 0</div>
+    </div>
+    <div class="kpi k2">
+      <span class="lab">Batidas hoje</span>
+      <div class="val" id="kpiBatidas">0</div>
+      <div class="sub" id="kpiBatidasSub">registros</div>
+    </div>
+    <div class="kpi k3">
+      <span class="lab">Horas hoje</span>
+      <div class="val" id="kpiHoras">0<small>h</small></div>
+      <div class="sub" id="kpiHorasSub">equipe</div>
+    </div>
+    <div class="kpi k4">
+      <span class="lab">Extra no mês</span>
+      <div class="val" id="kpiExtra">0<small>h</small></div>
+      <div class="sub" id="kpiExtraSub">50% + 100%</div>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Toque no seu nome</h2>
-    <div class="grid" id="listaEmp"></div>
+  <!-- EQUIPE -->
+  <div class="sec-h">
+    <h2>Bater ponto</h2>
+    <span class="cnt" id="cntEquipe">0</span>
   </div>
+  <div class="grid" id="listaEmp"></div>
 
-  <div style="text-align:center;margin:6px 0 18px">
-    <button class="btn gray sm" onclick="abrirAdmin()">⚙️ Configurações</button>
+  <!-- ÚLTIMOS REGISTROS -->
+  <div class="sec-h">
+    <h2>Últimos registros</h2>
+    <span class="cnt" id="cntRegs">0</span>
+    <span class="r" onclick="abrirAdmin()">ver todos →</span>
+  </div>
+  <div class="list" id="listaRegs">
+    <div class="empty"><span class="ic">📋</span>Nenhuma batida registrada ainda hoje</div>
   </div>
 
   <div class="foot">
-    <span class="cdot" id="cloudDot"></span><span id="cloudTxt">Planilha não configurada</span><br><br>
-    Cartão de Ponto · Mantena Solar
+    <div><span class="cdot" id="cloudDot"></span><span id="cloudTxt">Verificando nuvem…</span></div>
+    <div style="margin-top:6px">Mantena Solar · Cartão de Ponto</div>
   </div>
 </div>
-<div class="selo" id="selo">v2.0</div>
 
-<!-- modal ação -->
+<div class="selo" id="selo">v3.0</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button onclick="irPara('inicio')" class="on" id="nav-inicio"><span class="ic">⏱️</span>Ponto</button>
+  <button onclick="abrirAdmin()" id="nav-rel"><span class="ic">📊</span>Relatórios</button>
+  <button onclick="abrirAdmin('emps')" id="nav-eq"><span class="ic">👥</span>Equipe</button>
+  <button onclick="abrirAdmin('cfg')" id="nav-cfg"><span class="ic">⚙️</span>Ajustes</button>
+</nav>
+
+<!-- MODAL AÇÃO -->
 <div class="mask" id="mAct">
   <div class="modal">
     <h3 id="actEmp">—</h3>
     <div class="quem" id="actHora">--:--</div>
     <div id="actTag"></div>
-    <div id="actUltimo" class="mini" style="margin:10px 0"></div>
+    <div id="actUltimo" class="mini" style="margin:12px 0"></div>
     <div id="actBtns"></div>
-    <button class="btn gray" style="width:100%;margin-top:10px" onclick="fecharAct()">Cancelar</button>
+    <button class="btn gray full" style="margin-top:10px" onclick="fecharAct()">Cancelar</button>
   </div>
 </div>
 
-<!-- modal OK -->
+<!-- MODAL OK -->
 <div class="mask" id="mOk">
   <div class="modal">
-    <div style="font-size:54px">✅</div>
-    <h3>Ponto registrado!</h3>
+    <div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;
+      background:linear-gradient(135deg,rgba(34,197,94,.25),rgba(34,197,94,.08));
+      display:grid;place-items:center;font-size:31px;border:1px solid rgba(34,197,94,.35)">✓</div>
+    <h3>Ponto registrado</h3>
     <div class="quem" id="okNome">—</div>
     <div class="hora" id="okHora">--:--</div>
-    <div id="okTipo" style="margin-bottom:14px"></div>
-    <div class="ok" id="okMsg">Salvo. Já vai para a planilha.</div>
-    <button class="btn p" style="margin-top:14px" onclick="fecharOk()">Fechar</button>
+    <div id="okTipo" style="margin-bottom:12px"></div>
+    <div class="ok" id="okMsg">Salvo.</div>
+    <button class="btn p full" style="margin-top:14px" onclick="fecharOk()">Fechar</button>
   </div>
 </div>
 
-<!-- modal PIN -->
+<!-- MODAL PIN -->
 <div class="mask" id="mPin">
   <div class="modal">
     <h3 id="pinQuem">—</h3>
-    <div class="mini">Digite seu PIN de 4 números</div>
+    <div class="mini" style="margin-top:4px">Digite seu PIN de 4 números</div>
     <div class="pin">
       <input id="p1" inputmode="numeric" maxlength="1" oninput="pinNext(this,'p2')">
       <input id="p2" inputmode="numeric" maxlength="1" oninput="pinNext(this,'p3')">
@@ -151,169 +336,161 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <input id="p4" inputmode="numeric" maxlength="1" oninput="pinFim()">
     </div>
     <div id="pinErr" class="err hide">PIN incorreto</div>
-    <button class="btn gray" style="width:100%;margin-top:10px" onclick="document.getElementById('mPin').classList.remove('on')">Cancelar</button>
+    <button class="btn gray full" style="margin-top:10px" onclick="document.getElementById('mPin').classList.remove('on')">Cancelar</button>
   </div>
 </div>
 
-<!-- modal admin login -->
+<!-- LOGIN GESTOR -->
 <div class="mask" id="mAdmLogin">
   <div class="modal">
-    <h3>🔒 Área do gestor</h3>
-    <div class="mini" style="margin-bottom:12px">Digite a senha do gestor</div>
-    <input type="password" id="admSenha" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px" onkeydown="if(event.key==='Enter')entrarAdmin()">
+    <div style="font-size:34px;margin-bottom:8px">🔒</div>
+    <h3>Área do gestor</h3>
+    <div class="mini" style="margin:4px 0 14px">Digite a senha para ver relatórios</div>
+    <input type="password" id="admSenha" inputmode="numeric" placeholder="••••"
+      style="text-align:center;font-size:22px;letter-spacing:7px" onkeydown="if(event.key==='Enter')entrarAdmin()">
     <div id="admErr" class="err hide">Senha incorreta</div>
-    <button class="btn p" style="margin-top:12px" onclick="entrarAdmin()">Entrar</button>
-    <button class="btn gray" style="width:100%;margin-top:8px" onclick="document.getElementById('mAdmLogin').classList.remove('on')">Cancelar</button>
+    <button class="btn p full" style="margin-top:12px" onclick="entrarAdmin()">Entrar</button>
+    <button class="btn gray full" style="margin-top:8px" onclick="document.getElementById('mAdmLogin').classList.remove('on')">Cancelar</button>
   </div>
 </div>
 
-<!-- painel admin -->
+<!-- PAINEL ADMIN -->
 <div class="mask" id="mAdmin" style="align-items:flex-start">
   <div class="modal wide">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <h3 style="margin:0">Gestão de Ponto</h3>
-      <button class="btn gray sm" onclick="fecharAdmin()">Fechar</button>
+      <button class="ico-btn" style="margin-left:auto" onclick="fecharAdmin()">✕</button>
     </div>
 
-    <div class="row" style="gap:6px;margin-bottom:6px">
-      <button class="btn gray sm" onclick="admTab('hoje')" id="tab-hoje">Hoje</button>
-      <button class="btn gray sm" onclick="admTab('mes')" id="tab-mes">📅 Mês</button>
-      <button class="btn gray sm" onclick="admTab('emps')" id="tab-emps">👥 Equipe</button>
-      <button class="btn gray sm" onclick="admTab('cfg')" id="tab-cfg">⚙️ Ajustes</button>
+    <div class="tabs">
+      <button onclick="admTab('hoje')" id="tab-hoje" class="on">Hoje</button>
+      <button onclick="admTab('mes')" id="tab-mes">📅 Mês</button>
+      <button onclick="admTab('emps')" id="tab-emps">👥 Equipe</button>
+      <button onclick="admTab('cfg')" id="tab-cfg">⚙️ Ajustes</button>
     </div>
 
-    <!-- ABA HOJE -->
+    <!-- HOJE -->
     <div id="aba-hoje">
-      <div class="sec">Quem já bateu hoje</div>
+      <div class="sec-lbl">Quem já bateu hoje</div>
       <div id="admHoje"></div>
     </div>
 
-    <!-- ABA MÊS -->
+    <!-- MÊS -->
     <div id="aba-mes" class="hide">
-      <div class="row" style="gap:8px;margin-bottom:10px">
-        <div style="flex:1;min-width:130px"><label>Mês</label>
-          <select id="relMes" onchange="renderRelatorio()"></select></div>
-        <div style="flex:1;min-width:110px"><label>Tipo</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="flex:1;min-width:140px"><label>Mês</label><select id="relMes" onchange="renderRelatorio()"></select></div>
+        <div style="flex:1;min-width:130px"><label>Visualização</label>
           <select id="relTipo" onchange="renderRelatorio()">
             <option value="resumo">Resumo por pessoa</option>
             <option value="detalhe">Dia a dia</option>
           </select></div>
       </div>
-      <div class="row" style="gap:6px;margin-bottom:12px">
-        <button class="btn gray sm" onclick="expCSVMes()">⬇️ CSV do mês</button>
-        <button class="btn gray sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn g sm" onclick="expWord()">📄 Salvar em Word</button>
+        <button class="btn gray sm" onclick="expCSVMes()">⬇️ CSV</button>
+        <button class="btn gray sm" onclick="window.print()">🖨️ PDF</button>
         <button class="btn gray sm" onclick="sincrAgora()">☁️ Sincronizar</button>
       </div>
       <div id="admRel"></div>
     </div>
 
-    <!-- ABA EQUIPE -->
+    <!-- EQUIPE -->
     <div id="aba-emps" class="hide">
-      <div class="sec">Colaboradores</div>
+      <div class="sec-lbl">Colaboradores</div>
       <div id="admEmps"></div>
-      <button class="btn p sm" style="margin-top:8px" onclick="addEmp()">＋ Cadastrar colaborador</button>
-      <div class="sec">Feriados do ano</div>
+      <button class="btn p sm" style="margin-top:10px" onclick="addEmp()">＋ Cadastrar colaborador</button>
+
+      <div class="sec-lbl">Feriados</div>
       <div id="admFer"></div>
-      <div class="row" style="gap:8px;margin-top:8px">
+      <div style="display:flex;gap:8px;margin-top:10px">
         <input id="ferData" type="date" style="flex:1">
-        <input id="ferNome" placeholder="Nome (ex.: Natal)" style="flex:1.4">
+        <input id="ferNome" placeholder="Nome do feriado" style="flex:1.5">
         <button class="btn gray sm" onclick="addFer()">＋</button>
       </div>
-      <button class="btn gray sm" style="margin-top:8px" onclick="addFerNacionais()">🇧🇷 Adicionar feriados nacionais do ano</button>
+      <button class="btn gray sm" style="margin-top:8px" onclick="addFerNacionais()">🇧🇷 Feriados nacionais do ano</button>
     </div>
 
-    <!-- ABA AJUSTES -->
+    <!-- AJUSTES -->
     <div id="aba-cfg" class="hide">
-      <div class="sec">Jornada de trabalho</div>
-      <div class="row" style="gap:8px">
-        <div style="flex:1"><label>Horas por semana</label><input id="cfgJornada" inputmode="numeric" placeholder="44"></div>
+      <div class="sec-lbl">Nuvem</div>
+      <div id="cfgCloudBox"></div>
+
+      <div class="sec-lbl">Jornada</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1"><label>Horas/semana</label><input id="cfgJornada" inputmode="numeric" placeholder="44"></div>
         <div style="flex:1"><label>Almoço (min)</label><input id="cfgAlmoco" inputmode="numeric" placeholder="60"></div>
-      </div>
-      <div style="margin-top:10px"><label>Dias úteis da semana</label>
-        <div class="row" style="gap:6px" id="cfgDias"></div>
+        <div style="flex:1"><label>Divisor</label><input id="cfgDivisor" inputmode="numeric" placeholder="220"></div>
       </div>
       <div class="mini" style="margin-top:8px" id="cfgJornadaInfo"></div>
-      <div class="row" style="gap:8px;margin-top:10px">
-        <div style="flex:1"><label>Divisor mensal (h)</label><input id="cfgDivisor" inputmode="numeric" placeholder="220"></div>
-        <div style="flex:2;display:flex;align-items:flex-end"><button class="btn g sm" onclick="salvarJornada()">Salvar jornada</button></div>
+      <button class="btn g sm" style="margin-top:10px" onclick="salvarJornada()">Salvar jornada</button>
+
+      <div class="sec-lbl">Senha do gestor</div>
+      <input id="cfgSenha" inputmode="numeric" maxlength="8" placeholder="nova senha">
+      <button class="btn gray sm" style="margin-top:8px" onclick="salvarSenha()">Alterar</button>
+
+      <div class="sec-lbl">Link do QR da parede</div>
+      <button class="btn gray sm" onclick="gerarQR()">🔗 Ver link</button>
+
+      <div class="mini" style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
+        Os registros ficam guardados no aparelho <b>e</b> na nuvem. Sem internet, o ponto é salvo e enviado sozinho depois.
       </div>
-      <div class="mini" style="margin-top:6px">Divisor 220 = padrão para 44h/semana. É ele que transforma o salário mensal em valor da hora.</div>
-
-      <div class="sec">Planilha Google (mês a mês)</div>
-      <label>Link do Apps Script (termina em /exec)</label>
-      <input id="cfgSheet" placeholder="https://script.google.com/macros/s/.../exec">
-      <button class="btn g sm" style="margin-top:8px" onclick="salvarSheet()">Salvar e publicar para os celulares</button>
-      <div class="mini" style="margin-top:6px">Cada mês vira uma aba própria na planilha (PONTO 2026-10, PONTO 2026-11...).</div>
-
-      <div class="sec">Senha do gestor</div>
-      <input id="cfgSenha" inputmode="numeric" maxlength="8" placeholder="ex.: 1234">
-      <button class="btn gray sm" style="margin-top:8px" onclick="salvarSenha()">Alterar senha</button>
-
-      <div class="sec">QR da parede</div>
-      <button class="btn gray sm" onclick="gerarQR()">🔗 Ver link do QR</button>
-      <div class="mini" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px">Registros ficam salvos no aparelho e vão para a planilha. Sem internet, o registro espera e sobe depois.</div>
     </div>
   </div>
 </div>
 
-<!-- modal QR -->
+<!-- MODAL QR -->
 <div class="mask" id="mQR">
   <div class="modal">
     <h3>Link do QR da parede</h3>
-    <div class="mini" style="margin-bottom:12px">O cartaz impresso aponta para este endereço.</div>
-    <div id="qrLink" style="word-break:break-all;font-size:13px;color:#93a3bd;background:#1f2d47;padding:12px;border-radius:10px"></div>
-    <button class="btn p" style="margin-top:12px" onclick="copiarLink()">Copiar link</button>
-    <button class="btn gray" style="width:100%;margin-top:8px" onclick="document.getElementById('mQR').classList.remove('on')">Fechar</button>
+    <div class="mini" style="margin:6px 0 12px">O cartaz impresso aponta para este endereço</div>
+    <div id="qrLink" style="word-break:break-all;font-size:12.5px;color:var(--tx2);
+      background:var(--card3);padding:13px;border-radius:11px;border:1px solid var(--line)"></div>
+    <button class="btn p full" style="margin-top:12px" onclick="copiarLink()">Copiar link</button>
+    <button class="btn gray full" style="margin-top:8px" onclick="document.getElementById('mQR').classList.remove('on')">Fechar</button>
   </div>
 </div>
 
 <script>
-/* ================= CONFIG / ESTADO ================= */
-const LS='mantena_ponto_v2';
-const LSV1='mantena_ponto_v1';
-const SELO='v2.0 · 10/12';
-const TOKEN='ponto2026';
-const NTFY_CFG='https://ntfy.sh/mantena-ponto-cfg-'+TOKEN;
+/* ══════════════════ ESTADO ══════════════════ */
+const LS='mantena_ponto_v2', LSV1='mantena_ponto_v1', SELO='v3.0 · 10/12';
+const TOKEN='ponto2026', NTFY_CFG='https://ntfy.sh/mantena-ponto-cfg-'+TOKEN;
+/* ☁️ NUVEM DO SISTEMA — já vem ligada, nada para configurar.
+   Cada aparelho publica e puxa do mesmo canal. Grátis, sem login, sem planilha. */
+const CANAL='mantena-ponto-vivo-'+TOKEN;
+const NUVEM_URL='https://ntfy.sh/'+CANAL;
 
-let DB={
-  emps:[],recs:[],feriados:[],fila:[],
-  cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN,jornada:44,almoco:60,diasUteis:[1,2,3,4,5],divisor:220}
-};
+let DB={emps:[],recs:[],feriados:[],fila:[],
+  cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN,jornada:44,almoco:60,divisor:220,diasUteis:[1,2,3,4,5]}};
 
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SALARIOS={anderson:5000,wilson:7000,sofia:2200,sandra:2900,junia:1621,antonio:6000,graciano:3000,stenio:1621,vitor:1621};
 
 function load(){
   try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);if(d){
     DB.emps=d.emps||[];DB.recs=d.recs||[];DB.feriados=d.feriados||[];DB.fila=d.fila||[];
     DB.cfg={...DB.cfg,...(d.cfg||{})};
   }}}catch(e){}
-  // migra da v1 (não perde histórico)
   if(!DB.emps.length){
     try{const r1=localStorage.getItem(LSV1);if(r1){const d1=JSON.parse(r1);
-      if(d1&&d1.emps&&d1.emps.length){
-        DB.emps=d1.emps.map(e=>({...e,almocoAuto:e.almocoAuto!==undefined?e.almocoAuto:!(/sandra|anderson|wilson|sofia|junia/i.test(e.nome||'')),almocoMin:e.almocoMin||60}));
-        DB.recs=d1.recs||[];DB.fila=d1.fila||[];
-        DB.cfg={...DB.cfg,...(d1.cfg||{})};
-      }
-    }}catch(e){}
+      if(d1&&d1.emps&&d1.emps.length){DB.emps=d1.emps;DB.recs=d1.recs||[];DB.fila=d1.fila||[];
+        DB.cfg={...DB.cfg,...(d1.cfg||{})}}} }catch(e){}
   }
   if(!DB.emps.length)DB.emps=[
-    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão',almocoAuto:false,almocoMin:60,salario:5000},
-    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor',almocoAuto:false,almocoMin:60,salario:7000},
-    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm',almocoAuto:false,almocoMin:60,salario:2200},
-    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro',almocoAuto:false,almocoMin:60,salario:2900},
-    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas',almocoAuto:false,almocoMin:60,salario:1621},
-    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60,salario:6000},
-    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60,salario:3000},
-    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60,salario:1621},
-    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60,salario:1621}
+    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão',almocoAuto:false,almocoMin:60},
+    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor',almocoAuto:false,almocoMin:60},
+    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm',almocoAuto:false,almocoMin:60},
+    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro',almocoAuto:false,almocoMin:60},
+    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas',almocoAuto:false,almocoMin:60},
+    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
+    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico',almocoAuto:true,almocoMin:60},
+    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60},
+    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante',almocoAuto:true,almocoMin:60}
   ];
   if(!DB.cfg.diasUteis||!DB.cfg.diasUteis.length)DB.cfg.diasUteis=[1,2,3,4,5];
   if(!DB.cfg.jornada||DB.cfg.jornada===42)DB.cfg.jornada=44;
   if(!DB.cfg.divisor)DB.cfg.divisor=220;
-  // MIGRAÇÃO: preenche salários oficiais em quem ainda está sem (informados pelo Anderson 10/12)
-  const SALARIOS={anderson:5000,wilson:7000,sofia:2200,sandra:2900,junia:1621,antonio:6000,graciano:3000,stenio:1621,vitor:1621};
   DB.emps.forEach(e=>{
     if(!Number(e.salario)){
       const k=String(e.nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -322,102 +499,218 @@ function load(){
     if(e.almocoAuto===undefined)e.almocoAuto=!(/sandra|anderson|wilson|sofia|junia/i.test(e.nome||''));
   });
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
-function empById(id){return DB.emps.find(e=>e.id===id)}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}};
+const empById=id=>DB.emps.find(e=>e.id===id);
+const ativos=()=>DB.emps.filter(e=>e.ativo!==false);
 
-/* ================= TEMPO ================= */
-function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function hhmm(d){d=d||new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
-function hhmmss(d){d=d||new Date();return hhmm(d)+':'+String(d.getSeconds()).padStart(2,'0')}
-function dataBR(s){if(!s)return'';const[a,b,c]=String(s).split('-');return c+'/'+b+'/'+a}
-function diaSemana(){
-  const d=new Date(),ds=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-  return ds[d.getDay()]+', '+d.getDate()+'/'+String(d.getMonth()+1);
-}
-function mesAnoDe(data){return String(data||hoje()).slice(0,7)}
-function mesBR(ma){if(!ma)return'';const[a,b]=String(ma).split('-');const N=['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return N[+b]+' de '+a}
-function tique(){
-  const n=new Date();
-  const h=document.getElementById('horaAgora');if(h)h.textContent=hhmmss(n);
-  const d=document.getElementById('dataAgora');if(d)d.textContent=diaSemana();
-}
+/* ══════════════════ TEMPO ══════════════════ */
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hhmm=(d)=>{d=d||new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const hhmmss=(d)=>{d=d||new Date();return hhmm(d)+':'+String(d.getSeconds()).padStart(2,'0')};
+const dataBR=s=>{if(!s)return'';const[a,b,c]=String(s).split('-');return c+'/'+b+'/'+a};
+const mesAnoDe=d=>String(d||hoje()).slice(0,7);
+const MESES=['','janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const mesBR=ma=>{if(!ma)return'';const[a,b]=String(ma).split('-');return MESES[+b]+' de '+a};
+function diaSemana(){const d=new Date(),ds=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  return ds[d.getDay()]+', '+d.getDate()+'/'+String(d.getMonth()+1)}
+function hMin(min){if(min==null||isNaN(min))return'';const neg=min<0;min=Math.abs(Math.round(min));
+  return (neg?'-':'')+Math.floor(min/60)+'h'+String(min%60).padStart(2,'0')}
+const moeda=v=>'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function tique(){const n=new Date();
+  document.getElementById('horaAgora').textContent=hhmmss(n);
+  document.getElementById('dataAgora').textContent=diaSemana()}
 setInterval(tique,1000);
 
-/* minutos -> "8h24" */
-function hMin(min){
-  if(min==null||isNaN(min))return '';
-  const neg=min<0;min=Math.abs(Math.round(min));
-  const h=Math.floor(min/60),m=min%60;
-  return (neg?'-':'')+h+'h'+String(m).padStart(2,'0');
-}
-
-/* ================= REGRAS DE BATIDA ================= */
+/* ══════════════════ REGRAS ══════════════════ */
 const TIPOS={
-  ENTRADA:{lbl:'ENTRADA',tag:'e',cor:'g',ico:'▶️'},
-  INICIO_ALMOCO:{lbl:'SAÍDA P/ ALMOÇO',tag:'a',cor:'o',ico:'🍽️'},
-  FIM_ALMOCO:{lbl:'VOLTA DO ALMOÇO',tag:'e',cor:'g',ico:'🔄'},
-  SAIDA:{lbl:'SAÍDA',tag:'s',cor:'r',ico:'⏹️'}
+  ENTRADA:{lbl:'ENTRADA',tag:'e',cor:'g',ico:'▶',curto:'entrada'},
+  INICIO_ALMOCO:{lbl:'SAÍDA P/ ALMOÇO',tag:'a',cor:'o',ico:'☕',curto:'almoço'},
+  FIM_ALMOCO:{lbl:'VOLTA DO ALMOÇO',tag:'e',cor:'g',ico:'↩',curto:'volta'},
+  SAIDA:{lbl:'SAÍDA',tag:'s',cor:'r',ico:'⏹',curto:'saída'}
 };
-function recsDia(empId,data){return DB.recs.filter(r=>r.empId===empId&&r.data===data).sort((a,b)=>a.ts-b.ts)}
-function recsHoje(empId){return recsDia(empId,hoje())}
+const recsDia=(id,data)=>DB.recs.filter(r=>r.empId===id&&r.data===data).sort((a,b)=>a.ts-b.ts);
+const recsHoje=id=>recsDia(id,hoje());
 
-function proximaBatida(empId){
-  const e=empById(empId)||{};
-  const r=recsHoje(empId);
-  if(e.almocoAuto){
-    if(!r.length)return 'ENTRADA';
-    return r[r.length-1].tipo==='ENTRADA'?'SAIDA':'ENTRADA';
+function proximaBatida(id){
+  const e=empById(id)||{},r=recsHoje(id);
+  if(e.almocoAuto){if(!r.length)return'ENTRADA';return r[r.length-1].tipo==='ENTRADA'?'SAIDA':'ENTRADA'}
+  if(!r.length)return'ENTRADA';
+  const u=r[r.length-1].tipo;
+  if(u==='ENTRADA')return'INICIO_ALMOCO';
+  if(u==='INICIO_ALMOCO')return'FIM_ALMOCO';
+  if(u==='FIM_ALMOCO')return'SAIDA';
+  return'ENTRADA';
+}
+function statusTxt(id){
+  const r=recsHoje(id);
+  if(!r.length)return{txt:'não bateu',on:false,cls:''};
+  const u=r[r.length-1].tipo;
+  if(u==='ENTRADA'||u==='FIM_ALMOCO')return{txt:'trabalhando',on:true,cls:'on'};
+  if(u==='INICIO_ALMOCO')return{txt:'no almoço',on:false,cls:''};
+  return{txt:'saiu',on:false,cls:'out'};
+}
+
+/* ══════════════════ CÁLCULOS ══════════════════ */
+const tipoDia=data=>{
+  if((DB.feriados||[]).some(f=>f.data===data))return'feriado';
+  const dow=new Date(data+'T12:00:00').getDay();
+  if(dow===0)return'domingo';
+  if(!(DB.cfg.diasUteis||[1,2,3,4,5]).includes(dow))return dow===6?'sabado':'folga';
+  return'util';
+};
+const cargaDiaMin=()=>{
+  const n=(DB.cfg.diasUteis||[1,2,3,4,5]).length||5;
+  return Math.round((Number(DB.cfg.jornada)||44)*60/n);
+};
+function minutosDia(id,data){
+  const r=recsDia(id,data);if(!r.length)return 0;
+  let ms=0,ini=null;
+  r.forEach(x=>{
+    if(x.tipo==='ENTRADA'||x.tipo==='FIM_ALMOCO'){if(ini==null)ini=x.ts}
+    else if(x.tipo==='INICIO_ALMOCO'||x.tipo==='SAIDA'){if(ini!=null){ms+=x.ts-ini;ini=null}}
+  });
+  if(ini!=null&&data===hoje())ms+=Date.now()-ini;
+  let min=Math.round(ms/60000);
+  const e=empById(id)||{};
+  const bateuAlmoco=r.some(x=>x.tipo==='INICIO_ALMOCO'||x.tipo==='FIM_ALMOCO');
+  if(e.almocoAuto&&!bateuAlmoco&&min>0)min-=(Number(e.almocoMin)||Number(DB.cfg.almoco)||60);
+  return Math.max(0,min);
+}
+function calcDia(id,data){
+  const min=minutosDia(id,data),td=tipoDia(data),carga=cargaDiaMin();
+  let norm=0,e50=0,e100=0;
+  if(td==='util'){norm=Math.min(min,carga);e50=Math.max(0,min-carga)}
+  else if(td==='sabado'||td==='folga'){e50=min}
+  else{e100=min}
+  return{min,norm,e50,e100,td};
+}
+function calcMes(id,ma){
+  const [a,m]=ma.split('-').map(Number),ultimo=new Date(a,m,0).getDate();
+  let norm=0,e50=0,e100=0,dias=0,faltas=0,minTot=0;const diasDetalhe=[];
+  for(let d=1;d<=ultimo;d++){
+    const data=a+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const c=calcDia(id,data);
+    if(c.min>0){dias++;minTot+=c.min}
+    if(tipoDia(data)==='util'&&c.min===0&&data<hoje())faltas++;
+    norm+=c.norm;e50+=c.e50;e100+=c.e100;
+    if(c.min>0)diasDetalhe.push({data,...c});
   }
-  if(!r.length)return 'ENTRADA';
-  const u=r[r.length-1].tipo;
-  if(u==='ENTRADA')return 'INICIO_ALMOCO';
-  if(u==='INICIO_ALMOCO')return 'FIM_ALMOCO';
-  if(u==='FIM_ALMOCO')return 'SAIDA';
-  return 'ENTRADA';
+  return{norm,e50,e100,dias,faltas,minTot,diasDetalhe};
 }
-function statusTxt(empId){
-  const r=recsHoje(empId);
-  if(!r.length)return{txt:'não bateu',on:false};
-  const u=r[r.length-1].tipo;
-  if(u==='ENTRADA'||u==='FIM_ALMOCO')return{txt:'trabalhando',on:true};
-  if(u==='INICIO_ALMOCO')return{txt:'no almoço',on:false};
-  return{txt:'saiu',on:false};
+const valorHora=e=>(Number(e&&e.salario)||0)/(Number(DB.cfg.divisor)||220);
+const valorDiaFalta=e=>(Number(e&&e.salario)||0)/30;
+function calcMesR$(id,ma){
+  const e=empById(id)||{},c=calcMes(id,ma),vh=valorHora(e);
+  const vNorm=c.norm/60*vh,v50=c.e50/60*vh*1.5,v100=c.e100/60*vh*2;
+  const descFalta=c.faltas*valorDiaFalta(e);
+  return{c,vh,vNorm,v50,v100,descFalta,totalExtra:v50+v100};
+}
+function semanasDoMes(ma){
+  const[a,m]=ma.split('-').map(Number);
+  const ini=new Date(a,m-1,1,12,0,0),fim=new Date(a,m,0,12,0,0);const sem=[];let d=new Date(ini);
+  while(d<=fim){
+    const seg=new Date(d);seg.setDate(d.getDate()-((d.getDay()+6)%7));
+    const key=seg.getFullYear()+'-'+String(seg.getMonth()+1).padStart(2,'0')+'-'+String(seg.getDate()).padStart(2,'0');
+    if(!sem.some(s=>s.key===key))sem.push({key,ini:new Date(seg)});
+    d.setDate(d.getDate()+1);
+  }
+  return sem;
+}
+function semanasMes(id,ma){
+  const alvo=Number(DB.cfg.jornada)||44;
+  return semanasDoMes(ma).map(s=>{
+    let min=0;const d=new Date(s.ini);
+    for(let i=0;i<7;i++){
+      const data=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      if(mesAnoDe(data)===ma)min+=minutosDia(id,data);
+      d.setDate(d.getDate()+1);
+    }
+    return{ini:s.ini,min,alvo,excedeu:min>alvo*60};
+  });
 }
 
-/* ================= TELAS ================= */
-let empSel=null,tipoSel=null,pinAlvo=null;
+/* ══════════════════ RENDER ══════════════════ */
+const AV=['a0','a1','a2','a3','a4','a5'];
+const avCls=nome=>AV[(String(nome||'A').charCodeAt(0)+String(nome||'').length)%AV.length];
+const ini=nome=>String(nome||'?').trim().charAt(0).toUpperCase();
+
+function renderDash(){
+  const at=ativos();
+  const trab=at.filter(e=>statusTxt(e.id).on).length;
+  const bat=DB.recs.filter(r=>r.data===hoje()).length;
+  let minTot=0;at.forEach(e=>minTot+=minutosDia(e.id,hoje()));
+  const ma=mesAnoDe(hoje());
+  let ex=0;at.forEach(e=>{const c=calcMes(e.id,ma);ex+=c.e50+c.e100});
+  document.getElementById('kpiPresentes').textContent=trab;
+  document.getElementById('kpiPresentesSub').textContent='de '+at.length;
+  document.getElementById('kpiBatidas').textContent=bat;
+  document.getElementById('kpiBatidasSub').textContent=bat===1?'registro':'registros';
+  document.getElementById('kpiHoras').innerHTML=Math.floor(minTot/60)+'<small>h'+String(minTot%60).padStart(2,'0')+'</small>';
+  document.getElementById('kpiHorasSub').textContent='equipe hoje';
+  document.getElementById('kpiExtra').innerHTML=Math.floor(ex/60)+'<small>h'+String(ex%60).padStart(2,'0')+'</small>';
+  document.getElementById('kpiExtraSub').textContent='50% + 100%';
+}
 function renderLista(){
-  const el=document.getElementById('listaEmp');if(!el)return;
-  const ativos=DB.emps.filter(e=>e.ativo!==false);
-  el.innerHTML=ativos.map(e=>{
+  const el=document.getElementById('listaEmp');
+  el.innerHTML=ativos().map(e=>{
     const st=statusTxt(e.id);
-    const ini=(e.nome||'?').trim().charAt(0).toUpperCase();
-    return `<div class="emp" onclick="abrirAct('${e.id}')">
-      <div class="av">${ini}</div>${esc(e.nome)}
-      <span class="st ${st.on?'on':''}">${st.txt}${st.on?' ●':''}</span>
+    return `<div class="emp ${st.cls}" onclick="abrirAct('${e.id}')">
+      <div class="av ${avCls(e.nome)}">${ini(e.nome)}<span class="dot ${st.on?'on':''}"></span></div>
+      <div class="emp-info">
+        <div class="emp-nm">${esc(e.nome)}</div>
+        <div class="emp-st ${st.on?'on':''}">${st.txt}</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cntEquipe').textContent=ativos().length;
+}
+function renderRegs(){
+  const el=document.getElementById('listaRegs');
+  const rs=DB.recs.slice().sort((a,b)=>b.ts-a.ts).slice(0,8);
+  document.getElementById('cntRegs').textContent=DB.recs.filter(r=>r.data===hoje()).length;
+  if(!rs.length){
+    el.innerHTML='<div class="empty"><span class="ic">📋</span>Nenhuma batida registrada ainda<br><span style="font-size:11.5px">Toque no seu nome acima para começar</span></div>';
+    return;
+  }
+  el.innerHTML=rs.map(r=>{
+    const t=TIPOS[r.tipo]||{lbl:r.tipo,tag:'a'};
+    const ehHoje=r.data===hoje();
+    return `<div class="li">
+      <div class="li-av ${avCls(r.nome)}">${ini(r.nome)}</div>
+      <div class="li-b">
+        <div class="li-nm">${esc(r.nome)}</div>
+        <div class="li-tm">${ehHoje?'hoje':dataBR(r.data)} · ${t.lbl.toLowerCase()}</div>
+      </div>
+      <span class="li-tag t-${t.tag}">${t.lbl}</span>
+      <div class="li-h">${r.hora}</div>
     </div>`;
   }).join('');
 }
+function renderAll(){renderDash();renderLista();renderRegs()}
+
+/* ══════════════════ AÇÃO ══════════════════ */
+let empSel=null,tipoSel=null,pinAlvo=null;
 function abrirAct(id){
   empSel=empById(id);if(!empSel)return;
   tipoSel=proximaBatida(id);
   document.getElementById('actEmp').textContent=empSel.nome;
   document.getElementById('actHora').textContent=hhmm();
   const t=TIPOS[tipoSel];
-  document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';
+  document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.ico+' '+t.lbl+'</span>';
   const r=recsHoje(id);
   document.getElementById('actUltimo').innerHTML=r.length
-    ? 'Hoje: '+r.map(x=>hhmm(new Date(x.ts))+' '+TIPOS[x.tipo].lbl.split(' ')[0].toLowerCase()).join(' · ')
+    ? '<b>Hoje:</b> '+r.map(x=>hhmm(new Date(x.ts))).join(' · ')
     : 'Primeira batida do dia';
-  const alm=empSel.almocoAuto?'<div class="mini" style="margin:4px 0 8px">🍽️ Almoço descontado automático ('+(empSel.almocoMin||60)+' min)</div>':'';
+  const alm=empSel.almocoAuto?'<div class="mini" style="margin:2px 0 10px">☕ Almoço descontado automático ('+(empSel.almocoMin||60)+' min)</div>':'';
   document.getElementById('actBtns').innerHTML=
-    `<button class="btn ${t.cor}" style="width:100%;margin-bottom:8px" onclick="confirmar()">${t.ico} ${t.lbl}</button>${alm}
-     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    `<button class="btn ${t.cor} full" style="margin-bottom:9px;padding:17px" onclick="confirmar()">${t.ico} ${t.lbl}</button>${alm}
+     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
        ${Object.keys(TIPOS).filter(k=>k!==tipoSel).map(k=>`<button class="btn gray sm" onclick="forcar('${k}')">${TIPOS[k].lbl}</button>`).join('')}
      </div>`;
   document.getElementById('mAct').classList.add('on');
 }
-function forcar(k){tipoSel=k;const t=TIPOS[k];document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';confirmar()}
+function forcar(k){tipoSel=k;const t=TIPOS[k];
+  document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.ico+' '+t.lbl+'</span>';confirmar()}
 function fecharAct(){document.getElementById('mAct').classList.remove('on');empSel=null}
 
 function confirmar(){
@@ -438,15 +731,13 @@ function pinNext(el,prox){if(el.value)document.getElementById(prox).focus()}
 function pinFim(){
   const p=['p1','p2','p3','p4'].map(x=>document.getElementById(x).value).join('');
   if(p===String(pinAlvo.pin)){
-    document.getElementById('mPin').classList.remove('on');
-    empSel=pinAlvo;gravar();
+    document.getElementById('mPin').classList.remove('on');empSel=pinAlvo;gravar();
   }else{
     document.getElementById('pinErr').classList.remove('hide');
     ['p1','p2','p3','p4'].forEach(x=>document.getElementById(x).value='');
     document.getElementById('p1').focus();
   }
 }
-
 function gravar(){
   const agora=new Date();
   const rec={id:uid(),empId:empSel.id,nome:empSel.nome,tipo:tipoSel,
@@ -455,159 +746,60 @@ function gravar(){
   document.getElementById('okNome').textContent=rec.nome;
   document.getElementById('okHora').textContent=rec.hora;
   const t=TIPOS[rec.tipo];
-  document.getElementById('okTipo').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';
+  document.getElementById('okTipo').innerHTML='<span class="tag '+t.tag+'">'+t.ico+' '+t.lbl+'</span>';
   const msg=document.getElementById('okMsg');
-  msg.className='ok';
-  msg.textContent=DB.cfg.sheet?'Salvo e enviado para a planilha.':'Salvo neste aparelho. (Planilha ainda não configurada)';
+  msg.className='ok';msg.textContent='Salvo no aparelho.';
   document.getElementById('mOk').classList.add('on');
-  renderLista();
+  renderAll();
   cloudWrite(rec).then(ok=>{
-    if(ok&&DB.cfg.sheet){msg.textContent='Salvo e enviado para a planilha ✅';atualizaCloud()}
-    else if(DB.cfg.sheet){msg.className='err';msg.textContent='Salvo no aparelho. Sem internet agora — vai para a planilha sozinho depois.'}
+    if(ok){msg.textContent='Salvo e enviado para a nuvem ✓';atualizaCloud()}
+    else if(DB.cfg.sheet){msg.className='warn';msg.textContent='Salvo. Sem internet agora — vai para a nuvem sozinho depois.'}
+    else{msg.className='warn';msg.textContent='Salvo no aparelho. Configure a nuvem em Ajustes para compartilhar.'}
   });
   empSel=null;
 }
-function fecharOk(){document.getElementById('mOk').classList.remove('on')}
+const fecharOk=()=>document.getElementById('mOk').classList.remove('on');
+const irPara=t=>window.scrollTo({top:0,behavior:'smooth'});
 
-/* ================= REGRAS TRABALHISTAS ================= */
-function tipoDia(data){
-  if((DB.feriados||[]).some(f=>f.data===data))return 'feriado';
-  const d=new Date(data+'T12:00:00');
-  const dow=d.getDay();
-  if(dow===0)return 'domingo';
-  if(!(DB.cfg.diasUteis||[1,2,3,4,5]).includes(dow))return dow===6?'sabado':'folga';
-  return 'util';
-}
-function cargaDiaMin(){
-  const n=(DB.cfg.diasUteis||[1,2,3,4,5]).length||5;
-  return Math.round((Number(DB.cfg.jornada)||42)*60/n);
-}
-/* minutos trabalhados no dia (com almoço automático quando só há 2 batidas) */
-function minutosDia(empId,data){
-  const r=recsDia(empId,data);
-  if(!r.length)return 0;
-  let ms=0,ini=null;
-  r.forEach(x=>{
-    if(x.tipo==='ENTRADA'||x.tipo==='FIM_ALMOCO'){if(ini==null)ini=x.ts}
-    else if(x.tipo==='INICIO_ALMOCO'||x.tipo==='SAIDA'){if(ini!=null){ms+=x.ts-ini;ini=null}}
-  });
-  if(ini!=null&&data===hoje())ms+=Date.now()-ini; // em andamento
-  let min=Math.round(ms/60000);
-  const e=empById(empId)||{};
-  const bateuAlmoco=r.some(x=>x.tipo==='INICIO_ALMOCO'||x.tipo==='FIM_ALMOCO');
-  if(e.almocoAuto&&!bateuAlmoco&&min>0)min-=(Number(e.almocoMin)||Number(DB.cfg.almoco)||60);
-  return Math.max(0,min);
-}
-/* classifica o dia em normal / extra 50% / extra 100% */
-function calcDia(empId,data){
-  const min=minutosDia(empId,data);
-  const td=tipoDia(data);
-  const carga=cargaDiaMin();
-  let norm=0,e50=0,e100=0;
-  if(td==='util'){norm=Math.min(min,carga);e50=Math.max(0,min-carga)}
-  else if(td==='sabado'||td==='folga'){e50=min}
-  else{e100=min}
-  return{min,norm,e50,e100,td};
-}
-/* semanas ISO (segunda a domingo) dentro de um mês */
-function semanasDoMes(ma){
-  const [a,m]=ma.split('-').map(Number);
-  const ini=new Date(a,m-1,1,12,0,0);
-  const fim=new Date(a,m,0,12,0,0);
-  const sem=[];
-  let d=new Date(ini);
-  while(d<=fim){
-    const dow=d.getDay();
-    const seg=new Date(d);seg.setDate(d.getDate()-((dow+6)%7));
-    const key=seg.getFullYear()+'-'+String(seg.getMonth()+1).padStart(2,'0')+'-'+String(seg.getDate()).padStart(2,'0');
-    if(!sem.some(s=>s.key===key))sem.push({key,ini:new Date(seg),fim:(()=>{const f2=new Date(seg);f2.setDate(f2.getDate()+6);return f2})()});
-    d.setDate(d.getDate()+1);
-  }
-  return sem;
-}
-/* horas de um colaborador num mês */
-function calcMes(empId,ma){
-  const [a,m]=ma.split('-').map(Number);
-  const ultimo=new Date(a,m,0).getDate();
-  let norm=0,e50=0,e100=0,dias=0,faltas=0,minTot=0;
-  const diasDetalhe=[];
-  for(let dia=1;dia<=ultimo;dia++){
-    const data=a+'-'+String(m).padStart(2,'0')+'-'+String(dia).padStart(2,'0');
-    const c=calcDia(empId,data);
-    if(c.min>0){dias++;minTot+=c.min}
-    // falta: dia útil/feriado-sem-trabalho anterior a hoje e sem nenhum registro
-    const td=tipoDia(data);
-    if(td==='util'&&c.min===0&&data<hoje())faltas++;
-    norm+=c.norm;e50+=c.e50;e100+=c.e100;
-    if(c.min>0)diasDetalhe.push({data,...c});
-  }
-  return{norm,e50,e100,dias,faltas,minTot,diasDetalhe};
-}
-/* conferência semanal contra a jornada */
-function semanasMes(empId,ma){
-  return semanasDoMes(ma).map(s=>{
-    let min=0;
-    const d=new Date(s.ini);
-    for(let i=0;i<7;i++){
-      const data=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      if(mesAnoDe(data)===ma)min+=minutosDia(empId,data);
-      d.setDate(d.getDate()+1);
-    }
-    const alvo=Number(DB.cfg.jornada)||42;
-    return{ini:s.ini,min,alvo,excedeu:min>alvo*60};
-  });
-}
-
-/* ================= DINHEIRO ================= */
-function valorHora(e){
-  const div=Number(DB.cfg.divisor)||220;
-  const s=Number(e&&e.salario)||0;
-  return s/div;
-}
-/* valor do dia de falta = salario/30 */
-function valorDiaFalta(e){return (Number(e&&e.salario)||0)/30}
-function calcMesR$(empId,ma){
-  const e=empById(empId)||{};
-  const c=calcMes(empId,ma);
-  const vh=valorHora(e);
-  const vNorm=c.norm/60*vh;
-  const v50=c.e50/60*vh*1.5;
-  const v100=c.e100/60*vh*2;
-  const descFalta=c.faltas*valorDiaFalta(e);
-  return {c,vh,vNorm,v50,v100,descFalta,totalExtra:v50+v100};
-}
-function moeda(v){return 'R$ '+(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-
-/* ================= NUVEM ================= */
-function enfileirar(rec){DB.fila=DB.fila||[];if(!DB.fila.some(f=>f.id===rec.id))DB.fila.push(rec);save()}
-function nomeAba(rec){return 'PONTO '+mesAnoDe(rec.data)}
-function linhaRec(rec){return [rec.id,rec.data,rec.hora,rec.nome,rec.tipo,rec.disp||'web',new Date(rec.ts).toISOString()]}
+/* ══════════════════ NUVEM ══════════════════ */
+const enfileirar=rec=>{DB.fila=DB.fila||[];if(!DB.fila.some(f=>f.id===rec.id))DB.fila.push(rec);save()};
+const nomeAba=rec=>'PONTO '+mesAnoDe(rec.data);
+const linhaRec=rec=>[rec.id,rec.data,rec.hora,rec.nome,rec.tipo,rec.disp||'web',new Date(rec.ts).toISOString()];
 
 function cloudWrite(rec){
-  if(!DB.cfg.sheet)return Promise.resolve(false);
-  return fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({sheet:nomeAba(rec),rows:[linhaRec(rec)]})})
-    .then(r=>r.json()).then(j=>{
-      if(j&&j.ok){DB.recs.filter(x=>x.id===rec.id).forEach(x=>x._nuvem=1);save();return true}
-      enfileirar(rec);return false;
-    }).catch(()=>{enfileirar(rec);return false});
+  // 1) nuvem do sistema (sempre) — é ela que compartilha entre aparelhos
+  const pNuvem=nuvemPublicar([rec]).then(ok=>{
+    if(ok){DB.recs.forEach(x=>{if(x.id===rec.id)x._nuvem=1});save()}
+    return ok;
+  });
+  // 2) planilha Google (opcional, se ele ligar um link)
+  if(DB.cfg.sheet){
+    fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({sheet:nomeAba(rec),rows:[linhaRec(rec)]})})
+      .then(r=>r.json()).then(j=>{}).catch(()=>{});
+  }
+  return pNuvem;
 }
 function enviarFila(){
-  const f=(DB.fila||[]).slice();if(!f.length||!DB.cfg.sheet)return Promise.resolve();
-  const porAba={};
-  f.forEach(r=>{const a=nomeAba(r);(porAba[a]=porAba[a]||[]).push(linhaRec(r))});
-  return Promise.all(Object.keys(porAba).map(aba=>
+  const f=(DB.fila||[]).slice();
+  if(!f.length)return nuvemPuxar();
+  // nuvem do sistema primeiro (não depende de planilha)
+  nuvemPublicar(f).then(ok=>{
+    if(ok){const ids=new Set(f.map(x=>x.id));DB.fila=DB.fila.filter(x=>!ids.has(x.id));save()}
+  });
+  if(!DB.cfg.sheet)return Promise.resolve();
+  const por={};f.forEach(r=>{const a=nomeAba(r);(por[a]=por[a]||[]).push(linhaRec(r))});
+  return Promise.all(Object.keys(por).map(aba=>
     fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({sheet:aba,rows:porAba[aba]})})
+      body:JSON.stringify({sheet:aba,rows:por[aba]})})
       .then(r=>r.json()).then(j=>{
-        if(j&&j.ok){
-          const ids=porAba[aba].map(x=>x[0]);
-          DB.fila=DB.fila.filter(x=>!ids.includes(x.id));
-        }
+        if(j&&j.ok){const ids=por[aba].map(x=>x[0]);DB.fila=DB.fila.filter(x=>!ids.includes(x.id))}
       }).catch(()=>{})
   )).then(()=>save());
 }
 function cloudRead(){
+  // sempre puxa da nuvem do sistema
+  nuvemPuxar().then(()=>atualizaCloud());
   if(!DB.cfg.sheet)return Promise.resolve();
   const aba='PONTO '+mesAnoDe(hoje());
   return fetch(DB.cfg.sheet+'?sheet='+encodeURIComponent(aba)).then(r=>r.json()).then(j=>{
@@ -624,15 +816,68 @@ function cloudRead(){
         ts:new Date(String(row[6]||row[1])).getTime()||Date.now(),disp:String(row[5]||''),_nuvem:1});
       novo++;
     });
-    if(novo){save();renderLista();if(document.getElementById('mAdmin').classList.contains('on'))adminRender()}
+    if(novo){save();renderAll();if(document.getElementById('mAdmin').classList.contains('on'))adminRender()}
     atualizaCloud();
   }).catch(()=>{});
 }
 function atualizaCloud(){
   const d=document.getElementById('cloudDot'),t=document.getElementById('cloudTxt');
-  if(!d)return;
-  if(DB.cfg.sheet){d.classList.add('on');t.textContent='Planilha conectada'+((DB.fila&&DB.fila.length)?' · '+DB.fila.length+' esperando':'')}
-  else{d.classList.remove('on');t.textContent='Planilha não configurada'}
+  const fila=(DB.fila&&DB.fila.length)||0;
+  if(d){
+    d.classList.add('on');
+    t.textContent='Nuvem ativa · '+DB.recs.length+' registros'+(fila?' · '+fila+' enviando':'');
+  }
+  const box=document.getElementById('cfgCloudBox');
+  if(box){
+    box.innerHTML=`<div class="ok" style="margin-top:0">
+      <b>☁️ Nuvem ativa — já configurada</b><br>
+      <span style="font-size:11.5px;opacity:.85">Todo ponto vai para a nuvem e aparece em qualquer aparelho: celular, PC, tablet. Não precisa configurar nada.</span>
+    </div>
+    <div class="mini" style="margin-top:10px">
+      <b>${DB.recs.length}</b> registros neste aparelho · <b>${fila}</b> na fila de envio
+    </div>
+    <button class="btn gray sm" style="margin-top:10px" onclick="testarNuvem()">Testar agora</button>
+    <div class="sec-lbl" style="margin-top:20px">Planilha Google (opcional)</div>
+    <div class="mini">Se quiser uma cópia em planilha também:
+      <b>planilha já criada</b> — falta só ligar o Apps Script.</div>
+    <button class="btn gray sm" style="margin-top:8px" onclick="ligarPlanilha()">Ligar planilha</button>`;
+  }
+}
+/* ===== NUVEM DO SISTEMA (ntfy): publica e puxa registros ===== */
+let _ultimoPuxado=0;
+function nuvemPublicar(lista){
+  if(!lista||!lista.length)return Promise.resolve(true);
+  const corpo={
+    t:Date.now(),
+    recs:lista.map(r=>({i:r.id,e:r.empId,n:r.nome,t:r.tipo,d:r.data,h:r.hora,ts:r.ts}))
+  };
+  return fetch(NUVEM_URL,{method:'POST',body:JSON.stringify(corpo)})
+    .then(r=>r.ok).catch(()=>false);
+}
+function nuvemPuxar(){
+  return fetch(NUVEM_URL+'/json?poll=1&since='+(_ultimoPuxado||'all'))
+    .then(r=>r.text()).then(raw=>{
+      let novo=0, maior=_ultimoPuxado;
+      String(raw).split('\n').forEach(l=>{
+        l=l.trim();if(!l)return;
+        let o;try{o=JSON.parse(l)}catch(e){return}
+        if(!o||!o.message)return;
+        let d;try{d=JSON.parse(o.message)}catch(e){return}
+        if(!d||!d.recs||!Array.isArray(d.recs))return;
+        d.recs.forEach(r=>{
+          if(!r||!r.i)return;
+          if(DB.recs.some(x=>x.id===r.i))return;
+          const emp=DB.emps.find(x=>x.id===r.e)||DB.emps.find(x=>(x.nome||'').toLowerCase()===String(r.n||'').toLowerCase());
+          DB.recs.push({id:r.i,empId:emp?emp.id:(r.e||'ext'),nome:r.n||(emp?emp.nome:''),
+            tipo:r.t,data:r.d,hora:r.h,ts:r.ts||Date.now(),disp:'nuvem',_nuvem:1});
+          novo++;
+        });
+        if(o.time&&o.time>maior)maior=o.time;
+      });
+      if(maior>_ultimoPuxado){_ultimoPuxado=maior;localStorage.setItem('ponto_ultimo_nuvem',String(maior))}
+      if(novo){save();renderAll();if(document.getElementById('mAdmin').classList.contains('on'))adminRender()}
+      return novo;
+    }).catch(()=>0);
 }
 function puxarCfgNuvem(){
   if(DB.cfg.sheet)return;
@@ -647,10 +892,43 @@ function puxarCfgNuvem(){
     if(achou){DB.cfg.sheet=achou;save();atualizaCloud();cloudRead()}
   }).catch(()=>{});
 }
+function testarNuvem(){
+  const teste={id:'teste-'+Date.now(),empId:'teste',nome:'TESTE',tipo:'ENTRADA',data:hoje(),hora:hhmm(),ts:Date.now()};
+  nuvemPublicar([teste]).then(ok=>{
+    if(!ok){alert('❌ Não conseguiu falar com a nuvem.\n\nVerifique a internet do aparelho.');return}
+    setTimeout(()=>{
+      nuvemPuxar().then(n=>{
+        alert('✅ Nuvem funcionando!\n\nSeus registros viajam entre os aparelhos sozinhos.\nCanal: '+CANAL);
+        DB.recs=DB.recs.filter(r=>r.id!==teste.id);save();renderAll();
+      });
+    },1500);
+  });
+}
+function ligarPlanilha(){
+  const v=prompt('Cole o link do Apps Script (termina em /exec):\n\nA planilha "PONTO MANTENA SOLAR" já está criada na sua conta Google.','');
+  if(!v)return;
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v.trim())){alert('Link inválido — deve terminar em /exec');return}
+  DB.cfg.sheet=v.trim();save();atualizaCloud();
+  alert('Planilha ligada! Os registros agora vão também para o Google Sheets.');
+}
+function trocarNuvem(){
+  if(!confirm('Trocar o link da nuvem?'))return;
+  DB.cfg.sheet='';save();atualizaCloud();
+}
+function salvarSheet(){
+  const v=(document.getElementById('cfgSheet')||{}).value||'';
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v.trim())){
+    alert('O link deve começar com https://script.google.com/macros/s/ e terminar em /exec');return}
+  DB.cfg.sheet=v.trim();save();
+  fetch(NTFY_CFG,{method:'POST',body:JSON.stringify({sheet:DB.cfg.sheet,t:Date.now()})}).catch(()=>{});
+  atualizaCloud();enviarFila();cloudRead();
+  alert('Nuvem conectada! Os celulares que abrirem o QR recebem esse link sozinhos.');
+}
 
-/* ================= ADMIN ================= */
+/* ══════════════════ ADMIN ══════════════════ */
 let abaAtual='hoje';
-function abrirAdmin(){
+function abrirAdmin(aba){
+  if(aba)abaAtual=aba;
   if(sessionStorage.getItem('ponto_adm')==='1'){adminAbrir();return}
   document.getElementById('admSenha').value='';
   document.getElementById('admErr').classList.add('hide');
@@ -669,224 +947,183 @@ function entrarAdmin(){
   }
 }
 function adminAbrir(){
-  document.getElementById('cfgSheet').value=DB.cfg.sheet||'';
-  document.getElementById('cfgSenha').value='';
   document.getElementById('cfgJornada').value=DB.cfg.jornada||44;
   document.getElementById('cfgAlmoco').value=DB.cfg.almoco||60;
   document.getElementById('cfgDivisor').value=DB.cfg.divisor||220;
-  renderDiasCfg();
-  renderMeses();
-  adminRender();
-  admTab(abaAtual);
+  document.getElementById('cfgSenha').value='';
+  renderJornadaInfo();renderMeses();adminRender();atualizaCloud();admTab(abaAtual);
   document.getElementById('mAdmin').classList.add('on');
   cloudRead();
 }
-function fecharAdmin(){document.getElementById('mAdmin').classList.remove('on')}
+const fecharAdmin=()=>document.getElementById('mAdmin').classList.remove('on');
 function admTab(t){
   abaAtual=t;
   ['hoje','mes','emps','cfg'].forEach(x=>{
     document.getElementById('aba-'+x).classList.toggle('hide',x!==t);
-    const b=document.getElementById('tab-'+x);
-    if(b)b.style.background=x===t?'var(--blu)':'';
-    if(b)b.style.color=x===t?'#fff':'';
+    document.getElementById('tab-'+x).classList.toggle('on',x===t);
   });
   if(t==='mes')renderRelatorio();
 }
+function renderJornadaInfo(){
+  const el=document.getElementById('cfgJornadaInfo');
+  if(el)el.textContent='Carga diária: '+hMin(cargaDiaMin())+' · '+(DB.cfg.jornada||44)+'h ÷ '+((DB.cfg.diasUteis||[]).length||5)+' dias úteis';
+}
 function adminRender(){
-  const ativos=DB.emps.filter(e=>e.ativo!==false);
-  const linhas=ativos.map(e=>{
-    const r=recsHoje(e.id);
-    const st=statusTxt(e.id);
-    const min=minutosDia(e.id,hoje());
-    const c=calcDia(e.id,hoje());
+  const at=ativos();
+  const lin=at.map(e=>{
+    const r=recsHoje(e.id),st=statusTxt(e.id),min=minutosDia(e.id,hoje()),c=calcDia(e.id,hoje());
     let badge='';
-    if(c.e50)badge+=' <span class="badge b50">+'+hMin(c.e50)+' 50%</span>';
-    if(c.e100)badge+=' <span class="badge b100">+'+hMin(c.e100)+' 100%</span>';
-    return `<tr><td>${esc(e.nome)}</td>
-      <td style="font-size:12px">${r.length?r.map(x=>hhmm(new Date(x.ts))).join(' · '):'<span style="color:#5b6b85">—</span>'}</td>
+    if(c.e50)badge+=' <span class="li-tag t-a" style="font-size:9px">+'+hMin(c.e50)+' 50%</span>';
+    if(c.e100)badge+=' <span class="li-tag t-s" style="font-size:9px">+'+hMin(c.e100)+' 100%</span>';
+    return `<tr>
+      <td><span class="av ${avCls(e.nome)}" style="width:26px;height:26px;border-radius:8px;font-size:11px;display:inline-grid;vertical-align:middle;margin-right:7px">${ini(e.nome)}</span>${esc(e.nome)}</td>
+      <td style="font-size:11.5px;color:var(--mut)">${r.length?r.map(x=>hhmm(new Date(x.ts))).join(' · '):'—'}</td>
       <td class="num">${min?hMin(min):'—'}${badge}</td>
-      <td style="font-size:11px;color:${st.on?'var(--grn)':'var(--mut)'}">${st.txt}</td></tr>`;
+      <td style="font-size:11px;color:${st.on?'var(--grn)':'var(--mut)'};white-space:nowrap">${st.txt}</td></tr>`;
   }).join('');
-  document.getElementById('admHoje').innerHTML=`<table><tr><th>Colaborador</th><th>Batidas</th><th style="text-align:right">Horas</th><th>Status</th></tr>${linhas}</table>`;
-  // equipe
-  document.getElementById('admEmps').innerHTML='<table>'+DB.emps.map(e=>`<tr>
-    <td>${esc(e.nome)}${e.ativo===false?' <span style="color:#5b6b85">(inativo)</span>':''}</td>
-    <td style="font-size:11px;color:var(--mut)">${esc(e.cargo||'')}${e.almocoAuto?' · 🍽️ auto':' · almoço manual'}${e.pin?' · PIN':''}<br>
-      <span style="color:${Number(e.salario)>0?'var(--grn)':'var(--org)'}">${Number(e.salario)>0?moeda(e.salario)+' · '+moeda(valorHora(e))+'/h':'⚠️ sem salário'}</span></td>
+  document.getElementById('admHoje').innerHTML=
+    `<div class="tw"><table><tr><th>Colaborador</th><th>Batidas</th><th class="num">Horas</th><th>Status</th></tr>${lin}</table></div>`;
+
+  document.getElementById('admEmps').innerHTML='<div class="tw"><table>'+DB.emps.map(e=>`<tr>
+    <td><b>${esc(e.nome)}</b>${e.ativo===false?' <span style="color:var(--mut2);font-size:11px">(inativo)</span>':''}
+      <div style="font-size:10.5px;color:var(--mut);margin-top:2px">${esc(e.cargo||'')}${e.almocoAuto?' · ☕ automático':' · ☕ manual'}${e.pin?' · 🔑 PIN':''}</div></td>
+    <td class="num" style="color:${Number(e.salario)>0?'var(--grn)':'var(--org)'};font-size:11.5px">
+      ${Number(e.salario)>0?moeda(e.salario)+'<div style="color:var(--mut);font-size:10px">'+moeda(valorHora(e))+'/h</div>':'⚠️ sem salário'}</td>
     <td style="text-align:right;white-space:nowrap">
       <button class="btn gray sm" onclick="editEmp('${e.id}')">✏️</button>
-      <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button></td></tr>`).join('')+'</table>';
-  // feriados
+      <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button></td></tr>`).join('')+'</table></div>';
+
   const fer=(DB.feriados||[]).slice().sort((a,b)=>a.data.localeCompare(b.data));
-  document.getElementById('admFer').innerHTML=fer.length?'<table>'+fer.map((f,i)=>`<tr><td>${dataBR(f.data)}</td><td>${esc(f.nome)}</td>
-    <td style="text-align:right"><button class="btn gray sm" onclick="delFer(${i})">✕</button></td></tr>`).join('')+'</table>':'<div class="mini">Nenhum feriado cadastrado.</div>';
+  document.getElementById('admFer').innerHTML=fer.length
+    ? '<div class="tw"><table>'+fer.map((f,i)=>`<tr><td>${dataBR(f.data)}</td><td>${esc(f.nome)}</td>
+      <td style="text-align:right"><button class="btn gray sm" onclick="delFer(${i})">✕</button></td></tr>`).join('')+'</table></div>'
+    : '<div class="mini">Nenhum feriado cadastrado.</div>';
 }
 function renderMeses(){
   const sel=document.getElementById('relMes');if(!sel)return;
-  const set=new Set();
-  DB.recs.forEach(r=>{if(r.data)set.add(mesAnoDe(r.data))});
+  const set=new Set();DB.recs.forEach(r=>{if(r.data)set.add(mesAnoDe(r.data))});
   set.add(mesAnoDe(hoje()));
-  const arr=[...set].sort().reverse();
+  const arr=[...set].sort().reverse();const antes=sel.value;
   sel.innerHTML=arr.map(m=>`<option value="${m}">${mesBR(m)}</option>`).join('');
+  if(arr.includes(antes))sel.value=antes;
 }
 function renderRelatorio(){
-  const ma=document.getElementById('relMes').value;
-  const tipo=document.getElementById('relTipo').value;
+  const ma=document.getElementById('relMes').value,tipo=document.getElementById('relTipo').value;
   const el=document.getElementById('admRel');if(!el||!ma)return;
-  const ativos=DB.emps.filter(e=>e.ativo!==false);
+  const at=ativos();
 
   if(tipo==='resumo'){
     let tn=0,t50=0,t100=0,tfal=0,tR50=0,tR100=0,tFolha=0,tDesc=0;
-    const rows=ativos.map(e=>{
-      const r=calcMesR$(e.id,ma);
-      const c=r.c;
+    const rows=at.map(e=>{
+      const r=calcMesR$(e.id,ma),c=r.c;
       tn+=c.norm;t50+=c.e50;t100+=c.e100;tfal+=c.faltas;
       tR50+=r.v50;tR100+=r.v100;tFolha+=(Number(e.salario)||0);tDesc+=r.descFalta;
-      const semSal=!(Number(e.salario)>0);
-      return `<tr><td>${esc(e.nome)}<div style="font-size:10px;color:#5b6b85">${semSal?'sem salário':moeda(e.salario)+' · '+moeda(r.vh)+'/h'}</div></td>
+      const sem=!(Number(e.salario)>0);
+      return `<tr>
+        <td><b>${esc(e.nome)}</b><div style="font-size:10px;color:var(--mut)">${sem?'sem salário':moeda(e.salario)+' · '+moeda(r.vh)+'/h'}</div></td>
         <td class="num">${c.dias}</td>
         <td class="num">${hMin(c.norm)}</td>
-        <td class="num">${c.e50?'<span class="badge b50">'+hMin(c.e50)+'</span>':'—'}</td>
-        <td class="num">${c.e100?'<span class="badge b100">'+hMin(c.e100)+'</span>':'—'}</td>
-        <td class="num">${semSal?'—':moeda(r.v50)}</td>
-        <td class="num">${semSal?'—':moeda(r.v100)}</td>
-        <td class="num" style="font-weight:800;color:${r.totalExtra?'var(--grn)':'var(--mut)'}">${semSal?'—':moeda(r.totalExtra)}</td>
-        <td class="num" style="font-size:12px;color:${c.faltas?'var(--red)':'var(--mut)'}">${c.faltas||'—'}</td></tr>`;
+        <td class="num">${c.e50?'<span class="li-tag t-a">'+hMin(c.e50)+'</span>':'—'}</td>
+        <td class="num">${c.e100?'<span class="li-tag t-s">'+hMin(c.e100)+'</span>':'—'}</td>
+        <td class="num">${sem?'—':moeda(r.v50)}</td>
+        <td class="num">${sem?'—':moeda(r.v100)}</td>
+        <td class="num" style="font-weight:800;color:${r.totalExtra?'var(--grn)':'var(--mut)'}">${sem?'—':moeda(r.totalExtra)}</td>
+        <td class="num" style="color:${c.faltas?'var(--red)':'var(--mut)'}">${c.faltas||'—'}</td></tr>`;
     }).join('');
-    el.innerHTML=`<div class="sec">${mesBR(ma)} — resumo</div>
-      <div class="kpi">
-        <div><b>${hMin(tn)}</b><span>normais</span></div>
-        <div><b>${hMin(t50)}</b><span>extra 50%</span></div>
-        <div><b>${hMin(t100)}</b><span>extra 100%</span></div>
-        <div><b>${moeda(tR50+tR100)}</b><span>extras em R$</span></div>
-        <div><b>${tfal}</b><span>faltas</span></div>
+    el.innerHTML=`
+      <div class="dash" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+        <div class="kpi k1"><span class="lab">Horas normais</span><div class="val">${hMin(tn)}</div></div>
+        <div class="kpi k3"><span class="lab">Extra 50%</span><div class="val">${hMin(t50)}</div></div>
+        <div class="kpi k4"><span class="lab">Extra 100%</span><div class="val">${hMin(t100)}</div></div>
+        <div class="kpi k2"><span class="lab">Extras em R$</span><div class="val" style="font-size:19px">${moeda(tR50+tR100)}</div></div>
       </div>
-      <div style="overflow-x:auto"><table>
-      <tr><th>Colaborador</th><th style="text-align:right">Dias</th><th style="text-align:right">Normais</th>
-      <th style="text-align:right">E50</th><th style="text-align:right">E100</th>
-      <th style="text-align:right">R$ 50%</th><th style="text-align:right">R$ 100%</th>
-      <th style="text-align:right">Total extra</th><th style="text-align:right">Faltas</th></tr>${rows}
-      <tr style="background:var(--card2);font-weight:800">
-        <td>TOTAL</td><td class="num">—</td><td class="num">${hMin(tn)}</td>
+      <div class="tw" style="margin-top:14px"><table>
+        <tr><th>Colaborador</th><th class="num">Dias</th><th class="num">Normais</th>
+        <th class="num">E50</th><th class="num">E100</th><th class="num">R$ 50%</th>
+        <th class="num">R$ 100%</th><th class="num">Total extra</th><th class="num">Faltas</th></tr>
+        ${rows}
+        <tr class="tot"><td>TOTAL</td><td class="num">—</td><td class="num">${hMin(tn)}</td>
         <td class="num">${hMin(t50)}</td><td class="num">${hMin(t100)}</td>
         <td class="num">${moeda(tR50)}</td><td class="num">${moeda(tR100)}</td>
         <td class="num">${moeda(tR50+tR100)}</td><td class="num">${tfal}</td></tr>
       </table></div>
-      <div class="card" style="margin-top:12px;background:var(--card2)">
-        <div class="mini" style="line-height:1.9">
-          <b style="color:var(--tx)">FECHAMENTO DO MÊS</b><br>
-          Folha base (salários): <b>${moeda(tFolha)}</b><br>
+      <div class="card" style="background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:14px">
+        <div class="mini" style="line-height:2;font-size:12.5px">
+          <b style="color:var(--tx);font-size:12px;letter-spacing:.5px">FECHAMENTO DO MÊS</b><br>
+          Folha base: <b style="color:var(--tx)">${moeda(tFolha)}</b><br>
           + Horas extras: <b style="color:var(--grn)">${moeda(tR50+tR100)}</b><br>
           − Desconto de faltas: <b style="color:var(--red)">${moeda(tDesc)}</b> (${tfal} falta${tfal===1?'':'s'})<br>
-          <span style="font-size:15px">= TOTAL DO MÊS: <b style="color:var(--tx)">${moeda(tFolha+tR50+tR100-tDesc)}</b></span>
+          <span style="font-size:14px;color:var(--tx)">= <b>TOTAL: ${moeda(tFolha+tR50+tR100-tDesc)}</b></span>
         </div>
       </div>
-      <div class="mini" style="margin-top:10px">Jornada: ${DB.cfg.jornada}h/semana · ${hMin(cargaDiaMin())}/dia útil · sábado = extra 50% · domingo/feriado = extra 100% · divisor ${DB.cfg.divisor}h · falta = salário ÷ 30</div>`;
+      <div class="mini" style="margin-top:10px">Jornada ${DB.cfg.jornada}h/semana · ${hMin(cargaDiaMin())}/dia útil · sábado 50% · domingo/feriado 100% · divisor ${DB.cfg.divisor}h · falta = salário ÷ 30</div>`;
   }else{
-    // detalhe dia a dia
     let html='';
-    ativos.forEach(e=>{
+    at.forEach(e=>{
       const c=calcMes(e.id,ma);
       if(!c.diasDetalhe.length)return;
-      html+='<div class="sec">'+esc(e.nome)+'</div><table><tr><th>Dia</th><th style="text-align:right">Horas</th><th style="text-align:right">Normal</th><th style="text-align:right">E50</th><th style="text-align:right">E100</th></tr>';
+      html+='<div class="sec-lbl">'+esc(e.nome)+'</div><div class="tw"><table>'
+        +'<tr><th>Dia</th><th class="num">Horas</th><th class="num">Normal</th><th class="num">E50</th><th class="num">E100</th></tr>';
       c.diasDetalhe.forEach(d=>{
         const ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(d.data+'T12:00:00').getDay()];
-        html+=`<tr><td>${dataBR(d.data).slice(0,6)} <span style="color:#5b6b85;font-size:11px">${ds}</span></td>
+        html+=`<tr><td>${dataBR(d.data)} <span style="color:var(--mut2);font-size:10.5px">${ds}</span></td>
           <td class="num">${hMin(d.min)}</td><td class="num">${d.norm?hMin(d.norm):'—'}</td>
-          <td class="num">${d.e50?'<span class="badge b50">'+hMin(d.e50)+'</span>':'—'}</td>
-          <td class="num">${d.e100?'<span class="badge b100">'+hMin(d.e100)+'</span>':'—'}</td></tr>`;
+          <td class="num">${d.e50?'<span class="li-tag t-a">'+hMin(d.e50)+'</span>':'—'}</td>
+          <td class="num">${d.e100?'<span class="li-tag t-s">'+hMin(d.e100)+'</span>':'—'}</td></tr>`;
       });
-      // semanas
       const sem=semanasMes(e.id,ma);
-      html+='<tr><td colspan="5" style="padding-top:8px;font-size:11px;color:var(--mut)">Semanas: '+
-        sem.map(s=>dataBR(s.ini.toISOString().slice(0,10)).slice(0,5)+' → '+hMin(s.min)+(s.excedeu?' ⚠️':'')).join(' · ')+'</td></tr>';
-      html+='</table>';
+      html+='<tr><td colspan="5" style="padding-top:9px;font-size:10.5px;color:var(--mut)"><b>Semanas:</b> '
+        +sem.map(s=>dataBR(s.ini.toISOString().slice(0,10)).slice(0,5)+' → '+hMin(s.min)+(s.excedeu?' ⚠️':'')).join(' · ')+'</td></tr>';
+      html+='</table></div>';
     });
     el.innerHTML=html||'<div class="mini">Sem registros no mês.</div>';
   }
 }
 
-/* ---- equipe ---- */
+/* ══════════════════ EQUIPE / FERIADOS / CONFIG ══════════════════ */
 function addEmp(){
-  const nome=prompt('Nome do colaborador:');
-  if(!nome||!nome.trim())return;
+  const nome=prompt('Nome do colaborador:');if(!nome||!nome.trim())return;
   const cargo=prompt('Função (ex.: Elétrico, Ajudante, Adm):','')||'';
   const alm=confirm('Trabalha EXTERNO (não marca almoço)?\n\nOK = desconta o almoço automaticamente\nCancelar = ele bate o almoço normalmente');
-  const sal=prompt('Salário mensal (R$) — só números, ex.: 1621:','');
-  const pin=alm?'':(prompt('PIN de 4 números (vazio = sem PIN):','')||'');
-  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:String(pin).trim().slice(0,4),almocoAuto:alm,almocoMin:Number(DB.cfg.almoco)||60,salario:parseFloat(String(sal).replace(',','.'))||0});
-  save();renderLista();adminRender();
+  const sal=prompt('Salário mensal (R$) — só números:','');
+  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:'',almocoAuto:alm,
+    almocoMin:Number(DB.cfg.almoco)||60,salario:parseFloat(String(sal).replace(',','.'))||0});
+  save();renderAll();adminRender();
 }
 function editEmp(id){
   const e=empById(id);if(!e)return;
   const nome=prompt('Nome:',e.nome);if(nome===null)return;
   const cargo=prompt('Função:',e.cargo||'');if(cargo===null)return;
-  const alm=confirm('Trabalha EXTERNO (almoço automático)?\n\nOK = sim   /   Cancelar = marca almoço'); 
+  const alm=confirm('Almoço automático (trabalha externo)?\n\nOK = sim   /   Cancelar = marca almoço');
   const sal=prompt('Salário mensal (R$):',e.salario?String(e.salario):'');if(sal===null)return;
   const pin=prompt('PIN de 4 números (vazio = sem PIN):',e.pin||'');if(pin===null)return;
   e.nome=nome.trim()||e.nome;e.cargo=cargo.trim();e.almocoAuto=alm;
   e.almocoMin=Number(DB.cfg.almoco)||60;e.pin=String(pin).trim().slice(0,4);
   e.salario=parseFloat(String(sal).replace(',','.'))||0;
-  save();renderLista();adminRender();
+  save();renderAll();adminRender();
 }
 function delEmp(id){
   const e=empById(id);if(!e)return;
-  if(!confirm('Remover "'+e.nome+'" da lista? O histórico de pontos dele continua salvo.'))return;
-  e.ativo=false;save();renderLista();adminRender();
+  if(!confirm('Remover "'+e.nome+'" da lista?\n\nO histórico de pontos dele continua salvo.'))return;
+  e.ativo=false;save();renderAll();adminRender();
 }
-
-/* ---- feriados ---- */
 function addFer(){
-  const d=document.getElementById('ferData').value;
-  const n=document.getElementById('ferNome').value.trim();
+  const d=document.getElementById('ferData').value,n=document.getElementById('ferNome').value.trim();
   if(!d){alert('Escolha a data');return}
   if((DB.feriados||[]).some(f=>f.data===d)){alert('Já existe feriado nessa data');return}
-  DB.feriados=DB.feriados||[];
-  DB.feriados.push({data:d,nome:n||'Feriado'});
+  DB.feriados=DB.feriados||[];DB.feriados.push({data:d,nome:n||'Feriado'});
   document.getElementById('ferData').value='';document.getElementById('ferNome').value='';
   save();adminRender();
 }
 function delFer(i){DB.feriados.splice(i,1);save();adminRender()}
 function addFerNacionais(){
-  const ano=(new Date()).getFullYear();
-  const lista=[
-    [ano+'-01-01','Confraternização Universal'],
-    [ano+'-04-21','Tiradentes'],
-    [ano+'-05-01','Dia do Trabalho'],
-    [ano+'-09-07','Independência'],
-    [ano+'-10-12','Nossa Senhora Aparecida'],
-    [ano+'-11-02','Finados'],
-    [ano+'-11-15','Proclamação da República'],
-    [ano+'-11-20','Consciência Negra'],
-    [ano+'-12-25','Natal'],
-    [ano+'-12-24','Véspera de Natal'],
-    [ano+'-12-31','Véspera de Ano Novo']
-  ];
-  DB.feriados=DB.feriados||[];
-  let n=0;
-  lista.forEach(([d,nome])=>{
-    if(!DB.feriados.some(f=>f.data===d)){DB.feriados.push({data:d,nome});n++}
-  });
-  save();adminRender();
-  alert(n+' feriado(s) adicionado(s) de '+ano);
-}
-
-/* ---- ajustes ---- */
-function renderDiasCfg(){
-  const el=document.getElementById('cfgDias');if(!el)return;
-  const nomes={0:'D',1:'S',2:'T',3:'Q',4:'Q',5:'S',6:'S'};
-  el.innerHTML=[1,2,3,4,5,6].map(d=>{
-    const on=(DB.cfg.diasUteis||[]).includes(d);
-    return `<button class="btn sm ${on?'p':'gray'}" onclick="toggleDia(${d})" style="min-width:44px">${{1:'Seg',2:'Ter',3:'Qua',4:'Qui',5:'Sex',6:'Sáb'}[d]}</button>`;
-  }).join('');
-  const info=document.getElementById('cfgJornadaInfo');
-  if(info)info.textContent='Carga diária: '+hMin(cargaDiaMin())+' · '+DB.cfg.jornada+'h ÷ '+(DB.cfg.diasUteis||[]).length+' dias';
-}
-function toggleDia(d){
-  let l=DB.cfg.diasUteis||[];
-  if(l.includes(d))l=l.filter(x=>x!==d);else l=l.concat(d).sort();
-  if(!l.length){alert('Selecione pelo menos um dia');return}
-  DB.cfg.diasUteis=l;save();renderDiasCfg();
+  const a=new Date().getFullYear();
+  const lista=[[a+'-01-01','Confraternização Universal'],[a+'-04-21','Tiradentes'],[a+'-05-01','Dia do Trabalho'],
+    [a+'-09-07','Independência'],[a+'-10-12','Nossa Senhora Aparecida'],[a+'-11-02','Finados'],
+    [a+'-11-15','Proclamação da República'],[a+'-11-20','Consciência Negra'],[a+'-12-25','Natal']];
+  DB.feriados=DB.feriados||[];let n=0;
+  lista.forEach(([d,nome])=>{if(!DB.feriados.some(f=>f.data===d)){DB.feriados.push({data:d,nome});n++}});
+  save();adminRender();alert(n+' feriado(s) adicionado(s) de '+a);
 }
 function salvarJornada(){
   const j=parseFloat(document.getElementById('cfgJornada').value);
@@ -894,18 +1131,8 @@ function salvarJornada(){
   const dv=parseInt(document.getElementById('cfgDivisor').value)||220;
   if(!j||j<1||j>60){alert('Horas por semana inválidas');return}
   DB.cfg.jornada=j;DB.cfg.almoco=a||60;DB.cfg.divisor=dv;save();
-  renderDiasCfg();renderRelatorio();
-  alert('Jornada salva: '+j+'h por semana ('+hMin(cargaDiaMin())+'/dia útil)');
-}
-function salvarSheet(){
-  const v=document.getElementById('cfgSheet').value.trim();
-  if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v)){alert('O link deve começar com https://script.google.com/macros/s/ e terminar em /exec');return}
-  DB.cfg.sheet=v;save();atualizaCloud();
-  if(v){
-    fetch(NTFY_CFG,{method:'POST',body:JSON.stringify({sheet:v,t:Date.now()})}).catch(()=>{});
-    enviarFila();cloudRead();
-    alert('Salvo! O link já foi publicado para os celulares que lerem o QR.');
-  }else alert('Link removido.');
+  renderJornadaInfo();renderRelatorio();renderAll();
+  alert('Jornada salva: '+j+'h/semana ('+hMin(cargaDiaMin())+'/dia útil)');
 }
 function salvarSenha(){
   const v=document.getElementById('cfgSenha').value.trim();
@@ -913,47 +1140,147 @@ function salvarSenha(){
   DB.cfg.senha=v;save();document.getElementById('cfgSenha').value='';
   alert('Senha do gestor alterada.');
 }
-function sincrAgora(){enviarFila();cloudRead().then(()=>{adminRender();renderRelatorio();alert('Sincronizado com a planilha.')})}
-
-/* ---- export ---- */
-function expCSVMes(){
-  const ma=document.getElementById('relMes').value;
-  const ativos=DB.emps.filter(e=>e.ativo!==false);
-  let csv='COLABORADOR;SALARIO;VALOR HORA;DIAS;HORAS NORMAIS;EXTRA 50%;EXTRA 100%;HORAS TOTAL;FALTAS;R$ EXTRA 50;R$ EXTRA 100;R$ TOTAL EXTRA;R$ DESCONTO FALTA\n';
-  ativos.forEach(e=>{
-    const r=calcMesR$(e.id,ma);const c=r.c;
-    csv+=[e.nome,(e.salario||0).toFixed(2).replace('.',','),r.vh.toFixed(2).replace('.',','),c.dias,hMin(c.norm),hMin(c.e50),hMin(c.e100),hMin(c.minTot),c.faltas,
-      r.v50.toFixed(2).replace('.',','),r.v100.toFixed(2).replace('.',','),r.totalExtra.toFixed(2).replace('.',','),r.descFalta.toFixed(2).replace('.',',')].join(';')+'\n';
-  });
-  csv+='\nDETALHE\nDATA;COLABORADOR;HORAS;NORMAL;E50;E100;TIPO DIA\n';
-  ativos.forEach(e=>{
-    const c=calcMes(e.id,ma);
-    c.diasDetalhe.forEach(d=>{csv+=[d.data,e.nome,hMin(d.min),hMin(d.norm),hMin(d.e50),hMin(d.e100),d.td].join(';')+'\n'});
-  });
-  const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);
-  a.download='ponto-'+ma+'.csv';a.click();
+function sincrAgora(){
+  enviarFila();cloudRead().then(()=>{adminRender();renderAll();renderRelatorio();alert('Sincronizado.')});
 }
-function urlQR(){return 'https://casaencantada.app.br/ponto/'}
-function gerarQR(){
-  document.getElementById('qrLink').textContent=urlQR();
-  document.getElementById('mQR').classList.add('on');
-}
+const urlQR=()=>'https://casaencantada.app.br/ponto/';
+function gerarQR(){document.getElementById('qrLink').textContent=urlQR();
+  document.getElementById('mQR').classList.add('on')}
 function copiarLink(){
   const l=urlQR();
   if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>alert('Link copiado!'));
   else prompt('Copie:',l);
 }
 
-/* ================= INIT ================= */
+/* ══════════════════ EXPORTAÇÃO ══════════════════ */
+function expCSVMes(){
+  const ma=document.getElementById('relMes').value,at=ativos();
+  let csv='COLABORADOR;SALARIO;VALOR HORA;DIAS;NORMAIS;E50;E100;TOTAL;FALTAS;R$ 50;R$ 100;R$ TOTAL EXTRA;R$ FALTA\n';
+  at.forEach(e=>{
+    const r=calcMesR$(e.id,ma),c=r.c;
+    csv+=[e.nome,(e.salario||0).toFixed(2).replace('.',','),r.vh.toFixed(2).replace('.',','),c.dias,
+      hMin(c.norm),hMin(c.e50),hMin(c.e100),hMin(c.minTot),c.faltas,
+      r.v50.toFixed(2).replace('.',','),r.v100.toFixed(2).replace('.',','),
+      r.totalExtra.toFixed(2).replace('.',','),r.descFalta.toFixed(2).replace('.',',')].join(';')+'\n';
+  });
+  csv+='\nDETALHE\nDATA;COLABORADOR;HORAS;NORMAL;E50;E100;TIPO DIA\n';
+  at.forEach(e=>{const c=calcMes(e.id,ma);
+    c.diasDetalhe.forEach(d=>{csv+=[dataBR(d.data),e.nome,hMin(d.min),hMin(d.norm),hMin(d.e50),hMin(d.e100),d.td].join(';')+'\n'})});
+  const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='ponto-'+ma+'.csv';a.click();
+}
+
+/* relatório em Word (.doc que abre no Word com formatação) */
+function expWord(){
+  const ma=document.getElementById('relMes').value;
+  const at=ativos();
+  const empresa=DB.cfg.empresa||'Mantena Solar';
+  const linhas=at.map(e=>{
+    const r=calcMesR$(e.id,ma),c=r.c;
+    const sem=!(Number(e.salario)>0);
+    return `<tr>
+      <td>${esc(e.nome)}</td>
+      <td align="center">${c.dias}</td>
+      <td align="center">${hMin(c.norm)}</td>
+      <td align="center">${hMin(c.e50)}</td>
+      <td align="center">${hMin(c.e100)}</td>
+      <td align="center">${sem?'—':moeda(e.salario)}</td>
+      <td align="center">${sem?'—':moeda(r.totalExtra)}</td>
+      <td align="center">${c.faltas}</td>
+    </tr>`;
+  }).join('');
+
+  let totFolha=0,totExtra=0,totDesc=0,totFaltas=0;
+  at.forEach(e=>{const r=calcMesR$(e.id,ma);
+    totFolha+=(Number(e.salario)||0);totExtra+=r.totalExtra;
+    totDesc+=r.descFalta;totFaltas+=r.c.faltas});
+
+  const det=at.map(e=>{
+    const c=calcMes(e.id,ma);
+    if(!c.diasDetalhe.length)return'';
+    return `<p style="margin-top:16pt"><b>${esc(e.nome)}</b></p>
+      <table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:9pt">
+      <tr style="background:#e8edf5"><th>Dia</th><th>Horas</th><th>Normal</th><th>Extra 50%</th><th>Extra 100%</th></tr>
+      ${c.diasDetalhe.map(d=>`<tr>
+        <td>${dataBR(d.data)}</td><td align="center">${hMin(d.min)}</td>
+        <td align="center">${d.norm?hMin(d.norm):'—'}</td>
+        <td align="center">${hMin(d.e50)}</td>
+        <td align="center">${hMin(d.e100)}</td></tr>`).join('')}
+      </table>`;
+  }).join('');
+
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="utf-8"><title>Relatório de Ponto — ${mesBR(ma)}</title>
+  <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+  <style>
+    @page{size:A4 portrait;margin:2cm 1.8cm}
+    body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt;color:#111}
+    h1{font-size:17pt;margin:0 0 2pt;color:#0f1729}
+    .sub{font-size:9pt;color:#555;margin-bottom:14pt}
+    h2{font-size:11.5pt;margin:16pt 0 6pt;color:#0f1729;border-bottom:1.5pt solid #0f1729;padding-bottom:3pt}
+    table{border-collapse:collapse;width:100%;font-size:9.5pt}
+    th{background:#0f1729;color:#fff;padding:5pt;text-align:left;font-size:8.5pt;text-transform:uppercase}
+    td{border:0.5pt solid #999;padding:4pt}
+    .tot td{background:#e8edf5;font-weight:bold}
+    .box{border:1pt solid #0f1729;padding:9pt;margin-top:12pt;background:#f7f9fc}
+    .foot{margin-top:22pt;font-size:8pt;color:#666;border-top:0.5pt solid #ccc;padding-top:6pt}
+  </style></head><body>
+  <h1>Relatório de Ponto</h1>
+  <div class="sub"><b>${esc(empresa)}</b> &nbsp;·&nbsp; Competência: ${mesBR(ma)} &nbsp;·&nbsp; Emitido em ${dataBR(hoje())} às ${hhmm()}</div>
+
+  <h2>Resumo por colaborador</h2>
+  <table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Colaborador</th><th>Dias</th><th>Normais</th><th>Extra 50%</th>
+    <th>Extra 100%</th><th>Salário</th><th>R$ Extra</th><th>Faltas</th></tr>
+    ${linhas}
+    <tr class="tot"><td>TOTAL</td><td align="center">—</td><td align="center">—</td>
+    <td align="center">—</td><td align="center">—</td>
+    <td align="center">${moeda(totFolha)}</td>
+    <td align="center">${moeda(totExtra)}</td>
+    <td align="center">${totFaltas}</td></tr>
+  </table>
+
+  <div class="box">
+    <b style="font-size:11pt">Fechamento do mês</b><br><br>
+    Folha base (salários): <b>${moeda(totFolha)}</b><br>
+    (+) Horas extras: <b>${moeda(totExtra)}</b><br>
+    (−) Desconto de faltas: <b>${moeda(totDesc)}</b> (${totFaltas} falta${totFaltas===1?'':'s'})<br>
+    <span style="font-size:12pt">= <b>TOTAL DO MÊS: ${moeda(totFolha+totExtra-totDesc)}</b></span>
+  </div>
+
+  <p style="font-size:8.5pt;color:#555;margin-top:10pt">
+    Regras: jornada de ${DB.cfg.jornada}h semanais (${hMin(cargaDiaMin())}/dia útil) ·
+    sábado = extra 50% · domingo e feriado = extra 100% ·
+    divisor mensal ${DB.cfg.divisor}h · falta = salário ÷ 30.
+  </p>
+
+  <h2>Detalhamento dia a dia</h2>
+  ${det||'<p>Sem registros no período.</p>'}
+
+  <div class="foot">
+    ${esc(empresa)} — Relatório gerado pelo Cartão de Ponto em ${dataBR(hoje())} às ${hhmm()}.
+  </div>
+  </body></html>`;
+
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Relatorio-Ponto-'+ma+'.doc';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ══════════════════ INIT ══════════════════ */
 load();
+_ultimoPuxado=Number(localStorage.getItem('ponto_ultimo_nuvem'))||0;
 document.getElementById('nomeEmpresa').textContent=DB.cfg.empresa||'Mantena Solar';
 document.getElementById('selo').textContent=SELO;
-tique();renderLista();atualizaCloud();
+tique();renderAll();atualizaCloud();
 puxarCfgNuvem();
-setTimeout(()=>{enviarFila();cloudRead()},1200);
-setInterval(()=>{save();enviarFila();cloudRead()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){enviarFila();cloudRead();renderLista()}});
+setTimeout(()=>{cloudRead()},900);
+setInterval(()=>{save();enviarFila();cloudRead();renderAll()},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){enviarFila();cloudRead();renderAll()}});
 </script>
 </body>
 </html>

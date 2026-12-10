@@ -1,5 +1,5 @@
 /**
- * CARTÃO DE PONTO — Mantena Solar v2.1
+ * CARTÃO DE PONTO — Mantena Solar v3.0
  * Cole TODO este código em script.google.com → Novo projeto → salvar → Implantar.
  *
  * - cada mês vira uma ABA própria (PONTO 2026-10, PONTO 2026-11...)
@@ -8,8 +8,9 @@
  * Jornada padrão: 44h/semana (8h48/dia) · divisor 220
  */
 
-// 1) COLE AQUI o ID da sua planilha (o trecho entre /d/ e /edit na URL)
-var SHEET_ID = 'COLE_AQUI_O_ID_DA_PLANILHA';
+// O ID da planilha JÁ ESTÁ PREENCHIDO abaixo (PONTO MANTENA SOLAR).
+// Só troque se quiser usar outra planilha.
+var SHEET_ID = '1UtfpWRwWpnNnL7MZiLyjKbURkVND1c7CAyPGFbUM3G8'; // PONTO MANTENA SOLAR (já configurado)
 
 var CABECALHO = ['ID', 'DATA', 'HORA', 'COLABORADOR', 'TIPO', 'DISPOSITIVO', 'CARIMBO'];
 var ABA_RESUMO = 'RESUMO MENSAL';
