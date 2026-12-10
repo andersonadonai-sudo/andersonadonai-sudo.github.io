@@ -342,6 +342,7 @@
           <button data-rel="parados">💤 Itens parados</button>
           <button data-rel="falta">🚨 Em falta</button>
           <button data-rel="consumo">📅 Consumo por período</button>
+          <button data-rel="mensal">📆 Relatório mensal</button>
         </div>
         <div id="rel-controles" style="margin-bottom:14px;"></div>
         <div class="barra-botoes">
@@ -936,6 +937,10 @@ function renderRelatorio() {
     ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Data de</label><input type='date' id='rel-de' value='" + diasAtras(30) + "'></div><div class='f'><label>Data até</label><input type='date' id='rel-ate' value='" + hoje() + "'></div><div class='f'><button class='btn' id='rel-gerar'>Gerar</button></div></div>";
     $("rel-gerar").addEventListener("click", relConsumo);
     relConsumo();
+  } else if (relAtual === "mensal") {
+    ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Mês</label><input type='month' id='rel-mes' value='" + hoje().slice(0, 7) + "'></div></div>";
+    $("rel-mes").addEventListener("change", relMensal);
+    relMensal();
   } else {
     ctrl.innerHTML = "";
     if (relAtual === "maissaem") relMaisSaem();
@@ -1008,6 +1013,56 @@ function relConsumo() {
   if (!linhas.length) h += "<tr><td colspan='3' class='c'>Sem movimentações no período.</td></tr>";
   h += "<tr><td data-l='Produto'><strong>TOTAL</strong></td><td data-l='Entradas' class='n'><strong>" + fmtQ(te) + "</strong></td><td data-l='Saídas' class='n'><strong>" + fmtQ(ts) + "</strong></td></tr></tbody></table>";
   setRel("Consumo por período (" + fmtData(de) + " a " + fmtData(ate) + ")", h);
+}
+const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+function relMensal() {
+  const mes = $("rel-mes") ? $("rel-mes").value : hoje().slice(0, 7);
+  if (!mes) { setRel("Relatório mensal", '<div class="vazio">Escolha um mês.</div>'); return; }
+  const partes = mes.split("-");
+  const ano = parseInt(partes[0], 10), m = parseInt(partes[1], 10);
+  const de = mes + "-01";
+  const ate = mes + "-" + String(new Date(ano, m, 0).getDate()).padStart(2, "0");
+  const nomeMes = MESES_PT[m - 1] + " de " + ano;
+  const doMes = state.moves.filter((x) => x.date >= de && x.date <= ate);
+  let totEnt = 0, totSai = 0, totPerda = 0, nAjustes = 0;
+  const agg = {};
+  doMes.forEach((x) => {
+    if (!agg[x.itemid]) agg[x.itemid] = { ent: 0, sai: 0 };
+    if (x.type === "in") { agg[x.itemid].ent += x.qty; totEnt += x.qty; }
+    else if (x.type === "out") { agg[x.itemid].sai += Math.abs(x.qty); totSai += Math.abs(x.qty); }
+    else if (x.type === "perda") { agg[x.itemid].sai += Math.abs(x.qty); totPerda += Math.abs(x.qty); }
+    else if (x.type === "ajuste") { nAjustes++; }
+  });
+  function saldoFimMes(it) {
+    let s = it.qty;
+    state.moves.forEach((x) => {
+      if (x.itemid !== it.id || x.date <= ate) return;
+      if (x.type === "in" || x.type === "ajuste") s -= x.qty; else s += Math.abs(x.qty);
+    });
+    return s;
+  }
+  let h = "<p style='padding:12px 14px;font-size:17px;'><strong>" + doMes.length + "</strong> lançamentos no mês · <strong>Entradas:</strong> " + fmtQ(totEnt) + " · <strong>Saídas:</strong> " + fmtQ(totSai) + (totPerda > 0 ? " · <strong>Perdas:</strong> " + fmtQ(totPerda) : "") + (nAjustes > 0 ? " · <strong>Ajustes:</strong> " + nAjustes : "") + "</p>";
+  const linhas = Object.keys(agg).map((id) => ({ it: itemPorId(id), ent: agg[id].ent, sai: agg[id].sai })).filter((x) => x.it).sort((a, b) => (b.sai - a.sai) || (b.ent - a.ent));
+  h += "<h3 style='padding:14px 14px 6px;'>Movimento do mês por produto</h3>";
+  h += "<table><thead><tr><th>Produto</th><th class='n'>Entradas</th><th class='n'>Saídas</th><th class='n'>Saldo no fim do mês</th></tr></thead><tbody>";
+  linhas.forEach((x) => { h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Entradas' class='n'>" + fmtQ(x.ent) + "</td><td data-l='Saídas' class='n'>" + fmtQ(x.sai) + "</td><td data-l='Saldo fim do mês' class='n'><strong>" + fmtQ(saldoFimMes(x.it)) + " " + esc(x.it.unit) + "</strong></td></tr>"; });
+  if (!linhas.length) h += "<tr><td colspan='4' class='c'>Sem movimentações neste mês.</td></tr>";
+  h += "</tbody></table>";
+  const porQuem = {};
+  doMes.forEach((x) => { const q = x.by || "—"; porQuem[q] = (porQuem[q] || 0) + 1; });
+  const quem = Object.keys(porQuem).sort((a, b) => porQuem[b] - porQuem[a]);
+  if (quem.length) {
+    h += "<h3 style='padding:14px 14px 6px;'>Lançamentos por pessoa</h3><table><thead><tr><th>Quem lançou</th><th class='n'>Lançamentos</th></tr></thead><tbody>";
+    quem.forEach((q) => { h += "<tr><td data-l='Quem lançou'>" + esc(q) + "</td><td data-l='Lançamentos' class='n'>" + porQuem[q] + "</td></tr>"; });
+    h += "</tbody></table>";
+  }
+  const falta = state.itens.filter((i) => i.qty === 0 || (i.min > 0 && i.qty <= i.min)).sort((a, b) => (a.qty - b.qty) || a.name.localeCompare(b.name));
+  h += "<h3 style='padding:14px 14px 6px;'>Precisa comprar (saldo de hoje)</h3>";
+  h += "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
+  falta.forEach((i) => { const st = statusItem(i); h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(i.name) + "</span></td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td></tr>"; });
+  if (!falta.length) h += "<tr><td colspan='4' class='c'>Nada em falta. 🎉</td></tr>";
+  h += "</tbody></table>";
+  setRel("Relatório mensal — " + nomeMes, h);
 }
 
 /* ------------------------- CONFIGURAÇÕES ------------------------- */
