@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0f1729">
+<title>Registro de Ponto — Mantena Solar</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>⏱️</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1729;--card:#182338;--card2:#1f2d47;--line:#2c3d5c;--tx:#eaf0fb;--mut:#93a3bd;
+  --grn:#22c55e;--red:#ef4444;--blu:#3b82f6;--org:#f59e0b;--vio:#8b5cf6;
+}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;font-size:17px;min-height:100vh;padding-bottom:30px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{text-align:center;padding:22px 10px 6px}
+header h1{font-size:20px;font-weight:800;letter-spacing:.3px}
+header .sub{font-size:13px;color:var(--mut);margin-top:2px}
+.relogio{text-align:center;margin:14px 0 6px}
+.relogio .h{font-size:46px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+.relogio .d{font-size:14px;color:var(--mut);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.card h2{font-size:15px;font-weight:800;margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+.emp{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:.13s;font-weight:700;font-size:16px;line-height:1.2}
+.emp:active{transform:scale(.97);border-color:var(--blu)}
+.emp .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--blu));display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:16px;font-weight:800}
+.emp .st{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:4px}
+.emp .st.on{color:var(--grn)}
+.btn{border:none;border-radius:14px;padding:16px 20px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.13s}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--blu);color:#fff;width:100%}
+.btn.g{background:var(--grn);color:#04220f;width:100%}
+.btn.r{background:var(--red);color:#fff;width:100%}
+.btn.o{background:var(--org);color:#2a1500;width:100%}
+.btn.sm{padding:9px 13px;font-size:14px;width:auto;border-radius:10px}
+.btn.gray{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+input,select{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;font-family:inherit}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.mask{position:fixed;inset:0;background:rgba(6,10,18,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100;backdrop-filter:blur(3px)}
+.mask.on{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:400px;max-height:92vh;overflow-y:auto;text-align:center}
+.modal h3{font-size:20px;margin-bottom:4px}
+.modal .quem{font-size:26px;font-weight:800;margin:10px 0 2px}
+.modal .hora{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 16px;letter-spacing:1px}
+.tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.tag.e{background:rgba(34,197,94,.15);color:var(--grn)}
+.tag.s{background:rgba(239,68,68,.15);color:var(--red)}
+.tag.a{background:rgba(245,158,11,.15);color:var(--org)}
+.pin{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.pin input{width:56px;height:62px;text-align:center;font-size:26px;padding:0;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);font-weight:800}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
+.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:12px;padding:12px;font-size:14px;margin-top:12px;text-align:left}
+.mini{font-size:12px;color:var(--mut);line-height:1.55}
+.foot{text-align:center;padding:26px 10px 10px;font-size:11px;color:#5b6b85}
+.hide{display:none!important}
+.cdot{width:8px;height:8px;border-radius:50%;background:#5b6b85;display:inline-block;margin-right:5px}
+.cdot.on{background:var(--grn);box-shadow:0 0 7px var(--grn)}
+.selo{position:fixed;bottom:8px;right:10px;font-size:10px;color:#42536e;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⏱️ Registro de Ponto</h1>
+    <div class="sub" id="nomeEmpresa">Mantena Solar</div>
+  </header>
+
+  <div class="relogio">
+    <div class="h" id="horaAgora">--:--</div>
+    <div class="d" id="dataAgora">—</div>
+  </div>
+
+  <div class="card">
+    <h2>Toque no seu nome</h2>
+    <div class="grid" id="listaEmp"></div>
+    <div id="semEmp" class="mini hide" style="text-align:center;padding:10px">Nenhum colaborador cadastrado. Entre em ⚙️ Configurações para cadastrar.</div>
+  </div>
+
+  <div style="text-align:center;margin:6px 0 18px">
+    <button class="btn gray sm" onclick="abrirAdmin()">⚙️ Configurações</button>
+  </div>
+
+  <div class="foot">
+    <span class="cdot" id="cloudDot"></span><span id="cloudTxt">Planilha não configurada</span><br><br>
+    Registro de Ponto · Mantena Solar
+  </div>
+</div>
+<div class="selo" id="selo">v1.0</div>
+
+<!-- modal ação -->
+<div class="mask" id="mAct">
+  <div class="modal">
+    <h3 id="actEmp">—</h3>
+    <div class="quem" id="actHora">--:--</div>
+    <div id="actTag"></div>
+    <div id="actUltimo" class="mini" style="margin:10px 0"></div>
+    <div id="actBtns"></div>
+    <button class="btn gray" style="width:100%;margin-top:10px" onclick="fecharAct()">Cancelar</button>
+  </div>
+</div>
+
+<!-- modal OK -->
+<div class="mask" id="mOk">
+  <div class="modal">
+    <div style="font-size:54px">✅</div>
+    <h3>Ponto registrado!</h3>
+    <div class="quem" id="okNome">—</div>
+    <div class="hora" id="okHora">--:--</div>
+    <div id="okTipo" style="margin-bottom:14px"></div>
+    <div class="ok" id="okMsg">Salvo. Já vai para a planilha.</div>
+    <button class="btn p" style="margin-top:14px" onclick="fecharOk()">Fechar</button>
+  </div>
+</div>
+
+<!-- modal PIN -->
+<div class="mask" id="mPin">
+  <div class="modal">
+    <h3 id="pinQuem">—</h3>
+    <div class="mini">Digite seu PIN de 4 números</div>
+    <div class="pin">
+      <input id="p1" inputmode="numeric" maxlength="1" oninput="pinNext(this,'p2')">
+      <input id="p2" inputmode="numeric" maxlength="1" oninput="pinNext(this,'p3')">
+      <input id="p3" inputmode="numeric" maxlength="1" oninput="pinNext(this,'p4')">
+      <input id="p4" inputmode="numeric" maxlength="1" oninput="pinFim()">
+    </div>
+    <div id="pinErr" class="err hide">PIN incorreto</div>
+    <button class="btn gray" style="width:100%;margin-top:10px" onclick="document.getElementById('mPin').classList.remove('on')">Cancelar</button>
+  </div>
+</div>
+
+<!-- modal admin login -->
+<div class="mask" id="mAdmLogin">
+  <div class="modal">
+    <h3>🔒 Área do gestor</h3>
+    <div class="mini" style="margin-bottom:12px">Digite a senha do gestor</div>
+    <input type="password" id="admSenha" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:6px" onkeydown="if(event.key==='Enter')entrarAdmin()">
+    <div id="admErr" class="err hide">Senha incorreta</div>
+    <button class="btn p" style="margin-top:12px" onclick="entrarAdmin()">Entrar</button>
+    <button class="btn gray" style="width:100%;margin-top:8px" onclick="document.getElementById('mAdmLogin').classList.remove('on')">Cancelar</button>
+  </div>
+</div>
+
+<!-- painel admin -->
+<div class="mask" id="mAdmin" style="align-items:flex-start">
+  <div class="modal" style="text-align:left;max-width:560px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">Gestão de Ponto</h3>
+      <button class="btn gray sm" onclick="fecharAdmin()">Fechar</button>
+    </div>
+
+    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px">Hoje — quem já bateu</h2>
+    <div id="admHoje"></div>
+
+    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Colaboradores</h2>
+    <div id="admEmps"></div>
+    <button class="btn p sm" style="margin-top:8px" onclick="addEmp()">＋ Cadastrar colaborador</button>
+
+    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Planilha Google</h2>
+    <label>Link do Apps Script (termina em /exec)</label>
+    <input id="cfgSheet" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn g sm" style="margin-top:8px" onclick="salvarSheet()">Salvar e publicar para os celulares</button>
+    <div class="mini" style="margin-top:6px">Depois de salvar, todos os aparelhos que lerem o QR recebem este link sozinhos.</div>
+
+    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Senha do gestor</h2>
+    <input id="cfgSenha" inputmode="numeric" maxlength="8" placeholder="ex.: 1234">
+    <button class="btn gray sm" style="margin-top:8px" onclick="salvarSenha()">Alterar senha</button>
+
+    <h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px">Relatórios</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn gray sm" onclick="verPeriodo()">📅 Período / horas</button>
+      <button class="btn gray sm" onclick="expCSV()">⬇️ Exportar CSV</button>
+      <button class="btn gray sm" onclick="sincrAgora()">☁️ Sincronizar agora</button>
+      <button class="btn gray sm" onclick="gerarQR()">🔗 Ver QR da parede</button>
+    </div>
+    <div id="admPeriodo" style="margin-top:12px"></div>
+    <div class="mini" style="margin-top:16px;border-top:1px solid var(--line);padding-top:10px">Registros ficam salvos no aparelho e vão para a planilha. Se a internet cair, o registro espera e sobe depois — nada se perde.</div>
+  </div>
+</div>
+
+<!-- modal QR -->
+<div class="mask" id="mQR">
+  <div class="modal">
+    <h3>QR da parede</h3>
+    <div class="mini" style="margin-bottom:12px">Este é o link que o QR abre. Imprima o cartaz e cole na parede.</div>
+    <div id="qrBox" style="background:#fff;padding:14px;border-radius:14px;display:inline-block"></div>
+    <div class="mini" id="qrLink" style="margin-top:10px;word-break:break-all"></div>
+    <button class="btn p" style="margin-top:12px" onclick="copiarLink()">Copiar link</button>
+    <button class="btn gray" style="width:100%;margin-top:8px" onclick="document.getElementById('mQR').classList.remove('on')">Fechar</button>
+  </div>
+</div>
+
+<script>
+/* =================== CONFIG / ESTADO =================== */
+const LS='mantena_ponto_v1';
+const SELO='v1.0 · 10/12';
+const TOKEN='ponto2026';
+const NTFY_CFG='https://ntfy.sh/mantena-ponto-cfg-'+TOKEN;
+let DB={emps:[],recs:[],cfg:{empresa:'Mantena Solar',senha:'1234',sheet:'',token:TOKEN},fila:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function load(){
+  try{const r=localStorage.getItem(LS);if(r){const d=JSON.parse(r);DB={...DB,...d};DB.cfg={...DB.cfg,...(d.cfg||{})};DB.fila=DB.fila||[]}}catch(e){}
+  if(!DB.emps.length)DB.emps=[
+    {id:'anderson',nome:'Anderson',pin:'',cargo:'Gestão'},
+    {id:'wilson',nome:'Wilson',pin:'',cargo:'Diretor'},
+    {id:'sofia',nome:'Sofia',pin:'',cargo:'Adm'},
+    {id:'sandra',nome:'Sandra',pin:'',cargo:'Financeiro'},
+    {id:'junia',nome:'Junia',pin:'',cargo:'Vendas'},
+    {id:'antonio',nome:'Antônio',pin:'',cargo:'Elétrico'},
+    {id:'graciano',nome:'Graciano',pin:'',cargo:'Elétrico'},
+    {id:'stenio',nome:'Stênio',pin:'',cargo:'Ajudante'},
+    {id:'vitor',nome:'Vitor',pin:'',cargo:'Ajudante'}
+  ];
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
+
+/* =================== TEMPO =================== */
+function hoje(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function hhmm(d){d=d||new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function hhmmss(d){d=d||new Date();return hhmm(d)+':'+String(d.getSeconds()).padStart(2,'0')}
+function dataBR(s){if(!s)return'';const[a,b,c]=String(s).split('-');return c+'/'+b+'/'+a}
+function diaSemana(){
+  const d=new Date(),ds=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  return ds[d.getDay()]+', '+d.getDate()+'/'+String(d.getMonth()+1);
+}
+function tique(){
+  const n=new Date();
+  const h=document.getElementById('horaAgora');if(h)h.textContent=hhmmss(n);
+  const d=document.getElementById('dataAgora');if(d)d.textContent=diaSemana();
+}
+setInterval(tique,1000);
+
+/* =================== REGRAS DE BATIDA =================== */
+const TIPOS={
+  ENTRADA:{lbl:'ENTRADA',tag:'e',cor:'g',ico:'▶️'},
+  INICIO_ALMOCO:{lbl:'SAÍDA P/ ALMOÇO',tag:'a',cor:'o',ico:'🍽️'},
+  FIM_ALMOCO:{lbl:'VOLTA DO ALMOÇO',tag:'e',cor:'g',ico:'🔄'},
+  SAIDA:{lbl:'SAÍDA',tag:'s',cor:'r',ico:'⏹️'}
+};
+function recsHoje(empId){return DB.recs.filter(r=>r.empId===empId&&r.data===hoje()).sort((a,b)=>a.ts-b.ts)}
+function proximaBatida(empId){
+  const r=recsHoje(empId);
+  if(!r.length)return 'ENTRADA';
+  const ult=r[r.length-1].tipo;
+  if(ult==='ENTRADA')return 'INICIO_ALMOCO';
+  if(ult==='INICIO_ALMOCO')return 'FIM_ALMOCO';
+  if(ult==='FIM_ALMOCO')return 'SAIDA';
+  return 'ENTRADA';
+}
+function statusTxt(empId){
+  const r=recsHoje(empId);
+  if(!r.length)return{txt:'não bateu',on:false};
+  const u=r[r.length-1].tipo;
+  if(u==='ENTRADA')return{txt:'trabalhando',on:true};
+  if(u==='INICIO_ALMOCO')return{txt:'no almoço',on:false};
+  if(u==='FIM_ALMOCO')return{txt:'trabalhando',on:true};
+  return{txt:'saiu',on:false};
+}
+
+/* =================== TELAS =================== */
+let empSel=null, tipoSel=null, pinAlvo=null;
+function renderLista(){
+  const el=document.getElementById('listaEmp');
+  const ativos=DB.emps.filter(e=>e.ativo!==false);
+  document.getElementById('semEmp').classList.toggle('hide',ativos.length>0);
+  el.innerHTML=ativos.map(e=>{
+    const st=statusTxt(e.id);
+    const ini=(e.nome||'?').trim().charAt(0).toUpperCase();
+    return `<div class="emp" onclick="abrirAct('${e.id}')">
+      <div class="av">${ini}</div>${esc(e.nome)}
+      <span class="st ${st.on?'on':''}">${st.txt}${st.on?' ●':''}</span>
+    </div>`;
+  }).join('');
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function abrirAct(id){
+  empSel=DB.emps.find(e=>e.id===id);if(!empSel)return;
+  tipoSel=proximaBatida(id);
+  document.getElementById('actEmp').textContent=empSel.nome;
+  document.getElementById('actHora').textContent=hhmm();
+  const t=TIPOS[tipoSel];
+  document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';
+  const r=recsHoje(id);
+  document.getElementById('actUltimo').innerHTML=r.length
+    ? 'Hoje: '+r.map(x=>hhmm(new Date(x.ts))+' '+TIPOS[x.tipo].lbl.split(' ')[0].toLowerCase()).join(' · ')
+    : 'Primeira batida do dia';
+  const cor=t.cor;
+  document.getElementById('actBtns').innerHTML=
+    `<button class="btn ${cor}" style="width:100%;margin-bottom:8px" onclick="confirmar()">${t.ico} ${t.lbl}</button>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+       ${Object.keys(TIPOS).filter(k=>k!==tipoSel).map(k=>`<button class="btn gray sm" onclick="forcar('${k}')">${TIPOS[k].lbl}</button>`).join('')}
+     </div>`;
+  document.getElementById('mAct').classList.add('on');
+}
+function forcar(k){tipoSel=k;const t=TIPOS[k];document.getElementById('actTag').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';confirmar()}
+function fecharAct(){document.getElementById('mAct').classList.remove('on');empSel=null}
+
+function confirmar(){
+  if(!empSel)return;
+  if(empSel.pin){
+    pinAlvo=empSel;
+    document.getElementById('pinQuem').textContent=empSel.nome;
+    ['p1','p2','p3','p4'].forEach(x=>document.getElementById(x).value='');
+    document.getElementById('pinErr').classList.add('hide');
+    document.getElementById('mAct').classList.remove('on');
+    document.getElementById('mPin').classList.add('on');
+    setTimeout(()=>document.getElementById('p1').focus(),200);
+    return;
+  }
+  gravar();
+}
+function pinNext(el,prox){if(el.value)document.getElementById(prox).focus()}
+function pinFim(){
+  const p=['p1','p2','p3','p4'].map(x=>document.getElementById(x).value).join('');
+  if(p===String(pinAlvo.pin)){
+    document.getElementById('mPin').classList.remove('on');
+    empSel=pinAlvo;gravar();
+  }else{
+    document.getElementById('pinErr').classList.remove('hide');
+    ['p1','p2','p3','p4'].forEach(x=>document.getElementById(x).value='');
+    document.getElementById('p1').focus();
+  }
+}
+
+function gravar(){
+  const agora=new Date();
+  const rec={
+    id:uid(),empId:empSel.id,nome:empSel.nome,tipo:tipoSel,
+    ts:agora.getTime(),data:hoje(),hora:hhmm(agora),
+    disp:(navigator.userAgent||'').slice(0,0)+'web'
+  };
+  DB.recs.push(rec);save();
+  document.getElementById('okNome').textContent=rec.nome;
+  document.getElementById('okHora').textContent=rec.hora;
+  const t=TIPOS[rec.tipo];
+  document.getElementById('okTipo').innerHTML='<span class="tag '+t.tag+'">'+t.lbl+'</span>';
+  const msg=document.getElementById('okMsg');
+  msg.className='ok';
+  msg.textContent=DB.cfg.sheet?'Salvo e enviado para a planilha.':'Salvo neste aparelho. (Planilha ainda não configurada)';
+  document.getElementById('mOk').classList.add('on');
+  renderLista();
+  cloudWrite(rec).then(ok=>{
+    if(ok&&DB.cfg.sheet){msg.textContent='Salvo e enviado para a planilha ✅';atualizaCloud()}
+    else if(DB.cfg.sheet){msg.className='err';msg.textContent='Salvo no aparelho. Sem internet agora — vai para a planilha sozinho depois.'}
+  });
+  empSel=null;
+}
+function fecharOk(){document.getElementById('mOk').classList.remove('on')}
+
+/* =================== NUVEM (Google Sheets via Apps Script) =================== */
+function enfileirar(rec){DB.fila=DB.fila||[];if(!DB.fila.some(f=>f.id===rec.id))DB.fila.push(rec);save()}
+function cloudWrite(rec){
+  if(!DB.cfg.sheet){return Promise.resolve(false)}
+  const row=[rec.id,rec.data,rec.hora,rec.nome,rec.tipo,rec.disp,new Date(rec.ts).toISOString()];
+  return fetch(DB.cfg.sheet,{
+    method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({sheet:'PONTO',rows:[row]})
+  }).then(r=>r.json()).then(j=>{
+    if(j&&j.ok){DB.recs.filter(x=>x.id===rec.id).forEach(x=>x._nuvem=1);save();return true}
+    enfileirar(rec);return false;
+  }).catch(()=>{enfileirar(rec);return false});
+}
+function enviarFila(){
+  const f=(DB.fila||[]).slice();if(!f.length||!DB.cfg.sheet)return Promise.resolve();
+  const rows=f.map(r=>[r.id,r.data,r.hora,r.nome,r.tipo,r.disp,new Date(r.ts).toISOString()]);
+  return fetch(DB.cfg.sheet,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({sheet:'PONTO',rows:rows})})
+    .then(r=>r.json()).then(j=>{if(j&&j.ok){DB.fila=DB.fila.filter(x=>!f.some(y=>y.id===x.id));save()}}).catch(()=>{});
+}
+function cloudRead(){
+  if(!DB.cfg.sheet)return Promise.resolve();
+  return fetch(DB.cfg.sheet).then(r=>r.json()).then(j=>{
+    if(!j||!j.ok||!j.rows)return;
+    let novo=0;
+    j.rows.forEach((row,i)=>{
+      if(i===0)return; // cabeçalho
+      const id=String(row[0]||'');if(!id||id.length<5)return;
+      if(DB.recs.some(x=>x.id===id))return;
+      DB.recs.push({id,data:String(row[1]||''),hora:String(row[2]||''),nome:String(row[3]||''),tipo:String(row[4]||''),empId:empIdPorNome(String(row[3]||'')),ts:new Date(String(row[6]||row[1])).getTime()||Date.now(),disp:String(row[5]||''),_nuvem:1});
+      novo++;
+    });
+    if(novo){save();renderLista();if(document.getElementById('mAdmin').classList.contains('on'))adminRender()}
+    atualizaCloud();
+  }).catch(()=>{});
+}
+function empIdPorNome(n){const e=DB.emps.find(x=>(x.nome||'').toLowerCase()===String(n||'').toLowerCase());return e?e.id:'ext-'+(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function atualizaCloud(){
+  const d=document.getElementById('cloudDot'),t=document.getElementById('cloudTxt');
+  if(!d)return;
+  if(DB.cfg.sheet){d.classList.add('on');t.textContent='Planilha conectada'+((DB.fila&&DB.fila.length)?' · '+DB.fila.length+' esperando':'')}
+  else{d.classList.remove('on');t.textContent='Planilha não configurada'}
+}
+/* configuração publicada pelo gestor: qualquer celular que abrir o QR recebe o link */
+function puxarCfgNuvem(){
+  if(DB.cfg.sheet)return;
+  fetch(NTFY_CFG+'/json?poll=1&since=all').then(r=>r.text()).then(raw=>{
+    let achou=null;
+    String(raw).split('\n').forEach(l=>{
+      l=l.trim();if(!l)return;
+      try{const o=JSON.parse(l);if(!o||!o.message)return;const d=JSON.parse(o.message);
+        if(d&&d.sheet&&/^https:\/\/script\.google\.com/.test(d.sheet))achou=d.sheet;
+      }catch(e){}
+    });
+    if(achou){DB.cfg.sheet=achou;save();atualizaCloud();cloudRead()}
+  }).catch(()=>{});
+}
+
+/* =================== ADMIN =================== */
+function abrirAdmin(){
+  if(sessionStorage.getItem('ponto_adm')==='1'){adminAbrir();return}
+  document.getElementById('admSenha').value='';
+  document.getElementById('admErr').classList.add('hide');
+  document.getElementById('mAdmLogin').classList.add('on');
+  setTimeout(()=>document.getElementById('admSenha').focus(),200);
+}
+function entrarAdmin(){
+  const v=document.getElementById('admSenha').value;
+  if(v===String(DB.cfg.senha||'1234')){
+    sessionStorage.setItem('ponto_adm','1');
+    document.getElementById('mAdmLogin').classList.remove('on');
+    adminAbrir();
+  }else{
+    document.getElementById('admErr').classList.remove('hide');
+    document.getElementById('admSenha').value='';
+  }
+}
+function adminAbrir(){
+  document.getElementById('cfgSheet').value=DB.cfg.sheet||'';
+  document.getElementById('cfgSenha').value='';
+  document.getElementById('admPeriodo').innerHTML='';
+  adminRender();
+  document.getElementById('mAdmin').classList.add('on');
+  cloudRead();
+}
+function fecharAdmin(){document.getElementById('mAdmin').classList.remove('on')}
+function adminRender(){
+  // hoje
+  const ativos=DB.emps.filter(e=>e.ativo!==false);
+  const linhas=ativos.map(e=>{
+    const r=recsHoje(e.id);
+    const st=statusTxt(e.id);
+    const h=horasDia(e.id,hoje());
+    return `<tr><td>${esc(e.nome)}</td><td>${r.length?r.map(x=>hhmm(new Date(x.ts))).join(' · '):'<span style="color:#5b6b85">—</span>'}</td>
+      <td class="num">${h?h:'—'}</td><td style="font-size:11px;color:${st.on?'var(--grn)':'var(--mut)'}">${st.txt}</td></tr>`;
+  }).join('');
+  document.getElementById('admHoje').innerHTML=`<table><tr><th>Colaborador</th><th>Batidas de hoje</th><th style="text-align:right">Horas</th><th>Status</th></tr>${linhas}</table>`;
+  // colaboradores
+  document.getElementById('admEmps').innerHTML=DB.emps.map(e=>`<tr><td>${esc(e.nome)}${e.ativo===false?' <span style="color:#5b6b85">(inativo)</span>':''}</td>
+    <td style="font-size:12px;color:var(--mut)">${esc(e.cargo||'')}${e.pin?' · PIN':' · sem PIN'}</td>
+    <td style="text-align:right;white-space:nowrap">
+      <button class="btn gray sm" onclick="editEmp('${e.id}')">✏️</button>
+      <button class="btn gray sm" onclick="delEmp('${e.id}')">✕</button>
+    </td></tr>`).join('');
+  document.getElementById('admEmps').innerHTML='<table>'+document.getElementById('admEmps').innerHTML+'</table>';
+}
+
+/* horas trabalhadas de um dia: soma pares ENTRADA→(INICIO_ALMOCO|SAIDA) + FIM_ALMOCO→SAIDA */
+function horasDia(empId,data){
+  const r=DB.recs.filter(x=>x.empId===empId&&x.data===data).sort((a,b)=>a.ts-b.ts);
+  if(!r.length)return '';
+  let ms=0,ini=null;
+  r.forEach(x=>{
+    if(x.tipo==='ENTRADA'||x.tipo==='FIM_ALMOCO'){if(ini==null)ini=x.ts}
+    else if(x.tipo==='INICIO_ALMOCO'||x.tipo==='SAIDA'){if(ini!=null){ms+=x.ts-ini;ini=null}}
+  });
+  if(ini!=null)ms+=Date.now()-ini; // em andamento
+  if(ms<=0)return '';
+  const h=Math.floor(ms/3600000),m=Math.round((ms%3600000)/60000);
+  return h+'h'+String(m).padStart(2,'0');
+}
+function addEmp(){
+  const nome=prompt('Nome do colaborador:');
+  if(!nome||!nome.trim())return;
+  const cargo=prompt('Função (ex.: Elétrico, Ajudante, Adm):','')||'';
+  const pin=prompt('PIN de 4 números (deixe vazio para não pedir senha):','');
+  DB.emps.push({id:uid(),nome:nome.trim(),cargo:cargo.trim(),pin:(pin||'').trim().slice(0,4)});
+  save();renderLista();adminRender();
+}
+function editEmp(id){
+  const e=DB.emps.find(x=>x.id===id);if(!e)return;
+  const nome=prompt('Nome:',e.nome);if(nome===null)return;
+  const cargo=prompt('Função:',e.cargo||'');if(cargo===null)return;
+  const pin=prompt('PIN de 4 números (vazio = sem PIN):',e.pin||'');if(pin===null)return;
+  e.nome=nome.trim()||e.nome;e.cargo=cargo.trim();e.pin=(pin||'').trim().slice(0,4);
+  save();renderLista();adminRender();
+}
+function delEmp(id){
+  const e=DB.emps.find(x=>x.id===id);if(!e)return;
+  if(!confirm('Remover "'+e.nome+'" da lista? O histórico de pontos dele continua salvo.'))return;
+  e.ativo=false;save();renderLista();adminRender();
+}
+function salvarSheet(){
+  const v=document.getElementById('cfgSheet').value.trim();
+  if(v&&!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(v)){alert('O link deve começar com https://script.google.com/macros/s/ e terminar em /exec');return}
+  DB.cfg.sheet=v;save();atualizaCloud();
+  if(v){
+    fetch(NTFY_CFG,{method:'POST',body:JSON.stringify({sheet:v,t:Date.now()})}).catch(()=>{});
+    enviarFila();cloudRead();
+    alert('Salvo! O link já foi publicado para os celulares que lerem o QR.');
+  }else alert('Link removido.');
+}
+function salvarSenha(){
+  const v=document.getElementById('cfgSenha').value.trim();
+  if(!v){alert('Digite a nova senha');return}
+  DB.cfg.senha=v;save();document.getElementById('cfgSenha').value='';
+  alert('Senha do gestor alterada.');
+}
+function sincrAgora(){enviarFila();cloudRead().then(()=>{adminRender();alert('Sincronizado com a planilha.')})}
+
+function verPeriodo(){
+  const ini=prompt('Data inicial (AAAA-MM-DD):',hoje());
+  if(!ini)return;
+  const fim=prompt('Data final (AAAA-MM-DD):',hoje());
+  if(!fim)return;
+  const dias={};
+  DB.recs.filter(r=>r.data>=ini&&r.data<=fim).forEach(r=>{dias[r.data]=dias[r.data]||{}});
+  const datas=Object.keys(dias).sort();
+  if(!datas.length){document.getElementById('admPeriodo').innerHTML='<div class="err">Nenhum registro no período.</div>';return}
+  let html='<table><tr><th>Data</th><th>Colaborador</th><th style="text-align:right">Horas</th></tr>';
+  datas.forEach(d=>{
+    DB.emps.filter(e=>e.ativo!==false).forEach(e=>{
+      const h=horasDia(e.id,d);if(!h)return;
+      html+=`<tr><td>${dataBR(d)}</td><td>${esc(e.nome)}</td><td class="num">${h}</td></tr>`;
+    });
+  });
+  html+='</table>';
+  document.getElementById('admPeriodo').innerHTML='<h2 style="font-size:13px;color:var(--mut);text-transform:uppercase;margin:14px 0 8px">Horas por dia ('+dataBR(ini)+' a '+dataBR(fim)+')</h2>'+html;
+}
+function expCSV(){
+  let csv='ID;DATA;HORA;COLABORADOR;TIPO;TIMESTAMP\n';
+  DB.recs.slice().sort((a,b)=>a.ts-b.ts).forEach(r=>{
+    csv+=[r.id,r.data,r.hora,r.nome,r.tipo,new Date(r.ts).toISOString()].join(';')+'\n';
+  });
+  const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='ponto-mantena-'+hoje()+'.csv';a.click();
+}
+function urlQR(){return 'https://casaencantada.app.br/ponto/#q='+TOKEN}
+function gerarQR(){
+  const link=urlQR();
+  document.getElementById('qrLink').textContent=link;
+  const box=document.getElementById('qrBox');
+  box.innerHTML='';
+  if(window.QRCode){
+    new QRCode(box,{text:link,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+  }else{
+    box.innerHTML='<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(link)+'" width="220" height="220" alt="QR">';
+  }
+  document.getElementById('mQR').classList.add('on');
+}
+function copiarLink(){
+  const l=urlQR();
+  if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>alert('Link copiado!'));
+  else prompt('Copie:',l);
+}
+
+/* =================== INIT =================== */
+load();
+document.getElementById('nomeEmpresa').textContent=DB.cfg.empresa||'Mantena Solar';
+document.getElementById('selo').textContent=SELO;
+tique();renderLista();atualizaCloud();
+puxarCfgNuvem();
+setTimeout(()=>{enviarFila();cloudRead()},1200);
+setInterval(()=>{enviarFila();cloudRead()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){enviarFila();cloudRead()}});
+// token do QR
+(function(){
+  const m=(location.hash||'').match(/q=([a-z0-9-]+)/i);
+  if(m&&m[1]!==TOKEN){/* token de outra unidade: mantém funcionando */}
+  if(!localStorage.getItem('ponto_qr_ok')&&m){localStorage.setItem('ponto_qr_ok',String(Date.now()))}
+})();
+</script>
+
+</body>
+</html>
