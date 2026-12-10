@@ -671,7 +671,7 @@ function badgeTipo(t) { return '<span class="badge b-' + t + '">' + TIPO_LABEL[t
 function sinalQtd(m) { if (m.type === "in") return "+" + fmtQ(m.qty); if (m.type === "ajuste") return (m.qty >= 0 ? "+" : "") + fmtQ(m.qty); return "−" + fmtQ(m.qty); }
 function tabelaMoves(lista) {
   if (!lista.length) return '<div class="vazio">Nenhuma movimentação encontrada.</div>';
-  const podeApagar = typeof usuario !== "undefined" && usuario && usuario.role === "gestor";
+  const podeApagar = ehGestor();
   let h = "<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class='n'>Quantidade</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th>" + (podeApagar ? "<th></th>" : "") + "</tr></thead><tbody>";
   lista.forEach((m) => {
     h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td>" + (podeApagar ? "<td class='sem-rotulo'><button class='btn perigo mini' data-apagar-move='" + m.id + "'>Apagar</button></td>" : "") + "</tr>";
@@ -822,6 +822,8 @@ function excluirItem(id) {
   toast("Item excluído: " + it.name);
   renderItens();
 }
+
+function ehGestor() { return !!usuario && usuario.role === "Gestor"; }
 
 function excluirMove(id) {
   if (!ehGestor()) { toast("Só o gestor pode apagar lançamentos."); return; }
