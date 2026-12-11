@@ -108,6 +108,11 @@
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   td.c, th.c { text-align: center; }
   .nome-prod { font-weight: 700; }
+  .foto-thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 9px; vertical-align: middle; margin-right: 9px; border: 1px solid #d5dee9; cursor: pointer; }
+  .foto-prev { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; border: 1px solid #d5dee9; display: block; margin-bottom: 8px; }
+  .foto-grande { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 12px; }
+  .foto-dica { font-size: 13px; color: #66788e; margin-top: 6px; }
+  .foto-acoes { display: flex; gap: 8px; align-items: center; }
   .badge { display: inline-block; padding: 2.5px 10px; border-radius: 999px; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
   .b-in { background: #e7f6ec; color: #177245; }
   .b-out { background: #fdeeda; color: #a85a10; }
@@ -605,7 +610,7 @@ async function puxarDados() {
     setSync("erro", "não consegui ler a nuvem agora");
   }
 }
-function normalItem(i) { return { id: String(i.id), name: String(i.name || ""), unit: String(i.unit || "un"), qty: num(i.qty), min: num(i.min), cost: num(i.cost), criado_em: i.criado_em || "" }; }
+function normalItem(i) { return { id: String(i.id), name: String(i.name || ""), unit: String(i.unit || "un"), qty: num(i.qty), min: num(i.min), cost: num(i.cost), criado_em: i.criado_em || "", foto: String(i.foto || "") }; }
 function normalMove(m) { return { id: String(m.id), itemid: String(m.itemid || ""), type: normTipo(m.type), qty: num(m.qty), date: String(m.date || "").slice(0, 10), note: String(m.note || ""), by: String(m.by || ""), techid: String(m.techid || ""), oscode: String(m.oscode || ""), criado: m.criado || "" }; }
 
 /* ------------------------- MODO DEMONSTRAÇÃO ------------------------- */
@@ -785,7 +790,7 @@ function renderItens() {
   lista.forEach((i) => {
     const st = statusItem(i);
     const opts = CATEGORIAS.map((c) => '<option value="' + c + '"' + (c === categoriaDo(i) ? " selected" : "") + ">" + c + "</option>").join("");
-    h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(i.name) + "</span></td>" +
+    h += "<tr><td data-l='Produto'>" + (i.foto ? "<img class='foto-thumb' data-foto='" + i.id + "' src='" + i.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(i.name) + "</span></td>" +
       "<td data-l='Categoria'><select data-cat='" + i.id + "' style='padding:6px;border:1.5px solid #c4d2e4;border-radius:8px;min-height:38px;'>" + opts + "</select></td>" +
       "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td>" +
       "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td>" +
@@ -806,9 +811,39 @@ function baixarCSV(nomeArq, linhas) {
 function abrirModal(html) { $("modal-caixa").innerHTML = html; $("modal-fundo").hidden = false; }
 function fecharModal() { $("modal-fundo").hidden = true; $("modal-caixa").innerHTML = ""; }
 
+/* Foto do produto: comprime no aparelho para caber na planilha (máx. ~42 mil caracteres). */
+function processarFotoArquivo(file, cb) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const max = 420;
+    const escala = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * escala)), h = Math.max(1, Math.round(img.naturalHeight * escala));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(img, 0, 0, w, h);
+    let q = 0.72, data = cv.toDataURL("image/jpeg", q);
+    while (data.length > 42000 && q > 0.3) { q -= 0.12; data = cv.toDataURL("image/jpeg", q); }
+    if (data.length > 42000) {
+      cv.width = Math.round(w * 0.7); cv.height = Math.round(h * 0.7);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      data = cv.toDataURL("image/jpeg", 0.55);
+    }
+    cb(data);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Não consegui ler essa foto."); };
+  img.src = url;
+}
+function verFoto(id) {
+  const it = itemPorId(id); if (!it || !it.foto) return;
+  abrirModal("<h2>" + esc(it.name) + "</h2><img class='foto-grande' src='" + it.foto + "'><div class='rodape'><button class='btn sec' id='vf-fechar'>Fechar</button><button class='btn' id='vf-editar'>Editar item</button></div>");
+  $("vf-fechar").onclick = fecharModal;
+  $("vf-editar").onclick = () => abrirItemForm(it);
+}
+
 function abrirItemForm(item) {
   const editando = !!item;
-  const it = item || { id: "", name: "", unit: "un", qty: 0, min: 0, cost: 0, criado_em: "" };
+  const it = item || { id: "", name: "", unit: "un", qty: 0, min: 0, cost: 0, criado_em: "", foto: "" };
   const catOpts = ['<option value="">Automática pelo nome</option>'].concat(CATEGORIAS.map((c) => '<option value="' + c + '"' + (editando && categoriaDo(it) === c ? " selected" : "") + ">" + c + "</option>")).join("");
   const unOpts = UNIDADES.map((u) => '<option value="' + u + '"' + (it.unit === u ? " selected" : "") + ">" + u + "</option>").join("");
   abrirModal(
@@ -819,8 +854,26 @@ function abrirItemForm(item) {
     "<label>Estoque mínimo</label><input type='number' id='f-min' value='" + (it.min || 0) + "' min='0' step='any'>" +
     "<label>Custo (R$ por unidade)</label><input type='number' id='f-custo' value='" + (it.cost || 0) + "' min='0' step='any'>" +
     "<label>Categoria</label><select id='f-cat'>" + catOpts + "</select>" +
+    "<label>Foto do produto</label>" +
+    "<img id='f-foto-prev' class='foto-prev' alt=''" + (it.foto ? " src='" + it.foto + "'" : " style='display:none'") + ">" +
+    "<div class='foto-acoes'><label class='btn sec mini' for='f-foto-input' style='display:inline-flex;align-items:center;cursor:pointer;'>📷 Escolher foto</label>" +
+    "<button type='button' class='btn perigo mini' id='f-foto-remover'" + (it.foto ? "" : " style='display:none'") + ">Remover foto</button></div>" +
+    "<input type='file' id='f-foto-input' accept='image/*' style='display:none'>" +
+    "<div class='foto-dica'>A foto aparece na lista de itens e na tela de compras, pra identificar o produto. Não sai nos relatórios impressos.</div>" +
     "<div class='rodape'><button class='btn sec' id='f-cancelar'>Cancelar</button><button class='btn verde' id='f-salvar'>Salvar</button></div>"
   );
+  let fotoAtual = it.foto || "";
+  $("f-foto-input").addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    processarFotoArquivo(f, (data) => {
+      fotoAtual = data;
+      const prev = $("f-foto-prev"); prev.src = data; prev.style.display = "";
+      $("f-foto-remover").style.display = "";
+      toast("Foto pronta. Toque em Salvar para guardar.");
+    });
+  });
+  $("f-foto-remover").onclick = () => { fotoAtual = ""; const prev = $("f-foto-prev"); prev.removeAttribute("src"); prev.style.display = "none"; $("f-foto-remover").style.display = "none"; };
   $("f-cancelar").onclick = fecharModal;
   $("f-salvar").onclick = () => {
     const nome = $("f-nome").value.trim().toUpperCase();
@@ -828,13 +881,13 @@ function abrirItemForm(item) {
     const un = $("f-unidade").value, min = num($("f-min").value), custo = num($("f-custo").value), cat = $("f-cat").value;
     const payload = { itens: [], moves: [], registro: [], config: [] };
     if (editando) {
-      it.name = nome; it.unit = un; it.min = min; it.cost = custo;
+      it.name = nome; it.unit = un; it.min = min; it.cost = custo; it.foto = fotoAtual;
       payload.itens.push(it);
       payload.registro.push(registrar("Editou item", nome));
       if (cat) { state.config["cat:" + it.id] = cat; payload.config.push({ chave: "cat:" + it.id, valor: cat, quando: new Date().toISOString() }); }
       toast("Item atualizado: " + nome);
     } else {
-      const novo = { id: uid("i"), name: nome, unit: un, qty: 0, min: min, cost: custo, criado_em: new Date().toISOString() };
+      const novo = { id: uid("i"), name: nome, unit: un, qty: 0, min: min, cost: custo, criado_em: new Date().toISOString(), foto: fotoAtual };
       const saldoIni = num(($("f-saldo") || {}).value);
       if (saldoIni > 0) {
         novo.qty = saldoIni;
@@ -1044,7 +1097,7 @@ function renderCompras() {
   if (!lista.length) { $("compras-lista").innerHTML = '<div class="vazio">Nada para comprar no momento. 🎉</div>'; return; }
   let h = "<table><thead><tr><th>Produto</th><th class='n'>Saídas (30 dias)</th><th class='n'>Saldo</th><th class='n'>Cobertura</th><th class='n'>Sugerido</th></tr></thead><tbody>";
   lista.forEach((x) => {
-    h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.item.name) + "</span></td><td data-l='Saídas 30d' class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.item.qty) + "</strong></td><td data-l='Cobertura' class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td data-l='Sugerido' class='n'><strong>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</strong></td></tr>";
+    h += "<tr><td data-l='Produto'>" + (x.item.foto ? "<img class='foto-thumb' data-foto='" + x.item.id + "' src='" + x.item.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(x.item.name) + "</span></td><td data-l='Saídas 30d' class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.item.qty) + "</strong></td><td data-l='Cobertura' class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td data-l='Sugerido' class='n'><strong>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</strong></td></tr>";
   });
   $("compras-lista").innerHTML = h + "</tbody></table>";
 }
@@ -1262,9 +1315,15 @@ function ligarEventos() {
     baixarCSV("itens-estoque.csv", linhas); toast("CSV baixado.");
   });
   $("itens-lista").addEventListener("click", (ev) => {
+    const ft = ev.target.closest("[data-foto]");
+    if (ft) { verFoto(ft.getAttribute("data-foto")); return; }
     const ed = ev.target.closest("[data-editar]"), ex = ev.target.closest("[data-excluir]");
     if (ed) abrirItemForm(itemPorId(ed.getAttribute("data-editar")));
     if (ex) excluirItem(ex.getAttribute("data-excluir"));
+  });
+  $("compras-lista").addEventListener("click", (ev) => {
+    const ft = ev.target.closest("[data-foto]");
+    if (ft) verFoto(ft.getAttribute("data-foto"));
   });
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-apagar-move]");
