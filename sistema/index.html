@@ -401,6 +401,7 @@
           <button data-rel="parados">💤 Itens parados</button>
           <button data-rel="falta">🚨 Em falta</button>
           <button data-rel="consumo">📅 Consumo por período</button>
+          <button data-rel="usina">🏭 Custo por usina</button>
           <button data-rel="mensal">📆 Relatório mensal</button>
         </div>
         <div id="rel-controles" style="margin-bottom:14px;"></div>
@@ -1144,6 +1145,10 @@ function renderRelatorio() {
     ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Mês</label><input type='month' id='rel-mes' value='" + hoje().slice(0, 7) + "'></div></div>";
     $("rel-mes").addEventListener("change", relMensal);
     relMensal();
+  } else if (relAtual === "usina") {
+    ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Data de (vazio = desde o início)</label><input type='date' id='rel-de-u' value=''></div><div class='f'><label>Data até</label><input type='date' id='rel-ate-u' value='" + hoje() + "'></div><div class='f'><button class='btn' id='rel-gerar-u'>Gerar</button></div></div>";
+    $("rel-gerar-u").addEventListener("click", relUsina);
+    relUsina();
   } else {
     ctrl.innerHTML = "";
     if (relAtual === "maissaem") relMaisSaem();
@@ -1244,6 +1249,43 @@ function relConsumo() {
   if (!linhas.length) hp += "<tr><td colspan='4' class='c'>Sem movimentações no período.</td></tr>";
   hp += "<tr><td><strong>TOTAL</strong></td><td class='n'><strong>" + fmtQ(te) + "</strong></td><td class='n'><strong>" + fmtQ(ts) + "</strong></td><td class='n'><strong>" + fmtQ(te - ts) + "</strong></td></tr></tbody></table>";
   setRel("Consumo por período (" + fmtData(de) + " a " + fmtData(ate) + ")", h, hp);
+}
+function relUsina() {
+  const de = $("rel-de-u") ? $("rel-de-u").value : "";
+  const ate = $("rel-ate-u") ? $("rel-ate-u").value : hoje();
+  const grupos = {};
+  state.moves.forEach((m) => {
+    if (m.type !== "out" && m.type !== "perda") return;
+    if (de && m.date < de) return;
+    if (ate && m.date > ate) return;
+    const chave = (m.oscode || "").trim() || "(sem usina informada)";
+    if (!grupos[chave]) grupos[chave] = { itens: {}, lanc: 0, custo: 0, ref: 0 };
+    const g = grupos[chave];
+    g.lanc += 1;
+    g.itens[m.itemid] = (g.itens[m.itemid] || 0) + Math.abs(m.qty);
+    const it = itemPorId(m.itemid);
+    if (it) { g.custo += Math.abs(m.qty) * it.cost; g.ref += Math.abs(m.qty) * vendaDe(it); }
+  });
+  const nomes = Object.keys(grupos).sort((a, b) => grupos[b].custo - grupos[a].custo);
+  let totCusto = 0, totRef = 0;
+  nomes.forEach((n) => { totCusto += grupos[n].custo; totRef += grupos[n].ref; });
+  let detalhe = "";
+  nomes.forEach((n) => {
+    const g = grupos[n];
+    detalhe += "<h3 style='margin:18px 0 6px;'>🏭 " + esc(n) + "</h3>";
+    detalhe += "<table><thead><tr><th>Produto</th><th class='n'>Qtd. usada</th><th class='n'>Custo un.</th><th class='n'>Custo p/ empresa</th><th class='n'>Referência (venda)</th></tr></thead><tbody>";
+    const ids = Object.keys(g.itens).sort((a, b) => { const ia = itemPorId(a), ib = itemPorId(b); return ((ib ? g.itens[b] * ib.cost : 0) - (ia ? g.itens[a] * ia.cost : 0)); });
+    ids.forEach((id) => {
+      const it = itemPorId(id);
+      if (!it) return;
+      detalhe += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(it.name) + "</span></td><td data-l='Qtd.' class='n'>" + fmtQ(g.itens[id]) + " " + esc(it.unit) + "</td><td data-l='Custo un.' class='n'>" + (it.cost > 0 ? fmtR(it.cost) : "—") + "</td><td data-l='Custo' class='n'>" + fmtR(g.itens[id] * it.cost) + "</td><td data-l='Referência' class='n'>" + fmtR(g.itens[id] * vendaDe(it)) + "</td></tr>";
+    });
+    detalhe += "<tr><td data-l='Produto'><strong>TOTAL DA USINA</strong></td><td data-l='Qtd.' class='n'></td><td data-l='Custo un.' class='n'></td><td data-l='Custo' class='n'><strong>" + fmtR(g.custo) + "</strong></td><td data-l='Referência' class='n'><strong>" + fmtR(g.ref) + "</strong></td></tr></tbody></table>";
+  });
+  if (!nomes.length) detalhe = '<div class="vazio">Nenhuma saída para usina no período. Lance as saídas com o nome da usina/obra preenchido para o custo aparecer aqui.</div>';
+  const resumo = "<div class='p-resumo'><div class='box'><b>" + nomes.length + "</b><span>usinas/obras no período</span></div><div class='box'><b>" + fmtR(totCusto) + "</b><span>custo total de materiais p/ empresa</span></div><div class='box'><b>" + fmtR(totRef) + "</b><span>valor de referência (com margem)</span></div></div>" +
+    "<p style='padding:0 4px 4px;color:#5a6b82;'>Custo p/ empresa = quanto os materiais dessa usina custaram de verdade. Referência = o mesmo material ao valor de venda (custo + margem), só para comparar. Só entram as saídas lançadas com o nome da usina/obra preenchido.</p>";
+  setRel("Custo por usina" + (de ? " (" + fmtData(de) + " a " + fmtData(ate) + ")" : ""), resumo + detalhe, resumo + detalhe);
 }
 const MESES_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function relMensal() {
