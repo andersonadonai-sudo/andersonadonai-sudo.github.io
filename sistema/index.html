@@ -610,13 +610,14 @@ async function puxarDados() {
     setSync("erro", "não consegui ler a nuvem agora");
   }
 }
-function normalItem(i) { return { id: String(i.id), name: String(i.name || ""), unit: String(i.unit || "un"), qty: num(i.qty), min: num(i.min), cost: num(i.cost), criado_em: i.criado_em || "", foto: String(i.foto || "") }; }
+function normalItem(i) { return { id: String(i.id), name: String(i.name || ""), unit: String(i.unit || "un"), qty: num(i.qty), min: num(i.min), cost: num(i.cost), venda: num(i.venda), criado_em: i.criado_em || "", foto: String(i.foto || "") }; }
+function vendaDe(i) { return i.venda > 0 ? i.venda : (i.cost > 0 ? Math.round(i.cost * 155) / 100 : 0); }
 function normalMove(m) { return { id: String(m.id), itemid: String(m.itemid || ""), type: normTipo(m.type), qty: num(m.qty), date: String(m.date || "").slice(0, 10), note: String(m.note || ""), by: String(m.by || ""), techid: String(m.techid || ""), oscode: String(m.oscode || ""), criado: m.criado || "" }; }
 
 /* ------------------------- MODO DEMONSTRAÇÃO ------------------------- */
 function carregarDemo() {
   try { const d = JSON.parse(localStorage.getItem("ms2_demo") || "null"); if (d && d.itens) { state = d; return; } } catch (e) { /* ignora */ }
-  const mk = (name, unit, qty, min, cost, d) => ({ id: uid("i"), name: name, unit: unit, qty: qty, min: min, cost: cost, criado_em: new Date(Date.now() - d * 864e5).toISOString() });
+  const mk = (name, unit, qty, min, cost, d) => ({ id: uid("i"), name: name, unit: unit, qty: qty, min: min, cost: cost, venda: Math.round(cost * 155) / 100, criado_em: new Date(Date.now() - d * 864e5).toISOString() });
   const itens = [
     mk("PAINEL SOLAR 550W", "un", 42, 20, 890, 40), mk("INVERSOR 5KW", "un", 3, 4, 3200, 40),
     mk("CABO SOLAR 6MM PRETO", "m", 350, 200, 6.5, 40), mk("CABO SOLAR 6MM VERMELHO", "m", 120, 200, 6.5, 40),
@@ -786,14 +787,14 @@ function renderItens() {
   const lista = itensFiltrados();
   $("itens-contagem").textContent = lista.length + " item(ns)";
   if (!lista.length) { $("itens-lista").innerHTML = '<div class="vazio">Nenhum item encontrado.</div>'; return; }
-  let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Un.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th class='n'>Custo</th><th>Status</th><th></th></tr></thead><tbody>";
+  let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Un.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th class='n'>Custo</th><th class='n'>Venda</th><th>Status</th><th></th></tr></thead><tbody>";
   lista.forEach((i) => {
     const st = statusItem(i);
     const opts = CATEGORIAS.map((c) => '<option value="' + c + '"' + (c === categoriaDo(i) ? " selected" : "") + ">" + c + "</option>").join("");
     h += "<tr><td data-l='Produto'>" + (i.foto ? "<img class='foto-thumb' data-foto='" + i.id + "' src='" + i.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(i.name) + "</span></td>" +
       "<td data-l='Categoria'><select data-cat='" + i.id + "' style='padding:6px;border:1.5px solid #c4d2e4;border-radius:8px;min-height:38px;'>" + opts + "</select></td>" +
       "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td>" +
-      "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td>" +
+      "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td><td data-l='Venda' class='n'>" + (vendaDe(i) > 0 ? fmtR(vendaDe(i)) : "—") + "</td>" +
       "<td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td>" +
       "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button> <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button></td></tr>";
   });
@@ -843,7 +844,7 @@ function verFoto(id) {
 
 function abrirItemForm(item) {
   const editando = !!item;
-  const it = item || { id: "", name: "", unit: "un", qty: 0, min: 0, cost: 0, criado_em: "", foto: "" };
+  const it = item || { id: "", name: "", unit: "un", qty: 0, min: 0, cost: 0, venda: 0, criado_em: "", foto: "" };
   const catOpts = ['<option value="">Automática pelo nome</option>'].concat(CATEGORIAS.map((c) => '<option value="' + c + '"' + (editando && categoriaDo(it) === c ? " selected" : "") + ">" + c + "</option>")).join("");
   const unOpts = UNIDADES.map((u) => '<option value="' + u + '"' + (it.unit === u ? " selected" : "") + ">" + u + "</option>").join("");
   abrirModal(
@@ -853,6 +854,8 @@ function abrirItemForm(item) {
     (editando ? "" : "<label>Saldo inicial</label><input type='number' id='f-saldo' value='0' min='0' step='any'>") +
     "<label>Estoque mínimo</label><input type='number' id='f-min' value='" + (it.min || 0) + "' min='0' step='any'>" +
     "<label>Custo (R$ por unidade)</label><input type='number' id='f-custo' value='" + (it.cost || 0) + "' min='0' step='any'>" +
+    "<label>Valor de venda (R$) — 55% sobre o custo</label><input type='number' id='f-venda' value='" + (vendaDe(it) || 0) + "' min='0' step='any'>" +
+    "<div class='foto-dica'>Ao mudar o custo, a venda é recalculada com 55% sobre o custo. Se precisar, ajuste o valor de venda na mão.</div>" +
     "<label>Categoria</label><select id='f-cat'>" + catOpts + "</select>" +
     "<label>Foto do produto</label>" +
     "<img id='f-foto-prev' class='foto-prev' alt=''" + (it.foto ? " src='" + it.foto + "'" : " style='display:none'") + ">" +
@@ -874,20 +877,21 @@ function abrirItemForm(item) {
     });
   });
   $("f-foto-remover").onclick = () => { fotoAtual = ""; const prev = $("f-foto-prev"); prev.removeAttribute("src"); prev.style.display = "none"; $("f-foto-remover").style.display = "none"; };
+  $("f-custo").addEventListener("input", () => { const c = num($("f-custo").value); $("f-venda").value = c > 0 ? Math.round(c * 155) / 100 : 0; });
   $("f-cancelar").onclick = fecharModal;
   $("f-salvar").onclick = () => {
     const nome = $("f-nome").value.trim().toUpperCase();
     if (!nome) { toast("Digite o nome do produto."); return; }
-    const un = $("f-unidade").value, min = num($("f-min").value), custo = num($("f-custo").value), cat = $("f-cat").value;
+    const un = $("f-unidade").value, min = num($("f-min").value), custo = num($("f-custo").value), venda = num($("f-venda").value), cat = $("f-cat").value;
     const payload = { itens: [], moves: [], registro: [], config: [] };
     if (editando) {
-      it.name = nome; it.unit = un; it.min = min; it.cost = custo; it.foto = fotoAtual;
+      it.name = nome; it.unit = un; it.min = min; it.cost = custo; it.venda = venda; it.foto = fotoAtual;
       payload.itens.push(it);
       payload.registro.push(registrar("Editou item", nome));
       if (cat) { state.config["cat:" + it.id] = cat; payload.config.push({ chave: "cat:" + it.id, valor: cat, quando: new Date().toISOString() }); }
       toast("Item atualizado: " + nome);
     } else {
-      const novo = { id: uid("i"), name: nome, unit: un, qty: 0, min: min, cost: custo, criado_em: new Date().toISOString(), foto: fotoAtual };
+      const novo = { id: uid("i"), name: nome, unit: un, qty: 0, min: min, cost: custo, venda: venda, criado_em: new Date().toISOString(), foto: fotoAtual };
       const saldoIni = num(($("f-saldo") || {}).value);
       if (saldoIni > 0) {
         novo.qty = saldoIni;
@@ -1310,8 +1314,8 @@ function ligarEventos() {
   document.querySelectorAll("[data-lanca]").forEach((b) => { b.addEventListener("click", () => abrirMoveForm(b.getAttribute("data-lanca"))); });
   $("btn-novo-item").addEventListener("click", () => abrirItemForm(null));
   $("btn-itens-csv").addEventListener("click", () => {
-    const linhas = [["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Custo", "Status"]];
-    itensFiltrados().forEach((i) => { linhas.push([i.name, categoriaDo(i), i.unit, fmtQ(i.qty), fmtQ(i.min), i.cost > 0 ? fmtQ(i.cost) : "", statusItem(i).t]); });
+    const linhas = [["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Custo", "Venda", "Status"]];
+    itensFiltrados().forEach((i) => { linhas.push([i.name, categoriaDo(i), i.unit, fmtQ(i.qty), fmtQ(i.min), i.cost > 0 ? fmtQ(i.cost) : "", vendaDe(i) > 0 ? fmtQ(vendaDe(i)) : "", statusItem(i).t]); });
     baixarCSV("itens-estoque.csv", linhas); toast("CSV baixado.");
   });
   $("itens-lista").addEventListener("click", (ev) => {
