@@ -1269,6 +1269,9 @@ function relUsina() {
   const nomes = Object.keys(grupos).sort((a, b) => grupos[b].custo - grupos[a].custo);
   let totCusto = 0, totRef = 0;
   nomes.forEach((n) => { totCusto += grupos[n].custo; totRef += grupos[n].ref; });
+  const nomeadas = nomes.filter((n) => n !== "(sem usina informada)");
+  const custoNomeadas = nomeadas.reduce((s, n) => s + grupos[n].custo, 0);
+  const mediaUsina = nomeadas.length ? custoNomeadas / nomeadas.length : 0;
   let detalhe = "";
   nomes.forEach((n) => {
     const g = grupos[n];
@@ -1283,7 +1286,7 @@ function relUsina() {
     detalhe += "<tr><td data-l='Produto'><strong>TOTAL DA USINA</strong></td><td data-l='Qtd.' class='n'></td><td data-l='Custo un.' class='n'></td><td data-l='Custo' class='n'><strong>" + fmtR(g.custo) + "</strong></td><td data-l='Referência' class='n'><strong>" + fmtR(g.ref) + "</strong></td></tr></tbody></table>";
   });
   if (!nomes.length) detalhe = '<div class="vazio">Nenhuma saída para usina no período. Lance as saídas com o nome da usina/obra preenchido para o custo aparecer aqui.</div>';
-  const resumo = "<div class='p-resumo'><div class='box'><b>" + nomes.length + "</b><span>usinas/obras no período</span></div><div class='box'><b>" + fmtR(totCusto) + "</b><span>custo total de materiais p/ empresa</span></div><div class='box'><b>" + fmtR(totRef) + "</b><span>valor de referência (com margem)</span></div></div>" +
+  const resumo = "<div class='p-resumo'><div class='box'><b>" + nomes.length + "</b><span>usinas/obras no período</span></div><div class='box'><b>" + fmtR(totCusto) + "</b><span>custo total de materiais p/ empresa</span></div><div class='box'><b>" + fmtR(mediaUsina) + "</b><span>custo médio por usina</span></div><div class='box'><b>" + fmtR(totRef) + "</b><span>valor de referência (com margem)</span></div></div>" +
     "<p style='padding:0 4px 4px;color:#5a6b82;'>Custo p/ empresa = quanto os materiais dessa usina custaram de verdade. Referência = o mesmo material ao valor de venda (custo + margem), só para comparar. Só entram as saídas lançadas com o nome da usina/obra preenchido.</p>";
   setRel("Custo por usina" + (de ? " (" + fmtData(de) + " a " + fmtData(ate) + ")" : ""), resumo + detalhe, resumo + detalhe);
 }
