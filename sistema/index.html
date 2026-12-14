@@ -140,6 +140,11 @@
   .barra-botoes .espaco { flex: 1; }
   .contagem { color: #66788e; font-weight: 600; font-size: 15px; }
 
+  /* ---------- COMPRAS: seleção e quantidade ---------- */
+  #compras-lista input[type="checkbox"] { width: 21px; height: 21px; accent-color: #0b5ed7; cursor: pointer; vertical-align: middle; }
+  #compras-lista input.qtd-compra { width: 88px; padding: 7px 8px; font-size: 15.5px; border: 1.5px solid #b9c6d4; border-radius: 8px; }
+  #compras-lista td.sel, #compras-lista th.sel { text-align: center; width: 44px; }
+
   /* ---------- MODAL / FORM ---------- */
   .modal-fundo { position: fixed; inset: 0; background: rgba(10,25,47,.55); display: flex; align-items: flex-start; justify-content: center; padding: 22px 14px; z-index: 50; overflow-y: auto; }
   .modal { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 22px; }
@@ -391,15 +396,17 @@
           <button class="btn" id="btn-compras-print">🖨️ IMPRIMIR</button>
           <button class="btn verde" id="btn-compras-whats">💬 Copiar para WhatsApp</button>
           <button class="btn sec" id="btn-compras-csv">⬇ Baixar CSV</button>
+          <button class="btn laranja" id="btn-compras-marcados">✅ Marcar comprados</button>
           <span class="espaco"></span>
           <span class="contagem" id="compras-contagem"></span>
         </div>
         <div class="filtros">
           <div class="f busca"><label>Produto</label><input type="text" id="co-busca" placeholder="Buscar produto..."></div>
           <div class="f"><label>Mostrar</label><select id="co-filtro"><option value="">Todos da lista</option><option value="falta">Só em falta (saldo 0)</option><option value="baixo">Só abaixo do mínimo</option></select></div>
+          <div class="f"><label>Situação</label><select id="co-situacao"><option value="">Falta comprar</option><option value="comprados">Já comprados (histórico)</option></select></div>
         </div>
         <div class="caixa"><div id="compras-lista"></div></div>
-        <p style="color:#66788e;font-size:14.5px;margin-top:10px;">Entram na lista os itens com mínimo maior que zero e saldo igual ou abaixo do mínimo. Sugerido = 2 × mínimo − saldo. Cobertura = quantos dias o saldo dura no ritmo de saídas dos últimos 30 dias.</p>
+        <p style="color:#66788e;font-size:14.5px;margin-top:10px;">Entram na lista os itens com mínimo maior que zero e saldo igual ou abaixo do mínimo. Sugerido = 2 × mínimo − saldo. Cobertura = quantos dias o saldo dura no ritmo de saídas dos últimos 30 dias.<br>Marque os itens que serão comprados desta vez e ajuste a <strong>Qtd. compra</strong> se precisar — imprimir, WhatsApp e CSV saem só com os marcados, nas quantidades escolhidas. Depois de comprar, toque em <strong>✅ Marcar comprados</strong>: o item sai dos pendentes e fica no histórico (Situação: Já comprados) até a reposição ser lançada no estoque.</p>
       </section>
 
       <!-- RELATÓRIOS -->
@@ -1179,13 +1186,65 @@ function saidas30(itemid) {
   const de = diasAtras(30);
   return state.moves.filter((m) => m.itemid === itemid && (m.type === "out" || m.type === "perda") && m.date >= de).reduce((s, m) => s + Math.abs(m.qty), 0);
 }
-function listaCompras() {
-  let lista = state.itens.filter((i) => i.min > 0 && i.qty <= i.min).map((i) => {
+/* ----- Compras: seleção, quantidades e registro de comprados -----
+   O registro de comprados persiste na nuvem numa única chave do CONFIG_V2
+   ("compras:registro", valor = JSON com a lista de compras). Como o CONFIG
+   é UPSERT por chave, dá para reescrever a lista (inclusive no Desfazer) —
+   diferente do REGISTRO_V2, que só anexa. Marcar comprado NÃO mexe em
+   saldo nem em lançamentos: é só um registro de compra. */
+const CHAVE_COMPRAS_REG = "compras:registro";
+let comprasSel = {};   // itemid -> { sel: bool, qtd: number|null } — só na sessão
+
+function comprasRegistros() {
+  try {
+    const arr = JSON.parse(state.config[CHAVE_COMPRAS_REG] || "[]");
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((r) => r && r.id && r.itemid).slice().sort((a, b) => (num(b.ts) || 0) - (num(a.ts) || 0));
+  } catch (e) { return []; }
+}
+function salvarComprasRegistros(lista, regAudit) {
+  const valor = JSON.stringify(lista.slice(0, 250));
+  state.config[CHAVE_COMPRAS_REG] = valor;
+  const payload = { config: [{ chave: CHAVE_COMPRAS_REG, valor: valor, quando: new Date().toISOString() }] };
+  if (regAudit) payload.registro = [regAudit];
+  enqueue(payload);
+}
+/* Houve reposição (entrada ou ajuste positivo) lançada depois da compra? */
+function repostoApos(r) {
+  return state.moves.some((m) => {
+    if (m.itemid !== r.itemid) return false;
+    if (!(m.type === "in" || (m.type === "ajuste" && m.qty > 0))) return false;
+    const tc = Date.parse(m.criado || "");
+    if (!isNaN(tc)) return tc > (num(r.ts) || 0);
+    return String(m.date || "") > String(r.data || "");
+  });
+}
+/* Compra mais recente do item ainda aguardando reposição (ou null). */
+function compraAtivaDe(itemid) {
+  const regs = comprasRegistros().filter((r) => r.itemid === itemid);
+  if (!regs.length) return null;
+  return repostoApos(regs[0]) ? null : regs[0];
+}
+function candidatosCompras() {
+  return state.itens.filter((i) => i.min > 0 && i.qty <= i.min).map((i) => {
     const s30 = saidas30(i.id);
     const cobertura = s30 > 0 ? Math.floor(i.qty / (s30 / 30)) : null;
-    return { item: i, s30: s30, cobertura: cobertura, sugerido: Math.max(1, 2 * i.min - i.qty) };
-  });
-  lista.sort((a, b) => (a.item.qty - b.item.qty) || a.item.name.localeCompare(b.item.name));
+    return { item: i, s30: s30, cobertura: cobertura, sugerido: Math.max(1, 2 * i.min - i.qty), comprado: compraAtivaDe(i.id) };
+  }).sort((a, b) => (a.item.qty - b.item.qty) || a.item.name.localeCompare(b.item.name));
+}
+function qtdCompraDe(x) {
+  const st = comprasSel[x.item.id];
+  return (st && st.qtd != null && st.qtd > 0) ? st.qtd : x.sugerido;
+}
+function contarSelecionados() {
+  return candidatosCompras().filter((x) => !x.comprado && comprasSel[x.item.id] && comprasSel[x.item.id].sel).length;
+}
+function listaSelecionados() {
+  return candidatosCompras().filter((x) => !x.comprado && comprasSel[x.item.id] && comprasSel[x.item.id].sel)
+    .map((x) => ({ item: x.item, s30: x.s30, cobertura: x.cobertura, sugerido: x.sugerido, qtdCompra: qtdCompraDe(x) }));
+}
+function listaCompras() {
+  let lista = candidatosCompras().filter((x) => !x.comprado);
   const busca = $("co-busca").value.trim().toLowerCase();
   const f = $("co-filtro").value;
   if (busca) lista = lista.filter((x) => x.item.name.toLowerCase().indexOf(busca) >= 0);
@@ -1193,15 +1252,63 @@ function listaCompras() {
   if (f === "baixo") lista = lista.filter((x) => x.item.qty > 0);
   return lista;
 }
+function atualizarContagemCompras() {
+  if ($("co-situacao").value === "comprados") return;
+  const s = contarSelecionados();
+  $("compras-contagem").textContent = listaCompras().length + " item(ns) para comprar" + (s ? " · " + s + " selecionado(s)" : "");
+}
 function renderCompras() {
+  if ($("co-situacao").value === "comprados") { renderHistoricoCompras(); return; }
   const lista = listaCompras();
-  $("compras-contagem").textContent = lista.length + " item(ns) para comprar";
+  atualizarContagemCompras();
   if (!lista.length) { $("compras-lista").innerHTML = '<div class="vazio">Nada para comprar no momento. 🎉</div>'; return; }
-  let h = "<table><thead><tr><th>Produto</th><th class='n'>Saídas (30 dias)</th><th class='n'>Saldo</th><th class='n'>Cobertura</th><th class='n'>Sugerido</th></tr></thead><tbody>";
+  let h = "<table><thead><tr><th class='sel'><input type='checkbox' id='co-sel-todos' title='Selecionar todos da lista'></th><th>Produto</th><th class='n'>Saídas (30 dias)</th><th class='n'>Saldo</th><th class='n'>Cobertura</th><th class='n'>Sugerido</th><th class='n'>Qtd. compra</th></tr></thead><tbody>";
   lista.forEach((x) => {
-    h += "<tr><td data-l='Produto'>" + (x.item.foto ? "<img class='foto-thumb' data-foto='" + x.item.id + "' src='" + x.item.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(x.item.name) + "</span></td><td data-l='Saídas 30d' class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.item.qty) + "</strong></td><td data-l='Cobertura' class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td data-l='Sugerido' class='n'><strong>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</strong></td></tr>";
+    const st = comprasSel[x.item.id] || {};
+    h += "<tr><td class='sel'><input type='checkbox' data-sel='" + x.item.id + "'" + (st.sel ? " checked" : "") + "></td><td data-l='Produto'>" + (x.item.foto ? "<img class='foto-thumb' data-foto='" + x.item.id + "' src='" + x.item.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(x.item.name) + "</span></td><td data-l='Saídas 30d' class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.item.qty) + "</strong></td><td data-l='Cobertura' class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td data-l='Sugerido' class='n'>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</td><td data-l='Qtd. compra' class='n'><input type='number' class='qtd-compra' data-qtd='" + x.item.id + "' min='0' step='any' value='" + qtdCompraDe(x) + "'></td></tr>";
   });
   $("compras-lista").innerHTML = h + "</tbody></table>";
+}
+function situacaoRegistroCompra(r) {
+  const it = itemPorId(r.itemid);
+  if (!it) return "Item excluído";
+  if (it.min > 0 && it.qty > it.min) return "✅ Reposição lançada";
+  const regs = comprasRegistros().filter((x) => x.itemid === r.itemid);
+  if (regs.length && regs[0].id === r.id && !repostoApos(r)) return "⏳ Aguardando reposição";
+  return "✅ Reposição lançada";
+}
+function renderHistoricoCompras() {
+  let regs = comprasRegistros();
+  const busca = $("co-busca").value.trim().toLowerCase();
+  if (busca) regs = regs.filter((r) => String(r.nome || "").toLowerCase().indexOf(busca) >= 0);
+  $("compras-contagem").textContent = regs.length + " compra(s) registrada(s)";
+  if (!regs.length) { $("compras-lista").innerHTML = '<div class="vazio">Nenhuma compra registrada ainda. Na situação "Falta comprar", marque os itens e toque em "✅ Marcar comprados".</div>'; return; }
+  let h = "<table><thead><tr><th>Produto</th><th class='n'>Qtd comprada</th><th>Data</th><th>Quem marcou</th><th>Situação</th><th></th></tr></thead><tbody>";
+  regs.forEach((r) => {
+    h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(r.nome || nomeItem(r.itemid)) + "</span></td><td data-l='Qtd comprada' class='n'><strong>" + fmtQ(r.qtd) + " " + esc(r.un || "") + "</strong></td><td data-l='Data'>" + fmtData(r.data) + "</td><td data-l='Quem marcou'>" + esc(r.quem || "") + "</td><td data-l='Situação'>" + situacaoRegistroCompra(r) + "</td><td class='sem-rotulo'><button class='btn sec mini' data-desfazer-compra='" + r.id + "'>Desfazer</button></td></tr>";
+  });
+  $("compras-lista").innerHTML = h + "</tbody></table>";
+}
+function marcarSelecionadosComprados() {
+  const sel = listaSelecionados();
+  if (!sel.length) { toast("Selecione ao menos um item para marcar como comprado."); return; }
+  const agora = Date.now();
+  const novos = sel.map((x, ix) => ({ id: uid("c"), itemid: x.item.id, nome: x.item.name, un: x.item.unit, qtd: x.qtdCompra, saldo: x.item.qty, data: hoje(), quem: usuario ? usuario.name : "?", ts: agora + ix }));
+  const reg = registrar("Registrou compra", novos.map((r) => fmtQ(r.qtd) + " " + r.un + " de " + r.nome).join("; "));
+  salvarComprasRegistros(novos.concat(comprasRegistros()), reg);
+  novos.forEach((r) => { delete comprasSel[r.itemid]; });
+  renderCompras();
+  toast(novos.length + " item(ns) marcados como comprados. ✅");
+}
+function desfazerCompra(id) {
+  const r = comprasRegistros().find((x) => x.id === id);
+  if (!r) return;
+  confirmarAcao("Desfazer registro de compra?", "Remover do histórico a compra de " + fmtQ(r.qtd) + " " + (r.un || "") + " de \"" + (r.nome || "") + "\" (" + fmtData(r.data) + ")?\n\nSe o item ainda estiver abaixo do mínimo, ele volta para a lista de pendentes.", "Desfazer", () => {
+    const reg = registrar("Desfez compra", fmtQ(r.qtd) + " " + (r.un || "") + " de " + (r.nome || ""));
+    salvarComprasRegistros(comprasRegistros().filter((x) => x.id !== id), reg);
+    renderCompras();
+    toast("Registro de compra desfeito.");
+  });
 }
 function tabelaComprasHTML(lista) {
   let h = "<table><thead><tr><th>Produto</th><th>Saídas (30 dias)</th><th>Saldo</th><th>Cobertura</th><th>Sugerido</th></tr></thead><tbody>";
@@ -1209,10 +1316,10 @@ function tabelaComprasHTML(lista) {
   return h + "</tbody></table>";
 }
 function tabelaComprasPrintHTML(lista) {
-  const totalSug = lista.reduce((s, x) => s + x.sugerido, 0);
-  let h = "<div class='p-resumo'><div class='box'><b>" + lista.length + "</b><span>itens para comprar</span></div><div class='box'><b>" + fmtQ(totalSug) + "</b><span>total sugerido (un/m)</span></div></div>";
-  h += "<table class='p-compras'><colgroup><col style='width:38%'><col style='width:16%'><col style='width:14%'><col style='width:16%'><col style='width:16%'></colgroup><thead><tr><th>Produto</th><th class='n'>Saídas (30 dias)</th><th class='n'>Saldo</th><th class='n'>Cobertura</th><th class='n'>Sugerido</th></tr></thead><tbody>";
-  lista.forEach((x) => { h += "<tr><td><strong>" + esc(x.item.name) + "</strong></td><td class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td class='n'><strong>" + fmtQ(x.item.qty) + " " + esc(x.item.unit) + "</strong></td><td class='n'>" + (x.cobertura === null ? "—" : x.cobertura + " dia(s)") + "</td><td class='n'><strong>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</strong></td></tr>"; });
+  const totalQ = lista.reduce((s, x) => s + x.qtdCompra, 0);
+  let h = "<div class='p-resumo'><div class='box'><b>" + lista.length + "</b><span>itens selecionados</span></div><div class='box'><b>" + fmtQ(totalQ) + "</b><span>total a comprar (un/m)</span></div></div>";
+  h += "<table class='p-compras'><colgroup><col style='width:36%'><col style='width:14%'><col style='width:16%'><col style='width:16%'><col style='width:18%'></colgroup><thead><tr><th>Produto</th><th class='n'>Saldo</th><th class='n'>Saídas (30 dias)</th><th class='n'>Sugerido</th><th class='n'>Comprar</th></tr></thead><tbody>";
+  lista.forEach((x) => { h += "<tr><td><strong>" + esc(x.item.name) + "</strong></td><td class='n'><strong>" + fmtQ(x.item.qty) + " " + esc(x.item.unit) + "</strong></td><td class='n'>" + fmtQ(x.s30) + " " + esc(x.item.unit) + "</td><td class='n'>" + fmtQ(x.sugerido) + " " + esc(x.item.unit) + "</td><td class='n'><strong>" + fmtQ(x.qtdCompra) + " " + esc(x.item.unit) + "</strong></td></tr>"; });
   return h + "</tbody></table>";
 }
 function imprimir(titulo, htmlInterno) {
@@ -1506,7 +1613,7 @@ function ligarEventos() {
   ["fi-busca", "fi-tipo", "fi-de", "fi-ate", "fi-qmin", "fi-qmax"].forEach((id) => { $(id).addEventListener("input", aplicarFiltrosInicio); $(id).addEventListener("change", aplicarFiltrosInicio); });
   ["it-busca", "it-cat", "it-status", "it-ordem"].forEach((id) => { $(id).addEventListener("input", renderItens); $(id).addEventListener("change", renderItens); });
   ["la-busca", "la-tipo", "la-de", "la-ate", "la-qmin", "la-qmax", "la-usina", "la-quem"].forEach((id) => { $(id).addEventListener("input", renderLancamentos); $(id).addEventListener("change", renderLancamentos); });
-  ["co-busca", "co-filtro"].forEach((id) => { $(id).addEventListener("input", renderCompras); $(id).addEventListener("change", renderCompras); });
+  ["co-busca", "co-filtro", "co-situacao"].forEach((id) => { $(id).addEventListener("input", renderCompras); $(id).addEventListener("change", renderCompras); });
   document.querySelectorAll(".acao").forEach((b) => { b.addEventListener("click", () => { const a = b.getAttribute("data-acao"); if (a === "entrada") abrirMoveForm("in"); else if (a === "saida") abrirMoveForm("out"); else if (a === "ajuste") abrirMoveForm("ajuste"); else if (a === "transferencia") abrirMoveForm("transf"); else if (a === "novo") abrirItemForm(null); else if (a === "compras") mostrarView("compras"); else if (a === "relatorios") mostrarView("relatorios"); }); });
   document.querySelectorAll("[data-lanca]").forEach((b) => { b.addEventListener("click", () => abrirMoveForm(b.getAttribute("data-lanca"))); });
   $("btn-transferir-carro").addEventListener("click", () => abrirMoveForm("transf", { direcao: "g>c" }));
@@ -1526,7 +1633,36 @@ function ligarEventos() {
   });
   $("compras-lista").addEventListener("click", (ev) => {
     const ft = ev.target.closest("[data-foto]");
-    if (ft) verFoto(ft.getAttribute("data-foto"));
+    if (ft) { verFoto(ft.getAttribute("data-foto")); return; }
+    const dz = ev.target.closest("[data-desfazer-compra]");
+    if (dz) desfazerCompra(dz.getAttribute("data-desfazer-compra"));
+  });
+  $("compras-lista").addEventListener("change", (ev) => {
+    if (ev.target.id === "co-sel-todos") {
+      const marcar = ev.target.checked;
+      Array.prototype.forEach.call($("compras-lista").querySelectorAll("input[data-sel]"), (cb) => {
+        const id = cb.getAttribute("data-sel");
+        const st = comprasSel[id] || (comprasSel[id] = {});
+        st.sel = marcar; cb.checked = marcar;
+      });
+      atualizarContagemCompras();
+      return;
+    }
+    const cb = ev.target.closest("input[data-sel]");
+    if (cb) {
+      const id = cb.getAttribute("data-sel");
+      const st = comprasSel[id] || (comprasSel[id] = {});
+      st.sel = cb.checked;
+      atualizarContagemCompras();
+      return;
+    }
+    const qi = ev.target.closest("input[data-qtd]");
+    if (qi) {
+      const id = qi.getAttribute("data-qtd");
+      const v = num(qi.value);
+      const st = comprasSel[id] || (comprasSel[id] = {});
+      st.qtd = v > 0 ? v : null;
+    }
   });
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-apagar-move]");
@@ -1536,17 +1672,20 @@ function ligarEventos() {
     const sel = ev.target.closest("select[data-cat]");
     if (sel) { const it = itemPorId(sel.getAttribute("data-cat")); if (it) { state.config["cat:" + it.id] = sel.value; enqueue({ config: [{ chave: "cat:" + it.id, valor: sel.value, quando: new Date().toISOString() }] }); toast("Categoria de " + it.name + ": " + sel.value); } }
   });
-  $("btn-compras-print").addEventListener("click", () => { const l = listaCompras(); if (!l.length) { toast("Nada para imprimir."); return; } imprimir("Lista de Compras", tabelaComprasPrintHTML(l)); });
+  $("btn-compras-print").addEventListener("click", () => { const l = listaSelecionados(); if (!l.length) { toast("Selecione ao menos um item para imprimir."); return; } imprimir("Lista de Compras", tabelaComprasPrintHTML(l)); });
   $("btn-compras-csv").addEventListener("click", () => {
-    const linhas = [["Produto", "Saídas 30 dias", "Saldo", "Cobertura (dias)", "Sugerido", "Unidade"]];
-    listaCompras().forEach((x) => { linhas.push([x.item.name, fmtQ(x.s30), fmtQ(x.item.qty), x.cobertura === null ? "" : x.cobertura, fmtQ(x.sugerido), x.item.unit]); });
+    const l = listaSelecionados();
+    if (!l.length) { toast("Selecione ao menos um item para baixar o CSV."); return; }
+    const linhas = [["Produto", "Saldo", "Sugerido", "Qtd. compra", "Unidade"]];
+    l.forEach((x) => { linhas.push([x.item.name, fmtQ(x.item.qty), fmtQ(x.sugerido), fmtQ(x.qtdCompra), x.item.unit]); });
     baixarCSV("lista-de-compras.csv", linhas); toast("CSV baixado.");
   });
+  $("btn-compras-marcados").addEventListener("click", marcarSelecionadosComprados);
   $("btn-compras-whats").addEventListener("click", async () => {
-    const l = listaCompras();
-    if (!l.length) { toast("Nada para copiar."); return; }
+    const l = listaSelecionados();
+    if (!l.length) { toast("Selecione ao menos um item para copiar."); return; }
     let txt = "🛒 *LISTA DE COMPRAS — Mantena Solar* (" + fmtData(hoje()) + ")\n";
-    l.forEach((x) => { txt += "\n• " + x.item.name + " — saldo " + fmtQ(x.item.qty) + " → comprar " + fmtQ(x.sugerido) + " " + x.item.unit; });
+    l.forEach((x) => { txt += "\n• " + x.item.name + " — comprar *" + fmtQ(x.qtdCompra) + " " + x.item.unit + "* (saldo " + fmtQ(x.item.qty) + ")"; });
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada! Cole no WhatsApp."); }
     catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Lista copiada! Cole no WhatsApp."); }
   });
