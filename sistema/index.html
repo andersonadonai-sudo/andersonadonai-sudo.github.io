@@ -403,6 +403,7 @@
           <button data-rel="consumo">📅 Consumo por período</button>
           <button data-rel="usina">🏭 Custo por usina</button>
           <button data-rel="mensal">📆 Relatório mensal</button>
+          <button data-rel="geral">📦 Estoque geral</button>
         </div>
         <div id="rel-controles" style="margin-bottom:14px;"></div>
         <div class="barra-botoes">
@@ -1154,6 +1155,7 @@ function renderRelatorio() {
     if (relAtual === "maissaem") relMaisSaem();
     if (relAtual === "parados") relParados();
     if (relAtual === "falta") relFalta();
+    if (relAtual === "geral") relGeral();
   }
 }
 function setRel(titulo, html, htmlPrint) { relTituloAtual = titulo; relHTMLAtual = html; relHTMLPrint = htmlPrint || ""; $("rel-saida").innerHTML = html; }
@@ -1231,6 +1233,21 @@ function relFalta() {
   if (!linhas.length) hp += "<tr><td colspan='5' class='c'>Nada em falta.</td></tr>";
   hp += "</tbody></table>";
   setRel("Em falta", h + "</tbody></table>", hp);
+}
+function relGeral() {
+  const linhas = state.itens.filter((i) => i.name).slice().sort((a, b) => a.name.localeCompare(b.name));
+  let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
+  linhas.forEach((i) => { const st = statusItem(i); h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(i.name) + "</span></td><td data-l='Categoria'>" + esc(categoriaDo(i)) + "</td><td data-l='Unid.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td></tr>"; });
+  if (!linhas.length) h += "<tr><td colspan='6' class='c'>Nenhum item cadastrado.</td></tr>";
+  const zerados = linhas.filter((i) => i.qty === 0).length;
+  const abaixo = linhas.filter((i) => i.min > 0 && i.qty > 0 && i.qty <= i.min).length;
+  const valor = linhas.reduce((s, i) => s + (i.qty > 0 ? i.qty * (i.cost || 0) : 0), 0);
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>itens no estoque</span></div><div class='box'><b>" + zerados + "</b><span>zerados</span></div><div class='box'><b>" + abaixo + "</b><span>abaixo do mínimo</span></div><div class='box'><b>" + fmtR(valor) + "</b><span>valor total em estoque (ao custo)</span></div></div>";
+  hp += "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
+  linhas.forEach((i) => { const st = statusItem(i); hp += "<tr><td><strong>" + esc(i.name) + "</strong></td><td>" + esc(categoriaDo(i)) + "</td><td>" + esc(i.unit) + "</td><td class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td class='n'>" + fmtQ(i.min) + "</td><td>" + st.t + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='6' class='c'>Nenhum item cadastrado.</td></tr>";
+  hp += "</tbody></table>";
+  setRel("Estoque geral", h + "</tbody></table>", hp);
 }
 function relConsumo() {
   const de = $("rel-de") ? $("rel-de").value : diasAtras(30);
