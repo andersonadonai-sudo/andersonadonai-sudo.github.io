@@ -92,6 +92,8 @@
   .acao.novo { background: #0b5ed7; }
   .acao.compras { background: #b3261e; }
   .acao.relatorios { background: #6d4fc2; }
+  .acao-carro { width: 100%; margin-top: 14px; border: none; border-radius: 16px; background: #0e7c86; color: #fff; font-size: 21px; font-weight: 800; min-height: 64px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(16,42,80,.18); cursor: pointer; }
+  .acao-carro:active { transform: scale(.99); }
 
   /* ---------- FILTROS ---------- */
   .filtros { background: #fff; border: 1px solid #e2eaf3; border-radius: 12px; padding: 13px 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
@@ -132,6 +134,7 @@
   .btn.perigo { background: #e5534b; }
   .btn.verde { background: #1e9e57; }
   .btn.laranja { background: #e07b24; }
+  .btn.transf { background: #0e7c86; }
   .btn.mini { padding: 6px 12px; min-height: 38px; font-size: 14.5px; border-radius: 8px; }
   .barra-botoes { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
   .barra-botoes .espaco { flex: 1; }
@@ -321,6 +324,7 @@
           <button class="acao compras" data-acao="compras"><span class="ico">🛒</span>Compras</button>
           <button class="acao relatorios" data-acao="relatorios"><span class="ico">📊</span>Relatórios</button>
         </div>
+        <button class="acao-carro" id="btn-transferir-carro">🚗 Transferir para o carro</button>
 
         <h2 class="secao">📊 Movimentação dos últimos 7 dias</h2>
         <div class="caixa" style="padding:16px;">
@@ -843,7 +847,7 @@ function renderItens() {
       "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong>" + (noCarro > 0 ? "<span class='carro-linha'>🚗 " + fmtQ(noCarro) + " no carro</span>" : "") + "</td>" +
       "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td><td data-l='Venda' class='n'>" + (vendaDe(i) > 0 ? fmtR(vendaDe(i)) : "—") + "</td>" +
       "<td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td>" +
-      "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button>" + (podeExcluir() ? " <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button>" : "") + "</td></tr>";
+      "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button> <button class='btn transf mini' data-transferir='" + i.id + "'>🚗 Transferir</button>" + (podeExcluir() ? " <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button>" : "") + "</td></tr>";
   });
   $("itens-lista").innerHTML = h + "</tbody></table>";
 }
@@ -1019,7 +1023,7 @@ function excluirMove(id) {
   });
 }
 
-function abrirMoveForm(tipo) {
+function abrirMoveForm(tipo, pre) {
   const ehAjuste = tipo === "ajuste";
   const ehTransf = tipo === "transf";
   const ehSaida = tipo === "out";
@@ -1084,6 +1088,13 @@ function abrirMoveForm(tipo) {
   qtd.addEventListener("input", atualizarPrevia);
   if ($("m-origem")) $("m-origem").addEventListener("change", atualizarPrevia);
   if ($("m-direcao")) $("m-direcao").addEventListener("change", atualizarPrevia);
+  if (pre) {
+    if (ehTransf && pre.direcao && $("m-direcao")) $("m-direcao").value = pre.direcao;
+    if (pre.itemId) {
+      const itPre = itemPorId(pre.itemId);
+      if (itPre) { selecionado = itPre; busca.value = itPre.name; sug.innerHTML = ""; atualizarPrevia(); qtd.focus(); }
+    }
+  }
   $("m-cancelar").onclick = fecharModal;
   $("m-salvar").onclick = () => {
     const it = achar();
@@ -1498,6 +1509,7 @@ function ligarEventos() {
   ["co-busca", "co-filtro"].forEach((id) => { $(id).addEventListener("input", renderCompras); $(id).addEventListener("change", renderCompras); });
   document.querySelectorAll(".acao").forEach((b) => { b.addEventListener("click", () => { const a = b.getAttribute("data-acao"); if (a === "entrada") abrirMoveForm("in"); else if (a === "saida") abrirMoveForm("out"); else if (a === "ajuste") abrirMoveForm("ajuste"); else if (a === "transferencia") abrirMoveForm("transf"); else if (a === "novo") abrirItemForm(null); else if (a === "compras") mostrarView("compras"); else if (a === "relatorios") mostrarView("relatorios"); }); });
   document.querySelectorAll("[data-lanca]").forEach((b) => { b.addEventListener("click", () => abrirMoveForm(b.getAttribute("data-lanca"))); });
+  $("btn-transferir-carro").addEventListener("click", () => abrirMoveForm("transf", { direcao: "g>c" }));
   $("btn-novo-item").addEventListener("click", () => abrirItemForm(null));
   $("btn-itens-csv").addEventListener("click", () => {
     const linhas = [["Produto", "Categoria", "Unidade", "Saldo", "Mínimo", "Custo", "Venda", "Status"]];
@@ -1507,9 +1519,10 @@ function ligarEventos() {
   $("itens-lista").addEventListener("click", (ev) => {
     const ft = ev.target.closest("[data-foto]");
     if (ft) { verFoto(ft.getAttribute("data-foto")); return; }
-    const ed = ev.target.closest("[data-editar]"), ex = ev.target.closest("[data-excluir]");
+    const ed = ev.target.closest("[data-editar]"), ex = ev.target.closest("[data-excluir]"), tr = ev.target.closest("[data-transferir]");
     if (ed) abrirItemForm(itemPorId(ed.getAttribute("data-editar")));
     if (ex) excluirItem(ex.getAttribute("data-excluir"));
+    if (tr) abrirMoveForm("transf", { itemId: tr.getAttribute("data-transferir"), direcao: "g>c" });
   });
   $("compras-lista").addEventListener("click", (ev) => {
     const ft = ev.target.closest("[data-foto]");
