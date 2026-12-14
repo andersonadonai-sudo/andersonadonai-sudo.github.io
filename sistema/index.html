@@ -1146,6 +1146,10 @@ function renderRelatorio() {
     ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Mês</label><input type='month' id='rel-mes' value='" + hoje().slice(0, 7) + "'></div></div>";
     $("rel-mes").addEventListener("change", relMensal);
     relMensal();
+  } else if (relAtual === "parados") {
+    ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Parados há</label><select id='rel-parados-dias'><option value='30'>30 dias ou mais</option><option value='90'>90 dias ou mais</option><option value='180'>180 dias ou mais</option><option value='365'>365 dias ou mais (1 ano)</option></select></div></div>";
+    $("rel-parados-dias").addEventListener("change", relParados);
+    relParados();
   } else if (relAtual === "usina") {
     ctrl.innerHTML = "<div class='filtros'><div class='f'><label>Data de (vazio = desde o início)</label><input type='date' id='rel-de-u' value=''></div><div class='f'><label>Data até</label><input type='date' id='rel-ate-u' value='" + hoje() + "'></div><div class='f'><button class='btn' id='rel-gerar-u'>Gerar</button></div></div>";
     $("rel-gerar-u").addEventListener("click", relUsina);
@@ -1153,7 +1157,6 @@ function renderRelatorio() {
   } else {
     ctrl.innerHTML = "";
     if (relAtual === "maissaem") relMaisSaem();
-    if (relAtual === "parados") relParados();
     if (relAtual === "falta") relFalta();
     if (relAtual === "geral") relGeral();
   }
@@ -1208,17 +1211,30 @@ function relMaisSaem() {
 function ultimaMoveData(itemid) { let d = ""; state.moves.forEach((m) => { if (m.itemid === itemid && m.date > d) d = m.date; }); return d; }
 function ultimaSaidaData(itemid) { let d = ""; state.moves.forEach((m) => { if (m.itemid === itemid && (m.type === "out" || m.type === "perda") && m.date > d) d = m.date; }); return d; }
 function relParados() {
-  const limite = diasAtras(30);
+  const dias = $("rel-parados-dias") ? (parseInt($("rel-parados-dias").value, 10) || 30) : 30;
+  const limite = diasAtras(dias);
+  const rotulo = "Parado há " + dias + "+ dias";
   const linhas = state.itens.filter((i) => i.qty > 0).map((i) => ({ it: i, ult: ultimaMoveData(i.id) })).filter((x) => !x.ult || x.ult < limite);
   linhas.sort((a, b) => String(a.ult).localeCompare(String(b.ult)));
-  let h = "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody>";
-  linhas.forEach((x) => { h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td data-l='Última mov.'>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td data-l='Situação'>" + (x.ult ? "Parado há 30+ dias" : "Nunca movimentou") + "</td></tr>"; });
-  if (!linhas.length) h += "<tr><td colspan='4' class='c'>Nenhum item parado. 🎉</td></tr>";
-  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos parados há 30+ dias</span></div></div><table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody>";
-  linhas.forEach((x) => { hp += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td>" + (x.ult ? "Parado há 30+ dias" : "Nunca movimentou") + "</td></tr>"; });
-  if (!linhas.length) hp += "<tr><td colspan='4' class='c'>Nenhum item parado.</td></tr>";
-  hp += "</tbody></table>";
-  setRel("Itens parados", h + "</tbody></table>", hp);
+  const nunca = linhas.filter((x) => !x.ult);
+  const parados = linhas.filter((x) => x.ult);
+  function tabelaParados(lista, tela) {
+    let t = "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody>";
+    lista.forEach((x) => {
+      if (tela) t += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Saldo' class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td data-l='Última mov.'>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td data-l='Situação'>" + (x.ult ? rotulo : "Nunca movimentou") + "</td></tr>";
+      else t += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td class='n'><strong>" + fmtQ(x.it.qty) + " " + esc(x.it.unit) + "</strong></td><td>" + (x.ult ? fmtData(x.ult) : "—") + "</td><td>" + (x.ult ? rotulo : "Nunca movimentou") + "</td></tr>";
+    });
+    return t + "</tbody></table>";
+  }
+  let h = "";
+  if (nunca.length) h += "<h3 style='margin:6px 0 6px;'>🚫 Nunca movimentaram (" + nunca.length + ")</h3>" + tabelaParados(nunca, true);
+  if (parados.length) h += "<h3 style='margin:18px 0 6px;'>💤 Parados há " + dias + "+ dias (" + parados.length + ")</h3>" + tabelaParados(parados, true);
+  if (!linhas.length) h = "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody><tr><td colspan='4' class='c'>Nenhum item parado. 🎉</td></tr></tbody></table>";
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos parados</span></div><div class='box'><b>" + nunca.length + "</b><span>nunca movimentaram</span></div><div class='box'><b>" + parados.length + "</b><span>parados há " + dias + "+ dias</span></div></div>";
+  if (nunca.length) hp += "<h3 style='margin:6px 0 6px;'>🚫 Nunca movimentaram (" + nunca.length + ")</h3>" + tabelaParados(nunca, false);
+  if (parados.length) hp += "<h3 style='margin:18px 0 6px;'>💤 Parados há " + dias + "+ dias (" + parados.length + ")</h3>" + tabelaParados(parados, false);
+  if (!linhas.length) hp += "<table><thead><tr><th>Produto</th><th class='n'>Saldo</th><th>Última movimentação</th><th>Situação</th></tr></thead><tbody><tr><td colspan='4' class='c'>Nenhum item parado.</td></tr></tbody></table>";
+  setRel("Itens parados há " + dias + "+ dias", h, hp);
 }
 function relFalta() {
   const linhas = state.itens.filter((i) => i.qty === 0 || (i.min > 0 && i.qty <= i.min)).map((i) => ({ it: i, ult: ultimaSaidaData(i.id) }));
