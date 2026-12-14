@@ -88,6 +88,7 @@
   .acao.entrada { background: #1e9e57; }
   .acao.saida { background: #e07b24; }
   .acao.ajuste { background: #5b7a9e; }
+  .acao.transf { background: #0e7c86; }
   .acao.novo { background: #0b5ed7; }
   .acao.compras { background: #b3261e; }
   .acao.relatorios { background: #6d4fc2; }
@@ -118,6 +119,8 @@
   .b-out { background: #fdeeda; color: #a85a10; }
   .b-perda { background: #fdecea; color: #b3261e; }
   .b-ajuste { background: #e8effa; color: #0a3d91; }
+  .b-transf { background: #e0f4f6; color: #0b5a63; }
+  .carro-linha { display: block; font-size: 13.5px; color: #0b6b76; font-weight: 700; }
   .b-ok { background: #e7f6ec; color: #177245; }
   .b-baixo { background: #fff6da; color: #7a5c00; }
   .b-zero { background: #fdecea; color: #b3261e; }
@@ -313,6 +316,7 @@
           <button class="acao entrada" data-acao="entrada"><span class="ico">📥</span>Entrada</button>
           <button class="acao saida" data-acao="saida"><span class="ico">📤</span>Saída</button>
           <button class="acao ajuste" data-acao="ajuste"><span class="ico">⚖️</span>Ajuste</button>
+          <button class="acao transf" data-acao="transferencia"><span class="ico">🔀</span>Transferência</button>
           <button class="acao novo" data-acao="novo"><span class="ico">＋</span>Novo item</button>
           <button class="acao compras" data-acao="compras"><span class="ico">🛒</span>Compras</button>
           <button class="acao relatorios" data-acao="relatorios"><span class="ico">📊</span>Relatórios</button>
@@ -328,7 +332,7 @@
         <h2 class="secao">🔄 Últimas movimentações</h2>
         <div class="filtros">
           <div class="f busca"><label>Produto</label><input type="text" id="fi-busca" placeholder="Buscar produto..."></div>
-          <div class="f"><label>Tipo</label><select id="fi-tipo"><option value="">Todos os tipos</option><option value="in">Entradas</option><option value="out">Saídas</option><option value="perda">Perdas</option><option value="ajuste">Ajustes</option></select></div>
+          <div class="f"><label>Tipo</label><select id="fi-tipo"><option value="">Todos os tipos</option><option value="in">Entradas</option><option value="out">Saídas</option><option value="perda">Perdas</option><option value="ajuste">Ajustes</option><option value="transf">Transferências</option></select></div>
           <div class="f"><label>Data de</label><input type="date" id="fi-de"></div>
           <div class="f"><label>Data até</label><input type="date" id="fi-ate"></div>
           <div class="f"><label>Qtd. mínima</label><input type="number" id="fi-qmin" placeholder="0" style="width:105px"></div>
@@ -360,12 +364,13 @@
           <button class="btn verde" data-lanca="in">📥 Entrada</button>
           <button class="btn laranja" data-lanca="out">📤 Saída</button>
           <button class="btn sec" data-lanca="ajuste">⚖️ Ajuste de inventário</button>
+          <button class="btn sec" data-lanca="transf">🔀 Transferência</button>
           <span class="espaco"></span>
           <span class="contagem" id="lanc-contagem"></span>
         </div>
         <div class="filtros">
           <div class="f busca"><label>Produto</label><input type="text" id="la-busca" placeholder="Buscar produto..."></div>
-          <div class="f"><label>Tipo</label><select id="la-tipo"><option value="">Todos os tipos</option><option value="in">Entrada</option><option value="out">Saída</option><option value="perda">Perda</option><option value="ajuste">Ajuste</option></select></div>
+          <div class="f"><label>Tipo</label><select id="la-tipo"><option value="">Todos os tipos</option><option value="in">Entrada</option><option value="out">Saída</option><option value="perda">Perda</option><option value="ajuste">Ajuste</option><option value="transf">Transferência</option></select></div>
           <div class="f"><label>Data de</label><input type="date" id="la-de"></div>
           <div class="f"><label>Data até</label><input type="date" id="la-ate"></div>
           <div class="f"><label>Qtd. mínima</label><input type="number" id="la-qmin" placeholder="0" style="width:105px"></div>
@@ -404,6 +409,7 @@
           <button data-rel="usina">🏭 Custo por usina</button>
           <button data-rel="mensal">📆 Relatório mensal</button>
           <button data-rel="geral">📦 Estoque geral</button>
+          <button data-rel="carro">🚗 Carro do Antônio</button>
         </div>
         <div id="rel-controles" style="margin-bottom:14px;"></div>
         <div class="barra-botoes">
@@ -470,7 +476,7 @@ const USERS = [
 
 const CATEGORIAS = ["CABO","DISJUNTOR","PAINEL","MÓDULO","INVERSOR","CONECTOR","ESTRUTURA","FUSÍVEL","DPS","BATERIA","OUTROS"];
 const UNIDADES = ["un","m","kg","L","cx","pç","rolo","par","kit","saco"];
-const TIPO_LABEL = { in: "Entrada", out: "Saída", perda: "Perda", ajuste: "Ajuste" };
+const TIPO_LABEL = { in: "Entrada", out: "Saída", perda: "Perda", ajuste: "Ajuste", transf: "Transferência" };
 
 /* ------------------------- ESTADO ------------------------- */
 let state = { itens: [], moves: [], delecoes: [], registro: [], config: {} };
@@ -500,7 +506,7 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 function getUrl() { return (localStorage.getItem("ms2_url") || SCRIPT_URL || "").trim(); }
 function itemPorId(id) { return state.itens.find((i) => i.id === id) || null; }
 function nomeItem(id) { const i = itemPorId(id); return i ? i.name : "(item excluído)"; }
-function normTipo(t) { const s = String(t || "").toLowerCase(); if (s === "in" || s.indexOf("entrada") === 0) return "in"; if (s === "perda") return "perda"; if (s.indexOf("ajust") === 0) return "ajuste"; return "out"; }
+function normTipo(t) { const s = String(t || "").toLowerCase(); if (s === "in" || s.indexOf("entrada") === 0) return "in"; if (s === "perda") return "perda"; if (s.indexOf("ajust") === 0) return "ajuste"; if (s === "transf" || s.indexOf("transfer") === 0) return "transf"; return "out"; }
 function categoriaAuto(nome) {
   const n = " " + String(nome || "").toUpperCase() + " ";
   if (n.indexOf("CABO") >= 0) return "CABO";
@@ -617,6 +623,24 @@ function normalItem(i) { return { id: String(i.id), name: String(i.name || ""), 
 function vendaDe(i) { return i.venda > 0 ? i.venda : (i.cost > 0 ? Math.round(i.cost * 155) / 100 : 0); }
 function normalMove(m) { return { id: String(m.id), itemid: String(m.itemid || ""), type: normTipo(m.type), qty: num(m.qty), date: String(m.date || "").slice(0, 10), note: String(m.note || ""), by: String(m.by || ""), techid: String(m.techid || ""), oscode: String(m.oscode || ""), criado: m.criado || "" }; }
 
+/* ------------------------- LOCAIS: GALPÃO x CARRO DO ANTÔNIO -------------------------
+   O saldo TOTAL continua sendo item.qty (planilha). O local viaja nos campos que já
+   existem no lançamento: type="transf" (valor novo na coluna type) e techid com o
+   código do local — "carro" = saída/perda que saiu do carro; "g>c"/"c>g" = direção
+   da transferência. Lançamento sem código = galpão (todo o histórico antigo). */
+function ehCarro(m) { return (m.type === "out" || m.type === "perda") && m.techid === "carro"; }
+function dirTransf(m) { return m.techid === "c>g" ? "Carro do Antônio → Galpão" : "Galpão → Carro do Antônio"; }
+function saldoCarro(itemid) {
+  let s = 0;
+  state.moves.forEach((m) => {
+    if (m.itemid !== itemid) return;
+    if (m.type === "transf") s += (m.techid === "c>g" ? -Math.abs(m.qty) : Math.abs(m.qty));
+    else if (ehCarro(m)) s -= Math.abs(m.qty);
+  });
+  return Math.round(s * 10000) / 10000;
+}
+function saldoGalpao(it) { return Math.round((it.qty - saldoCarro(it.id)) * 10000) / 10000; }
+
 /* ------------------------- MODO DEMONSTRAÇÃO ------------------------- */
 function carregarDemo() {
   try { const d = JSON.parse(localStorage.getItem("ms2_demo") || "null"); if (d && d.itens) { state = d; return; } } catch (e) { /* ignora */ }
@@ -705,13 +729,13 @@ function mostrarView(v) {
 
 /* ------------------------- TABELA DE MOVIMENTAÇÕES ------------------------- */
 function badgeTipo(t) { return '<span class="badge b-' + t + '">' + TIPO_LABEL[t] + "</span>"; }
-function sinalQtd(m) { if (m.type === "in") return "+" + fmtQ(m.qty); if (m.type === "ajuste") return (m.qty >= 0 ? "+" : "") + fmtQ(m.qty); return "−" + fmtQ(m.qty); }
+function sinalQtd(m) { if (m.type === "transf") return "⇄ " + fmtQ(m.qty); if (m.type === "in") return "+" + fmtQ(m.qty); if (m.type === "ajuste") return (m.qty >= 0 ? "+" : "") + fmtQ(m.qty); return "−" + fmtQ(m.qty); }
 function tabelaMoves(lista) {
   if (!lista.length) return '<div class="vazio">Nenhuma movimentação encontrada.</div>';
   const podeApagar = podeExcluir();
   let h = "<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class='n'>Quantidade</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th>" + (podeApagar ? "<th></th>" : "") + "</tr></thead><tbody>";
   lista.forEach((m) => {
-    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td>" + (podeApagar ? "<td class='sem-rotulo'><button class='btn perigo mini' data-apagar-move='" + m.id + "'>Apagar</button></td>" : "") + "</tr>";
+    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + (ehCarro(m) ? " 🚗" : "") + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + (m.type === "transf" ? esc(dirTransf(m)) : esc(m.oscode || "—")) + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td>" + (podeApagar ? "<td class='sem-rotulo'><button class='btn perigo mini' data-apagar-move='" + m.id + "'>Apagar</button></td>" : "") + "</tr>";
   });
   return h + "</tbody></table>";
 }
@@ -793,10 +817,11 @@ function renderItens() {
   let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Un.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th class='n'>Custo</th><th class='n'>Venda</th><th>Status</th><th></th></tr></thead><tbody>";
   lista.forEach((i) => {
     const st = statusItem(i);
+    const noCarro = saldoCarro(i.id);
     const opts = CATEGORIAS.map((c) => '<option value="' + c + '"' + (c === categoriaDo(i) ? " selected" : "") + ">" + c + "</option>").join("");
     h += "<tr><td data-l='Produto'>" + (i.foto ? "<img class='foto-thumb' data-foto='" + i.id + "' src='" + i.foto + "' alt=''>" : "") + "<span class='nome-prod'>" + esc(i.name) + "</span></td>" +
       "<td data-l='Categoria'><select data-cat='" + i.id + "' style='padding:6px;border:1.5px solid #c4d2e4;border-radius:8px;min-height:38px;'>" + opts + "</select></td>" +
-      "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td>" +
+      "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong>" + (noCarro > 0 ? "<span class='carro-linha'>🚗 " + fmtQ(noCarro) + " no carro</span>" : "") + "</td>" +
       "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td><td data-l='Venda' class='n'>" + (vendaDe(i) > 0 ? fmtR(vendaDe(i)) : "—") + "</td>" +
       "<td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td>" +
       "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button>" + (podeExcluir() ? " <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button>" : "") + "</td></tr>";
@@ -945,6 +970,10 @@ function excluirMove(id) {
   if (!podeExcluir()) { toast("Só Anderson e Ana Luiza podem apagar lançamentos."); return; }
   const m0 = state.moves.find((x) => x.id === id);
   if (!m0) return;
+  if (m0.type === "transf" && m0.techid !== "c>g" && saldoCarro(m0.itemid) - Math.abs(m0.qty) < 0) {
+    toast("Não dá para apagar: parte dessa quantidade já saiu do carro do Antônio.");
+    return;
+  }
   const it0 = itemPorId(m0.itemid);
   const nome0 = it0 ? it0.name : "(item excluído)";
   confirmarAcao("Apagar lançamento?", fmtData(m0.date) + " · " + nome0 + " · " + TIPO_LABEL[m0.type] + " " + sinalQtd(m0) + "\n\nO efeito dele será desfeito no saldo do produto.", "Apagar", () => {
@@ -973,13 +1002,17 @@ function excluirMove(id) {
 
 function abrirMoveForm(tipo) {
   const ehAjuste = tipo === "ajuste";
-  const titulo = tipo === "in" ? "📥 Lançar ENTRADA" : tipo === "out" ? "📤 Lançar SAÍDA" : "⚖️ AJUSTE de inventário";
+  const ehTransf = tipo === "transf";
+  const ehSaida = tipo === "out";
+  const titulo = tipo === "in" ? "📥 Lançar ENTRADA" : tipo === "out" ? "📤 Lançar SAÍDA" : ehTransf ? "🔀 Lançar TRANSFERÊNCIA" : "⚖️ AJUSTE de inventário";
   abrirModal(
     "<h2>" + titulo + "</h2>" +
     "<label>Produto (digite para buscar e toque no produto)</label><input type='text' id='m-busca' placeholder='Nome do produto...' autocomplete='off'><div id='m-sug' class='sugestoes'></div>" +
-    (ehAjuste ? "<label>Saldo correto (contagem)</label><input type='number' id='m-qtd' step='any' placeholder='Quanto tem de verdade?'>" : "<label>Quantidade</label><input type='number' id='m-qtd' step='any' min='0' placeholder='0'>") +
+    (ehSaida ? "<label>De onde sai</label><select id='m-origem'><option value='galpao'>🏭 Galpão</option><option value='carro'>🚗 Carro do Antônio</option></select>" : "") +
+    (ehTransf ? "<label>Direção</label><select id='m-direcao'><option value='g>c'>Galpão → 🚗 Carro do Antônio</option><option value='c>g'>🚗 Carro do Antônio → Galpão</option></select>" : "") +
+    (ehAjuste ? "<label>Saldo correto no galpão (contagem)</label><input type='number' id='m-qtd' step='any' placeholder='Quanto tem no galpão de verdade?'>" : "<label>Quantidade</label><input type='number' id='m-qtd' step='any' min='0' placeholder='0'>") +
     "<label>Data</label><input type='date' id='m-data' value='" + hoje() + "'>" +
-    "<label>Usina / Obra</label><input type='text' id='m-usina' placeholder='Ex.: Usina do Sr. José'>" +
+    (ehTransf ? "" : "<label>Usina / Obra</label><input type='text' id='m-usina' placeholder='Ex.: Usina do Sr. José'>") +
     "<label>Observação</label><input type='text' id='m-obs' placeholder='Opcional'>" +
     "<div class='previa' id='m-previa'>Escolha o produto para ver o saldo</div>" +
     "<div class='rodape'><button class='btn sec' id='m-cancelar'>Cancelar</button><button class='btn verde' id='m-salvar'>Confirmar</button></div>"
@@ -997,18 +1030,24 @@ function abrirMoveForm(tipo) {
     const it = achar();
     if (!it) { previa.textContent = "Escolha o produto para ver o saldo"; return; }
     const q = num(qtd.value);
+    const carro = saldoCarro(it.id), galpao = saldoGalpao(it);
     if (ehAjuste) {
-      if (qtd.value === "") { previa.textContent = "Saldo atual de " + it.name + ": " + fmtQ(it.qty) + " " + it.unit; return; }
-      previa.textContent = "Saldo atual: " + fmtQ(it.qty) + "  →  Novo saldo: " + fmtQ(q) + " " + it.unit + "  (diferença " + (q - it.qty >= 0 ? "+" : "") + fmtQ(q - it.qty) + ")";
+      if (qtd.value === "") { previa.textContent = "No galpão de " + it.name + ": " + fmtQ(galpao) + " " + it.unit + " (total " + fmtQ(it.qty) + " · 🚗 " + fmtQ(carro) + " no carro)"; return; }
+      previa.textContent = "Galpão: " + fmtQ(galpao) + " → " + fmtQ(q) + " " + it.unit + " · 🚗 Carro: " + fmtQ(carro) + " (não muda) · Total: " + fmtQ(it.qty) + " → " + fmtQ(q + carro) + " (diferença " + (q - galpao >= 0 ? "+" : "") + fmtQ(q - galpao) + ")";
+    } else if (ehTransf) {
+      if ($("m-direcao").value === "g>c") previa.textContent = "Galpão: " + fmtQ(galpao) + " → " + fmtQ(galpao - q) + " · 🚗 Carro: " + fmtQ(carro) + " → " + fmtQ(carro + q) + " · Total continua " + fmtQ(it.qty) + " " + it.unit;
+      else previa.textContent = "🚗 Carro: " + fmtQ(carro) + " → " + fmtQ(carro - q) + " · Galpão: " + fmtQ(galpao) + " → " + fmtQ(galpao + q) + " · Total continua " + fmtQ(it.qty) + " " + it.unit;
+    } else if (ehSaida && $("m-origem").value === "carro") {
+      previa.textContent = "🚗 No carro: " + fmtQ(carro) + " → " + fmtQ(carro - q) + " " + it.unit + " · Saldo total: " + fmtQ(it.qty) + " → " + fmtQ(it.qty - q);
     } else {
       const novo = tipo === "in" ? it.qty + q : it.qty - q;
-      previa.textContent = "Saldo atual: " + fmtQ(it.qty) + "  →  Novo saldo: " + fmtQ(novo) + " " + it.unit;
+      previa.textContent = "Saldo atual: " + fmtQ(it.qty) + " (galpão " + fmtQ(galpao) + " · 🚗 carro " + fmtQ(carro) + ")  →  Novo saldo: " + fmtQ(novo) + " " + it.unit;
     }
   };
   const mostrarSugestoes = () => {
     const alvo = normTxt(busca.value);
     const lista = state.itens.filter((i) => !alvo || normTxt(i.name).indexOf(alvo) >= 0).slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 12);
-    sug.innerHTML = lista.map((i) => '<button type="button" data-pick="' + i.id + '">' + esc(i.name) + " <small>· saldo " + fmtQ(i.qty) + " " + esc(i.unit) + "</small></button>").join("");
+    sug.innerHTML = lista.map((i) => { const c = saldoCarro(i.id); return '<button type="button" data-pick="' + i.id + '">' + esc(i.name) + " <small>· saldo " + fmtQ(i.qty) + " " + esc(i.unit) + (c > 0 ? " · 🚗 " + fmtQ(c) + " no carro" : "") + "</small></button>"; }).join("");
   };
   sug.addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-pick]");
@@ -1024,33 +1063,53 @@ function abrirMoveForm(tipo) {
   busca.addEventListener("input", () => { selecionado = null; mostrarSugestoes(); atualizarPrevia(); });
   busca.addEventListener("focus", mostrarSugestoes);
   qtd.addEventListener("input", atualizarPrevia);
+  if ($("m-origem")) $("m-origem").addEventListener("change", atualizarPrevia);
+  if ($("m-direcao")) $("m-direcao").addEventListener("change", atualizarPrevia);
   $("m-cancelar").onclick = fecharModal;
   $("m-salvar").onclick = () => {
     const it = achar();
     if (!it) { toast("Escolha um produto da lista."); return; }
     const data = $("m-data").value || hoje();
-    const usina = $("m-usina").value.trim(), obs = $("m-obs").value.trim();
-    let move = null;
+    const usina = $("m-usina") ? $("m-usina").value.trim() : "", obs = $("m-obs").value.trim();
     if (ehAjuste) {
-      if (qtd.value === "") { toast("Digite o saldo correto."); return; }
-      const novoSaldo = num(qtd.value);
+      if (qtd.value === "") { toast("Digite o saldo correto do galpão."); return; }
+      const novoGalpao = num(qtd.value);
+      const carro = saldoCarro(it.id);
+      const novoSaldo = novoGalpao + carro;
       const dif = novoSaldo - it.qty;
-      if (dif === 0) { toast("O saldo já está certo, nada para ajustar."); return; }
-      move = { id: uid("m"), itemid: it.id, type: "ajuste", qty: dif, date: data, note: obs || "Ajuste de inventário", by: usuario.name, techid: "", oscode: usina, criado: new Date().toISOString() };
-      const antes = it.qty; it.qty = novoSaldo;
-      var detAjuste = fmtQ(dif >= 0 ? dif : -dif) + " " + it.name + " (saldo " + fmtQ(antes) + "→" + fmtQ(novoSaldo) + ")";
+      if (dif === 0) { toast("O saldo do galpão já está certo, nada para ajustar."); return; }
+      const move = { id: uid("m"), itemid: it.id, type: "ajuste", qty: dif, date: data, note: obs || "Ajuste de inventário", by: usuario.name, techid: "", oscode: usina, criado: new Date().toISOString() };
+      const antes = it.qty, antesG = saldoGalpao(it);
+      it.qty = novoSaldo;
       state.moves.unshift(move);
-      const reg = registrar("Movimentou estoque", (dif >= 0 ? "+" : "−") + detAjuste);
+      const reg = registrar("Movimentou estoque", (dif >= 0 ? "+" : "−") + fmtQ(Math.abs(dif)) + " " + it.name + " (galpão " + fmtQ(antesG) + "→" + fmtQ(novoGalpao) + " · total " + fmtQ(antes) + "→" + fmtQ(novoSaldo) + ")");
       enqueue({ itens: [it], moves: [move], registro: [reg] });
       toast("Ajuste lançado: " + it.name);
+    } else if (ehTransf) {
+      const q = num(qtd.value);
+      if (q <= 0) { toast("Digite a quantidade."); return; }
+      const dir = $("m-direcao").value;
+      const disp = dir === "g>c" ? saldoGalpao(it) : saldoCarro(it.id);
+      if (q > disp) { toast("Não dá: só tem " + fmtQ(disp) + " " + it.unit + (dir === "g>c" ? " no galpão." : " no carro do Antônio.")); return; }
+      const move = { id: uid("m"), itemid: it.id, type: "transf", qty: q, date: data, note: obs, by: usuario.name, techid: dir, oscode: "", criado: new Date().toISOString() };
+      state.moves.unshift(move);
+      const reg = registrar("Transferiu estoque", fmtQ(q) + " " + it.name + " (" + dirTransf(move) + ")");
+      enqueue({ moves: [move], registro: [reg] });
+      toast("Transferência lançada: " + it.name);
     } else {
       const q = num(qtd.value);
       if (q <= 0) { toast("Digite a quantidade."); return; }
-      move = { id: uid("m"), itemid: it.id, type: tipo, qty: q, date: data, note: obs, by: usuario.name, techid: "", oscode: usina, criado: new Date().toISOString() };
+      let techid = "";
+      if (ehSaida && $("m-origem").value === "carro") {
+        const c = saldoCarro(it.id);
+        if (q > c) { toast("Não dá para tirar " + fmtQ(q) + " " + it.unit + " do carro: só tem " + fmtQ(c) + " no carro do Antônio."); return; }
+        techid = "carro";
+      }
+      const move = { id: uid("m"), itemid: it.id, type: tipo, qty: q, date: data, note: obs, by: usuario.name, techid: techid, oscode: usina, criado: new Date().toISOString() };
       const antes = it.qty;
       it.qty = tipo === "in" ? it.qty + q : it.qty - q;
       state.moves.unshift(move);
-      const reg = registrar("Movimentou estoque", (tipo === "in" ? "+" : "−") + fmtQ(q) + " " + it.name + " (saldo " + fmtQ(antes) + "→" + fmtQ(it.qty) + ")");
+      const reg = registrar("Movimentou estoque", (tipo === "in" ? "+" : "−") + fmtQ(q) + " " + it.name + " (saldo " + fmtQ(antes) + "→" + fmtQ(it.qty) + ")" + (techid === "carro" ? " · saiu do 🚗 carro" : ""));
       enqueue({ itens: [it], moves: [move], registro: [reg] });
       toast(TIPO_LABEL[tipo] + " lançada: " + it.name);
     }
@@ -1165,6 +1224,7 @@ function renderRelatorio() {
     ctrl.innerHTML = "";
     if (relAtual === "falta") relFalta();
     if (relAtual === "geral") relGeral();
+    if (relAtual === "carro") relCarro();
   }
 }
 function setRel(titulo, html, htmlPrint) { relTituloAtual = titulo; relHTMLAtual = html; relHTMLPrint = htmlPrint || ""; $("rel-saida").innerHTML = html; }
@@ -1175,8 +1235,8 @@ function relFicha(itemid) {
   let saldo = 0;
   let h = "<table><thead><tr><th>Data</th><th>Tipo</th><th class='n'>Quantidade</th><th class='n'>Saldo</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th></tr></thead><tbody>";
   movs.forEach((m) => {
-    if (m.type === "in") saldo += m.qty; else if (m.type === "ajuste") saldo += m.qty; else saldo -= Math.abs(m.qty);
-    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Saldo' class='n'><strong>" + fmtQ(saldo) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td></tr>";
+    if (m.type === "in" || m.type === "ajuste") saldo += m.qty; else if (m.type !== "transf") saldo -= Math.abs(m.qty);
+    h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Tipo'>" + badgeTipo(m.type) + (ehCarro(m) ? " 🚗" : "") + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Saldo' class='n'><strong>" + fmtQ(saldo) + "</strong></td><td data-l='Usina/Obra'>" + (m.type === "transf" ? esc(dirTransf(m)) : esc(m.oscode || "—")) + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td></tr>";
   });
   if (!movs.length) h += "<tr><td colspan='7' class='c'>Sem movimentações.</td></tr>";
   h += "</tbody></table><p style='padding:12px 14px;font-weight:700;'>Saldo atual na planilha: " + fmtQ(it.qty) + " " + esc(it.unit) + "</p>";
@@ -1260,18 +1320,34 @@ function relFalta() {
 }
 function relGeral() {
   const linhas = state.itens.filter((i) => i.name).slice().sort((a, b) => a.name.localeCompare(b.name));
-  let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
-  linhas.forEach((i) => { const st = statusItem(i); h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(i.name) + "</span></td><td data-l='Categoria'>" + esc(categoriaDo(i)) + "</td><td data-l='Unid.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td></tr>"; });
-  if (!linhas.length) h += "<tr><td colspan='6' class='c'>Nenhum item cadastrado.</td></tr>";
+  let h = "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>No carro 🚗</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
+  linhas.forEach((i) => { const st = statusItem(i); const nc = saldoCarro(i.id); h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(i.name) + "</span></td><td data-l='Categoria'>" + esc(categoriaDo(i)) + "</td><td data-l='Unid.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td data-l='No carro' class='n'>" + (nc > 0 ? fmtQ(nc) : "—") + "</td><td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td></tr>"; });
+  if (!linhas.length) h += "<tr><td colspan='7' class='c'>Nenhum item cadastrado.</td></tr>";
   const zerados = linhas.filter((i) => i.qty === 0).length;
   const abaixo = linhas.filter((i) => i.min > 0 && i.qty > 0 && i.qty <= i.min).length;
   const valor = linhas.reduce((s, i) => s + (i.qty > 0 ? i.qty * (i.cost || 0) : 0), 0);
   let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>itens no estoque</span></div><div class='box'><b>" + zerados + "</b><span>zerados</span></div><div class='box'><b>" + abaixo + "</b><span>abaixo do mínimo</span></div><div class='box'><b>" + fmtR(valor) + "</b><span>valor total em estoque (ao custo)</span></div></div>";
-  hp += "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
-  linhas.forEach((i) => { const st = statusItem(i); hp += "<tr><td><strong>" + esc(i.name) + "</strong></td><td>" + esc(categoriaDo(i)) + "</td><td>" + esc(i.unit) + "</td><td class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td class='n'>" + fmtQ(i.min) + "</td><td>" + st.t + "</td></tr>"; });
-  if (!linhas.length) hp += "<tr><td colspan='6' class='c'>Nenhum item cadastrado.</td></tr>";
+  hp += "<table><thead><tr><th>Produto</th><th>Categoria</th><th>Unid.</th><th class='n'>Saldo</th><th class='n'>No carro</th><th class='n'>Mínimo</th><th>Status</th></tr></thead><tbody>";
+  linhas.forEach((i) => { const st = statusItem(i); const nc = saldoCarro(i.id); hp += "<tr><td><strong>" + esc(i.name) + "</strong></td><td>" + esc(categoriaDo(i)) + "</td><td>" + esc(i.unit) + "</td><td class='n'><strong>" + fmtQ(i.qty) + "</strong></td><td class='n'>" + (nc > 0 ? fmtQ(nc) : "—") + "</td><td class='n'>" + fmtQ(i.min) + "</td><td>" + st.t + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='7' class='c'>Nenhum item cadastrado.</td></tr>";
   hp += "</tbody></table>";
   setRel("Estoque geral", h + "</tbody></table>", hp);
+}
+function relCarro() {
+  const linhas = state.itens.filter((i) => i.name).map((i) => ({ it: i, carro: saldoCarro(i.id) })).filter((x) => x.carro > 0).sort((a, b) => a.it.name.localeCompare(b.it.name));
+  const totValor = linhas.reduce((s, x) => s + x.carro * (x.it.cost || 0), 0);
+  let h = "<table><thead><tr><th>Produto</th><th>Unid.</th><th class='n'>Qtd. no carro</th><th class='n'>Custo un.</th><th class='n'>Valor ao custo</th></tr></thead><tbody>";
+  linhas.forEach((x) => { h += "<tr><td data-l='Produto'><span class='nome-prod'>" + esc(x.it.name) + "</span></td><td data-l='Unid.'>" + esc(x.it.unit) + "</td><td data-l='No carro' class='n'><strong>" + fmtQ(x.carro) + "</strong></td><td data-l='Custo un.' class='n'>" + (x.it.cost > 0 ? fmtR(x.it.cost) : "—") + "</td><td data-l='Valor' class='n'>" + fmtR(x.carro * (x.it.cost || 0)) + "</td></tr>"; });
+  if (!linhas.length) h += "<tr><td colspan='5' class='c'>Nada no carro do Antônio no momento. 🚗</td></tr>";
+  else h += "<tr><td data-l='Produto'><strong>TOTAL</strong></td><td data-l='Unid.'></td><td data-l='No carro' class='n'></td><td data-l='Custo un.' class='n'></td><td data-l='Valor' class='n'><strong>" + fmtR(totValor) + "</strong></td></tr>";
+  h += "</tbody></table>";
+  let hp = "<div class='p-resumo'><div class='box'><b>" + linhas.length + "</b><span>produtos no carro</span></div><div class='box'><b>" + fmtR(totValor) + "</b><span>valor total no carro (ao custo)</span></div></div>";
+  hp += "<table><thead><tr><th>Produto</th><th>Unid.</th><th class='n'>Qtd. no carro</th><th class='n'>Custo un.</th><th class='n'>Valor ao custo</th></tr></thead><tbody>";
+  linhas.forEach((x) => { hp += "<tr><td><strong>" + esc(x.it.name) + "</strong></td><td>" + esc(x.it.unit) + "</td><td class='n'><strong>" + fmtQ(x.carro) + "</strong></td><td class='n'>" + (x.it.cost > 0 ? fmtR(x.it.cost) : "—") + "</td><td class='n'>" + fmtR(x.carro * (x.it.cost || 0)) + "</td></tr>"; });
+  if (!linhas.length) hp += "<tr><td colspan='5' class='c'>Nada no carro do Antônio no momento.</td></tr>";
+  else hp += "<tr><td><strong>TOTAL</strong></td><td></td><td class='n'></td><td class='n'></td><td class='n'><strong>" + fmtR(totValor) + "</strong></td></tr>";
+  hp += "</tbody></table>";
+  setRel("Carro do Antônio", h, hp);
 }
 function relConsumo() {
   const de = $("rel-de") ? $("rel-de").value : diasAtras(30);
@@ -1341,7 +1417,7 @@ function relMensal() {
   const ate = mes + "-" + String(new Date(ano, m, 0).getDate()).padStart(2, "0");
   const nomeMes = MESES_PT[m - 1] + " de " + ano;
   const doMes = state.moves.filter((x) => x.date >= de && x.date <= ate);
-  let totEnt = 0, totSai = 0, totPerda = 0, nAjustes = 0;
+  let totEnt = 0, totSai = 0, totPerda = 0, nAjustes = 0, nTransf = 0;
   const agg = {};
   doMes.forEach((x) => {
     if (!agg[x.itemid]) agg[x.itemid] = { ent: 0, sai: 0 };
@@ -1349,16 +1425,17 @@ function relMensal() {
     else if (x.type === "out") { agg[x.itemid].sai += Math.abs(x.qty); totSai += Math.abs(x.qty); }
     else if (x.type === "perda") { agg[x.itemid].sai += Math.abs(x.qty); totPerda += Math.abs(x.qty); }
     else if (x.type === "ajuste") { nAjustes++; }
+    else if (x.type === "transf") { nTransf++; }
   });
   function saldoFimMes(it) {
     let s = it.qty;
     state.moves.forEach((x) => {
       if (x.itemid !== it.id || x.date <= ate) return;
-      if (x.type === "in" || x.type === "ajuste") s -= x.qty; else s += Math.abs(x.qty);
+      if (x.type === "in" || x.type === "ajuste") s -= x.qty; else if (x.type !== "transf") s += Math.abs(x.qty);
     });
     return s;
   }
-  let h = "<p style='padding:12px 14px;font-size:17px;'><strong>" + doMes.length + "</strong> lançamentos no mês · <strong>Entradas:</strong> " + fmtQ(totEnt) + " · <strong>Saídas:</strong> " + fmtQ(totSai) + (totPerda > 0 ? " · <strong>Perdas:</strong> " + fmtQ(totPerda) : "") + (nAjustes > 0 ? " · <strong>Ajustes:</strong> " + nAjustes : "") + "</p>";
+  let h = "<p style='padding:12px 14px;font-size:17px;'><strong>" + doMes.length + "</strong> lançamentos no mês · <strong>Entradas:</strong> " + fmtQ(totEnt) + " · <strong>Saídas:</strong> " + fmtQ(totSai) + (totPerda > 0 ? " · <strong>Perdas:</strong> " + fmtQ(totPerda) : "") + (nAjustes > 0 ? " · <strong>Ajustes:</strong> " + nAjustes : "") + (nTransf > 0 ? " · <strong>Transferências:</strong> " + nTransf : "") + "</p>";
   const linhas = Object.keys(agg).map((id) => ({ it: itemPorId(id), ent: agg[id].ent, sai: agg[id].sai })).filter((x) => x.it).sort((a, b) => (b.sai - a.sai) || (b.ent - a.ent));
   h += "<h3 style='padding:14px 14px 6px;'>Movimento do mês por produto</h3>";
   h += "<table><thead><tr><th>Produto</th><th class='n'>Entradas</th><th class='n'>Saídas</th><th class='n'>Saldo no fim do mês</th></tr></thead><tbody>";
@@ -1400,7 +1477,7 @@ function ligarEventos() {
   ["it-busca", "it-cat", "it-status", "it-ordem"].forEach((id) => { $(id).addEventListener("input", renderItens); $(id).addEventListener("change", renderItens); });
   ["la-busca", "la-tipo", "la-de", "la-ate", "la-qmin", "la-qmax", "la-usina", "la-quem"].forEach((id) => { $(id).addEventListener("input", renderLancamentos); $(id).addEventListener("change", renderLancamentos); });
   ["co-busca", "co-filtro"].forEach((id) => { $(id).addEventListener("input", renderCompras); $(id).addEventListener("change", renderCompras); });
-  document.querySelectorAll(".acao").forEach((b) => { b.addEventListener("click", () => { const a = b.getAttribute("data-acao"); if (a === "entrada") abrirMoveForm("in"); else if (a === "saida") abrirMoveForm("out"); else if (a === "ajuste") abrirMoveForm("ajuste"); else if (a === "novo") abrirItemForm(null); else if (a === "compras") mostrarView("compras"); else if (a === "relatorios") mostrarView("relatorios"); }); });
+  document.querySelectorAll(".acao").forEach((b) => { b.addEventListener("click", () => { const a = b.getAttribute("data-acao"); if (a === "entrada") abrirMoveForm("in"); else if (a === "saida") abrirMoveForm("out"); else if (a === "ajuste") abrirMoveForm("ajuste"); else if (a === "transferencia") abrirMoveForm("transf"); else if (a === "novo") abrirItemForm(null); else if (a === "compras") mostrarView("compras"); else if (a === "relatorios") mostrarView("relatorios"); }); });
   document.querySelectorAll("[data-lanca]").forEach((b) => { b.addEventListener("click", () => abrirMoveForm(b.getAttribute("data-lanca"))); });
   $("btn-novo-item").addEventListener("click", () => abrirItemForm(null));
   $("btn-itens-csv").addEventListener("click", () => {
