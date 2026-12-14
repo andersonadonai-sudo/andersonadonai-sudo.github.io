@@ -461,10 +461,11 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzB-L8_gmvkywhAWO1uv
 
 /* ------------------------- EQUIPE / LOGIN ------------------------- */
 const USERS = [
-  { name: "Anderson",  role: "Gestor",  pin: "1234" },
-  { name: "Ana Luiza", role: "Estoque", pin: "2222" },
-  { name: "Wilson",    role: "Gestor",  pin: "3333" },
-  { name: "Sandra",    role: "Estoque", pin: "7777" }
+  { name: "Anderson",  role: "Gestor",  pin: "1234", excluir: true },
+  { name: "Ana Luiza", role: "Estoque", pin: "2222", excluir: true },
+  { name: "Wilson",    role: "Gestor",  pin: "3333", excluir: false },
+  { name: "Sandra",    role: "Estoque", pin: "7777", excluir: false },
+  { name: "Antônio",   role: "Estoque", pin: "5555", excluir: false }
 ];
 
 const CATEGORIAS = ["CABO","DISJUNTOR","PAINEL","MÓDULO","INVERSOR","CONECTOR","ESTRUTURA","FUSÍVEL","DPS","BATERIA","OUTROS"];
@@ -707,7 +708,7 @@ function badgeTipo(t) { return '<span class="badge b-' + t + '">' + TIPO_LABEL[t
 function sinalQtd(m) { if (m.type === "in") return "+" + fmtQ(m.qty); if (m.type === "ajuste") return (m.qty >= 0 ? "+" : "") + fmtQ(m.qty); return "−" + fmtQ(m.qty); }
 function tabelaMoves(lista) {
   if (!lista.length) return '<div class="vazio">Nenhuma movimentação encontrada.</div>';
-  const podeApagar = ehGestor();
+  const podeApagar = podeExcluir();
   let h = "<table><thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class='n'>Quantidade</th><th>Usina / Obra</th><th>Quem lançou</th><th>Obs.</th>" + (podeApagar ? "<th></th>" : "") + "</tr></thead><tbody>";
   lista.forEach((m) => {
     h += "<tr><td data-l='Data'>" + fmtData(m.date) + "</td><td data-l='Produto'><span class='nome-prod'>" + esc(nomeItem(m.itemid)) + "</span></td><td data-l='Tipo'>" + badgeTipo(m.type) + "</td><td data-l='Quantidade' class='n'><strong>" + sinalQtd(m) + "</strong></td><td data-l='Usina/Obra'>" + esc(m.oscode || "—") + "</td><td data-l='Quem lançou'>" + esc(m.by || "—") + "</td><td data-l='Obs.'>" + esc(m.note || "") + "</td>" + (podeApagar ? "<td class='sem-rotulo'><button class='btn perigo mini' data-apagar-move='" + m.id + "'>Apagar</button></td>" : "") + "</tr>";
@@ -798,7 +799,7 @@ function renderItens() {
       "<td data-l='Un.'>" + esc(i.unit) + "</td><td data-l='Saldo' class='n'><strong>" + fmtQ(i.qty) + "</strong></td>" +
       "<td data-l='Mínimo' class='n'>" + fmtQ(i.min) + "</td><td data-l='Custo' class='n'>" + (i.cost > 0 ? fmtR(i.cost) : "—") + "</td><td data-l='Venda' class='n'>" + (vendaDe(i) > 0 ? fmtR(vendaDe(i)) : "—") + "</td>" +
       "<td data-l='Status'><span class='badge " + st.c + "'>" + st.t + "</span></td>" +
-      "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button> <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button></td></tr>";
+      "<td class='sem-rotulo'><button class='btn sec mini' data-editar='" + i.id + "'>Editar</button>" + (podeExcluir() ? " <button class='btn perigo mini' data-excluir='" + i.id + "'>Excluir</button>" : "") + "</td></tr>";
   });
   $("itens-lista").innerHTML = h + "</tbody></table>";
 }
@@ -924,6 +925,7 @@ function confirmarAcao(titulo, texto, rotulo, cb) {
 }
 
 function excluirItem(id) {
+  if (!podeExcluir()) { toast("Sem permissão para excluir. Só Anderson e Ana Luiza podem excluir."); return; }
   const it = itemPorId(id); if (!it) return;
   confirmarAcao("Excluir item?", "Excluir o item \"" + it.name + "\"?\n\nEle some da lista de itens, mas as movimentações dele ficam no histórico.", "Excluir", () => {
     state.itens = state.itens.filter((i) => i.id !== id);
@@ -937,9 +939,10 @@ function excluirItem(id) {
 }
 
 function ehGestor() { return !!usuario && usuario.role === "Gestor"; }
+function podeExcluir() { return !!usuario && usuario.excluir === true; }
 
 function excluirMove(id) {
-  if (!ehGestor()) { toast("Só o gestor pode apagar lançamentos."); return; }
+  if (!podeExcluir()) { toast("Só Anderson e Ana Luiza podem apagar lançamentos."); return; }
   const m0 = state.moves.find((x) => x.id === id);
   if (!m0) return;
   const it0 = itemPorId(m0.itemid);
