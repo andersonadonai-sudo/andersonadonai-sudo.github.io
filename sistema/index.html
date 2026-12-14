@@ -474,7 +474,7 @@ const USERS = [
   { name: "Antônio",   role: "Estoque", pin: "5555", excluir: false }
 ];
 
-const CATEGORIAS = ["CABO","DISJUNTOR","PAINEL","MÓDULO","INVERSOR","CONECTOR","ESTRUTURA","FUSÍVEL","DPS","BATERIA","OUTROS"];
+const CATEGORIAS = ["CABO","DISJUNTOR","PAINEL","MÓDULO","INVERSOR","CONECTOR","ESTRUTURA","FUSÍVEL","DPS","BATERIA","ELETRODUTOS E ACESSÓRIOS","CAIXAS E QUADROS","ATERRAMENTO","FIXAÇÃO","BROCAS E CORTE","FERRAMENTAS","EPI","FITAS","VEDAÇÃO","SOLDA","TELHA","LIMPEZA","OUTROS"];
 const UNIDADES = ["un","m","kg","L","cx","pç","rolo","par","kit","saco"];
 const TIPO_LABEL = { in: "Entrada", out: "Saída", perda: "Perda", ajuste: "Ajuste", transf: "Transferência" };
 
@@ -508,17 +508,36 @@ function itemPorId(id) { return state.itens.find((i) => i.id === id) || null; }
 function nomeItem(id) { const i = itemPorId(id); return i ? i.name : "(item excluído)"; }
 function normTipo(t) { const s = String(t || "").toLowerCase(); if (s === "in" || s.indexOf("entrada") === 0) return "in"; if (s === "perda") return "perda"; if (s.indexOf("ajust") === 0) return "ajuste"; if (s === "transf" || s.indexOf("transfer") === 0) return "transf"; return "out"; }
 function categoriaAuto(nome) {
-  const n = " " + String(nome || "").toUpperCase() + " ";
+  /* normaliza: maiúsculas, sem acentos, espaços simples — "MC 4" casa com MC4,
+     "OCÚLOS"/"MASCÁRA" casam com OCULOS/MASCARA, espaços duplos somem */
+  let n = String(nome || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  n = " " + n.replace(/\s+/g, " ").trim() + " ";
+  const semEspaco = n.replace(/ /g, "");
   if (n.indexOf("CABO") >= 0) return "CABO";
   if (n.indexOf("DISJUNTOR") >= 0) return "DISJUNTOR";
   if (n.indexOf("DPS") >= 0) return "DPS";
-  if (n.indexOf("FUSÍVEL") >= 0 || n.indexOf("FUSIVEL") >= 0) return "FUSÍVEL";
+  if (n.indexOf("FUSIVEL") >= 0) return "FUSÍVEL";
   if (n.indexOf("INVERSOR") >= 0) return "INVERSOR";
-  if (n.indexOf("MÓDULO") >= 0 || n.indexOf("MODULO") >= 0) return "MÓDULO";
+  if (n.indexOf("MODULO") >= 0) return "MÓDULO";
   if (n.indexOf("PAINEL") >= 0 || n.indexOf("PLACA") >= 0) return "PAINEL";
-  if (n.indexOf("MC4") >= 0 || n.indexOf("CONECTOR") >= 0 || n.indexOf("TERMINAL") >= 0) return "CONECTOR";
+  if (semEspaco.indexOf("MC4") >= 0 || n.indexOf("CONECTOR") >= 0 || n.indexOf("TERMINAL") >= 0 || n.indexOf(" KS ") >= 0) return "CONECTOR";
   if (n.indexOf("BATERIA") >= 0) return "BATERIA";
-  if (n.indexOf("ESTRUTURA") >= 0 || n.indexOf("PERFIL") >= 0 || n.indexOf("SUPORTE") >= 0 || n.indexOf("TRILHO") >= 0 || n.indexOf("FIXADOR") >= 0 || n.indexOf("GRAMP") >= 0) return "ESTRUTURA";
+  /* EPI antes da regra genérica de LUVA: luva de EPI/eletricista é EPI, não eletroduto */
+  if (n.indexOf("CAPACETE") >= 0 || n.indexOf("OCULOS") >= 0 || n.indexOf("MASCARA") >= 0 || n.indexOf("CINTO") >= 0 ||
+      (n.indexOf("LUVA") >= 0 && (n.indexOf("EPI") >= 0 || n.indexOf("ELETRICISTA") >= 0 || n.indexOf("ELETRECISTA") >= 0))) return "EPI";
+  /* fixação antes de broca: "parafuso brocante" é parafuso, não broca */
+  if (n.indexOf("PARAF") >= 0 || n.indexOf("BUCHA") >= 0 || n.indexOf("ABRACADEIRA") >= 0 || n.indexOf("CHUMBADOR") >= 0 || n.indexOf("ALCA") >= 0) return "FIXAÇÃO";
+  if (n.indexOf("BROCA") >= 0 || n.indexOf("DISCO") >= 0) return "BROCAS E CORTE";
+  if (n.indexOf("ELETRODO") >= 0 || n.indexOf("ELETROUDO") >= 0) return "SOLDA";
+  if (n.indexOf("CAIXA") >= 0 || n.indexOf("QUADRO") >= 0) return "CAIXAS E QUADROS";
+  if (n.indexOf("ELETRODUTO") >= 0 || n.indexOf("CONDULETE") >= 0 || n.indexOf("CANDULETE") >= 0 || n.indexOf("CANALETA") >= 0 || n.indexOf("MANGUEIRA") >= 0 || n.indexOf("CURVA") >= 0 || n.indexOf("ADAPTADOR") >= 0 || n.indexOf("LUVA") >= 0) return "ELETRODUTOS E ACESSÓRIOS";
+  if (n.indexOf("HASTE") >= 0 || n.indexOf("ARTE TERRA") >= 0) return "ATERRAMENTO";
+  if (n.indexOf("ESTRUTURA") >= 0 || n.indexOf("PERFIL") >= 0 || n.indexOf("SUPORTE") >= 0 || n.indexOf("TRILHO") >= 0 || n.indexOf("FIXADOR") >= 0 || n.indexOf("GRAMP") >= 0 || n.indexOf("ISOLADOR") >= 0 || n.indexOf("ROLDANA") >= 0) return "ESTRUTURA";
+  if (n.indexOf("FITA") >= 0) return "FITAS";
+  if (n.indexOf("VEDATUDO") >= 0 || n.indexOf("ESPUMA") >= 0 || n.indexOf("MANTA") >= 0) return "VEDAÇÃO";
+  if (n.indexOf("SOQUETE") >= 0 || n.indexOf("BITS") >= 0 || n.indexOf(" BIT ") >= 0 || n.indexOf("TRENA") >= 0) return "FERRAMENTAS";
+  if (n.indexOf("DETERGENTE") >= 0) return "LIMPEZA";
+  if (n.indexOf("TELHA") >= 0) return "TELHA";
   return "OUTROS";
 }
 function categoriaDo(item) { const o = state.config["cat:" + item.id]; return o || categoriaAuto(item.name); }
