@@ -1076,7 +1076,7 @@ function abrirMoveForm(tipo, pre) {
   };
   const mostrarSugestoes = () => {
     const alvo = normTxt(busca.value);
-    const lista = state.itens.filter((i) => !alvo || normTxt(i.name).indexOf(alvo) >= 0).slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 12);
+    const lista = state.itens.filter((i) => !alvo || normTxt(i.name).indexOf(alvo) >= 0).slice().sort((a, b) => a.name.localeCompare(b.name));
     sug.innerHTML = lista.map((i) => { const c = saldoCarro(i.id); return '<button type="button" data-pick="' + i.id + '">' + esc(i.name) + " <small>· saldo " + fmtQ(i.qty) + " " + esc(i.unit) + (c > 0 ? " · 🚗 " + fmtQ(c) + " no carro" : "") + "</small></button>"; }).join("");
   };
   sug.addEventListener("click", (ev) => {
