@@ -151,9 +151,33 @@ label.check input{width:22px;height:22px;flex:none}
 .cred-pe{color:#9fc6d6;font-size:12.5px;font-style:italic;margin:12px 0 0;text-align:center}
 @media(max-width:420px){.cred-corpo{flex-wrap:wrap}.cred-qr{margin-left:auto}}
 @media(min-width:700px){#fundo-janela{align-items:center}#janela{border-radius:22px}.grade{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- Ícones (conjunto desenhado, sem emoji) ---------- */
+.icone-app{width:56px;height:56px;display:block;filter:drop-shadow(0 7px 10px rgba(11,34,57,.30))}
+.g .s{fill:rgba(255,255,255,.16)} .g .a{fill:#e6b356;stroke:none} .g .o{stroke:#e6b356}
+.g .d{stroke:#0b2239} .g .p{fill:rgba(255,255,255,.78);stroke:none}
+.g-sombra *{fill:none!important;stroke:rgba(4,20,34,.30)!important}
+.icone-linha{width:1.18em;height:1.18em;vertical-align:-.24em;flex:none}
+.icone-linha .s{fill:rgba(23,137,163,.12)} .icone-linha .a{fill:#c9922e;stroke:none}
+.icone-linha .o{stroke:#c9922e} .icone-linha .p{fill:currentColor;stroke:none;opacity:.55}
+.meta .icone-linha,.secao .icone-linha,h3 .icone-linha,h2 .icone-linha,label.check .icone-linha{color:var(--teal)}
+.secao .icone-linha{width:18px;height:18px;vertical-align:-4px;margin-right:2px}
+.atalho{transition:transform .16s ease,box-shadow .16s ease}
+@media(hover:hover){.atalho:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(11,34,57,.14)}}
+.atalho:active{transform:scale(.98)}
+.atalho b{margin-top:12px}
+.vazio .icone-app{margin:0 auto 12px;width:62px;height:62px}
+nav#abas button .i{width:56px;height:32px;margin:0 auto 2px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background .16s ease}
+nav#abas button .i svg{width:24px;height:24px}
+nav#abas button.on .i{background:#e0f0f5}
+header .ic .icone-linha{width:19px;height:19px;vertical-align:-4px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="apem-grad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#164a73"/><stop offset=".48" stop-color="#0e3352"/><stop offset="1" stop-color="#1789a3"/>
+</linearGradient></defs></svg>
 
 <div id="login">
   <img class="logo" id="logo-login" alt="APEM">
@@ -2489,6 +2513,46 @@ try{ qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]; }catch(e){}
 </script>
 <script>
 "use strict";
+/* Conjunto de ícones da APEM — desenhados à mão, um traço só.
+   Glyphs numa grade de 24; o ladrilho (quadrado arredondado com gradiente
+   marinho→verde-água, luz em cima e sombra embaixo) dá o acabamento de
+   ícone de aplicativo. Classes: .s = preenchimento suave da cor do traço,
+   .a = acento dourado, .d = detalhe escuro sobre o dourado. */
+const ICONES={
+comunicados:`<path class="s" d="M4 10.2v3.6h3l8.8 4.4V5.8L7 10.2H4Z"/><path d="M7.2 14v3.9a1.9 1.9 0 0 0 3.8 0v-2.2"/><path class="o" d="M18.6 9.4a4.2 4.2 0 0 1 0 5.2"/><path class="o" d="M20.6 7.4a7.4 7.4 0 0 1 0 9.2"/>`,
+devocional:`<path class="s" d="M12 6.4C10 4.9 7.2 4.4 4 4.4v13.2c3.2 0 6 .5 8 2 2-1.5 4.8-2 8-2V4.4c-3.2 0-6 .5-8 2Z"/><path d="M12 6.4v13.2"/><path class="o" d="M7 8.6c1.2.1 2.2.4 3.1.9M17 8.6c-1.2.1-2.2.4-3.1.9M7 12c1.2.1 2.2.4 3.1.9M17 12c-1.2.1-2.2.4-3.1.9"/>`,
+igrejas:`<path class="o" d="M12 2.2v4M10.2 4h3.6"/><path d="M3.8 11.2 12 6.2l8.2 5"/><path class="s" d="M5.8 9.9V20.4h12.4V9.9"/><path d="M9.8 20.4v-3.9a2.2 2.2 0 0 1 4.4 0v3.9"/><circle class="a" cx="12" cy="11.6" r="1.3"/>`,
+atas:`<rect class="s" x="5.5" y="4.5" width="13" height="16.5" rx="2.4"/><rect class="a" x="9" y="2.6" width="6" height="3.8" rx="1.4"/><path d="M9 11h6.5M9 14.2h6.5"/><path class="o" d="m9 17.8 1.8 1.8 3.4-3.6"/>`,
+oracao:`<path class="s" d="M12 20.2C6.8 16.8 4 13.7 4 10.2 4 7.4 6.1 5.4 8.6 5.4c1.4 0 2.7.7 3.4 1.8.7-1.1 2-1.8 3.4-1.8 2.5 0 4.6 2 4.6 4.8 0 3.5-2.8 6.6-8 10Z"/><path class="o" d="M12 9.4v6.4M9.7 11.6h4.6"/>`,
+contribuicoes:`<circle class="s" cx="10.8" cy="10.8" r="7.6"/><path d="M10.8 7.2v7.2M13 8.6c-.5-.7-1.3-1-2.2-1-1.2 0-2.1.7-2.1 1.7 0 2.4 4.4 1.4 4.4 3.6 0 1-1 1.7-2.3 1.7-.9 0-1.7-.4-2.2-1.1"/><circle class="a" cx="17.8" cy="17.8" r="4.2"/><path class="d" d="m15.9 17.9 1.4 1.4 2.5-2.7"/>`,
+documentos:`<path class="s" d="M3.5 7.5A1.8 1.8 0 0 1 5.3 5.7h4l2.2 2.6h7.2a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H5.3a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M3.5 10.6h17"/><path class="o" d="M7 15.4h6"/>`,
+carteirinha:`<rect class="s" x="3" y="5.5" width="18" height="13.5" rx="2.6"/><circle cx="8.2" cy="10.6" r="1.9"/><path d="M5.4 16.4c.6-1.6 1.6-2.4 2.8-2.4s2.2.8 2.8 2.4"/><path class="o" d="M13.6 9.4h4.6M13.6 12.6h4.6"/><path d="M13.6 15.8h3"/>`,
+acessos:`<path class="s" d="M12 3.2 19 5.6v5.9c0 4.4-2.9 7.7-7 9.4-4.1-1.7-7-5-7-9.4V5.6Z"/><circle class="o" cx="12" cy="9.8" r="2.3"/><path class="o" d="M12 12.1v5M12 14.8h2.1M12 17.1h1.7"/>`,
+agenda:`<rect class="s" x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 9.8h17"/><path class="o" d="M7.8 3v3.6M16.2 3v3.6"/><circle class="a" cx="8" cy="13.4" r="1.25"/><circle class="p" cx="12" cy="13.4" r="1.25"/><circle class="p" cx="16" cy="13.4" r="1.25"/><circle class="p" cx="8" cy="17.2" r="1.25"/><circle class="p" cx="12" cy="17.2" r="1.25"/>`,
+pastores:`<circle cx="9.2" cy="8.2" r="3.4"/><path class="s" d="M3.2 19.6c.7-3.2 3-4.9 6-4.9s5.3 1.7 6 4.9Z"/><path d="M15.6 5.4a3.4 3.4 0 0 1 0 6.4M17.9 14.9c1.7.7 2.8 2.2 3.2 4.4"/>`,
+ofertas:`<path class="s" d="M3.5 8A2.5 2.5 0 0 1 6 5.5h11.5v3H6.4a1.4 1.4 0 0 0 0 2.8h12.4a1.7 1.7 0 0 1 1.7 1.7v5a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5Z"/><circle class="a" cx="16.8" cy="15.8" r="1.5"/>`,
+inicio:`<path d="M4 10.6 12 3.8l8 6.8"/><path class="s" d="M6 9.4V20h12V9.4"/><path class="o" d="M9.8 20v-5h4.4v5"/>`,
+mais:`<rect class="s" x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect class="a" x="13" y="13" width="7" height="7" rx="2"/>`,
+bolo:`<path class="o" d="M12 3.4v3M8 4.6v2.4M16 4.6v2.4"/><path class="s" d="M4.5 20v-6.2a1.8 1.8 0 0 1 1.8-1.8h11.4a1.8 1.8 0 0 1 1.8 1.8V20Z"/><path d="M4.5 15.6c1.6 1.3 3.1 1.3 4.7 0s3.1-1.3 4.7 0 3.1 1.3 4.6.2M3 20.4h18"/>`,
+folha:`<path class="s" d="M5.5 18.5C5.5 10 10 5 19 4.5c.5 9-4 14-12.5 14"/><path class="o" d="M5.5 18.5C8 14 11.5 10.5 16 8"/>`,
+lapis:`<path d="M15.8 4.6a1.9 1.9 0 0 1 2.7 0l.9.9a1.9 1.9 0 0 1 0 2.7L8.6 19l-4.2 1.1 1.1-4.2Z"/><path d="m13.8 6.6 3.6 3.6"/>`,
+chat:`<path class="s" d="M4 6.2A2.2 2.2 0 0 1 6.2 4h11.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2H9l-4.4 3.6v-3.6A2.2 2.2 0 0 1 4 13.8Z"/><path class="o" d="M8 9h8M8 12.2h5"/>`,
+local:`<path class="s" d="M12 20.8S5.6 15.3 5.6 10.2a6.4 6.4 0 0 1 12.8 0c0 5.1-6.4 10.6-6.4 10.6Z"/><circle class="o" cx="12" cy="10.2" r="2.3"/>`,
+relogio:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="M12 7.4V12l3.2 2"/>`,
+telefone:`<path class="s" d="M6.6 4h3l1.4 4.6-2 1.8a12.6 12.6 0 0 0 4.6 4.6l1.8-2 4.6 1.4v3a1.8 1.8 0 0 1-2 1.8C10.6 18.4 5.6 13.4 4.8 6A1.8 1.8 0 0 1 6.6 4Z"/>`,
+pessoa:`<circle cx="12" cy="8.2" r="3.6"/><path class="s" d="M5.4 19.8c.8-3.4 3.3-5.1 6.6-5.1s5.8 1.7 6.6 5.1Z"/>`,
+fixado:`<path class="s" d="M14.5 3.5 20.5 9.5l-2.6.7-3.8 3.8.2 3.8-1.7 1.7-3.4-5-4.7 4.7-1.4-1.4 4.7-4.7-5-3.4 1.7-1.7 3.8.2 3.8-3.8Z"/>`,
+atualizar:`<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.5"/><path d="M19.8 3.6v3.8h-3.8"/>`,
+check:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="m8.4 12.4 2.5 2.5 4.7-5.2"/>`
+};
+function icoApp(n,cls){
+  return `<svg class="icone-app ${cls||''}" viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="url(#apem-grad)"/><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M1.5 18A16.5 16.5 0 0 1 18 1.5h28A16.5 16.5 0 0 1 62.5 18c-10 6.5-20.5 9.5-30.5 9.5S11.5 24.5 1.5 18Z" fill="rgba(255,255,255,.10)"/><g transform="translate(11.8 12.8) scale(1.68)" fill="none" stroke="rgba(4,20,34,.35)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="g-sombra">${ICONES[n]||''}</g><g transform="translate(11.8 11.8) scale(1.68)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#fff" class="g">${ICONES[n]||''}</g></svg>`;
+}
+function ico(n){
+  return `<svg class="icone-linha" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="g">${ICONES[n]||''}</g></svg>`;
+}
+document.getElementById("bt-atualizar").innerHTML=ico("atualizar");
+
 /* ============================================================
    APEM — sistema da associação. Dados na planilha Google da
    APEM, pelo Apps Script abaixo (mesmo modelo do estoque).
@@ -2704,13 +2768,13 @@ function cardEvento(e, comBotoes=true){
     <div class="corpo">
       <span class="selo">${esc(e.categoria||"Programação")}</span>
       <h3 style="margin-top:6px">${esc(e.titulo)}</h3>
-      <p class="meta">📅 ${esc(porExtenso(e.data))}${e.horario?" · 🕐 "+esc(e.horario):""}
-      ${e.local?"<br>📍 "+esc(e.local):""}${e.responsavel?"<br>👤 Responsável: "+esc(e.responsavel):""}</p>
+      <p class="meta">${ico("agenda")} ${esc(porExtenso(e.data))}${e.horario?" · "+ico("relogio")+" "+esc(e.horario):""}
+      ${e.local?"<br>"+ico("local")+" "+esc(e.local):""}${e.responsavel?"<br>"+ico("pessoa")+" Responsável: "+esc(e.responsavel):""}</p>
       ${e.descricao?`<p class="meta" style="color:var(--texto)">${esc(e.descricao)}</p>`:""}
       ${escalaHTML(e)}
       ${comBotoes?`<div class="linha-botoes">
-        <button class="mini zap" data-alerta="${esc(e.id)}">💬 Mensagem pro grupo</button>
-        ${pode("agenda")?`<button class="mini" data-editar-evento="${esc(e.id)}">✏️ Editar</button>`:""}
+        <button class="mini zap" data-alerta="${esc(e.id)}">${ico("chat")} Mensagem pro grupo</button>
+        ${pode("agenda")?`<button class="mini" data-editar-evento="${esc(e.id)}">${ico("lapis")} Editar</button>`:""}
       </div>`:""}
     </div></div>`;
 }
@@ -2737,23 +2801,23 @@ function telaInicio(){
     <div class="ola"><b>A paz do Senhor, ${esc((eu.nome||"").split(" ")[0])}! 🙏</b>
       <p>${esc(porExtenso(hoje))} · ${dados.pastores.length} pastores na associação</p></div>
     <div class="grade">
-      <button class="atalho" data-ir="agenda"><span class="i">📅</span><b>Agenda</b><span>Programações do ano</span></button>
-      <button class="atalho" data-ir="comunicados"><span class="i">📣</span><b>Comunicados</b><span>Avisos importantes</span></button>
-      <button class="atalho" data-ir="pastores"><span class="i">🎂</span><b>Pastores</b><span>Aniversariantes e igrejas</span></button>
-      <button class="atalho" data-ir="financeiro"><span class="i">💰</span><b>Ofertas</b><span>Saldo ${esc(reais(saldo))}</span></button>
+      <button class="atalho" data-ir="agenda">${icoApp("agenda")}<b>Agenda</b><span>Programações do ano</span></button>
+      <button class="atalho" data-ir="comunicados">${icoApp("comunicados")}<b>Comunicados</b><span>Avisos importantes</span></button>
+      <button class="atalho" data-ir="pastores">${icoApp("pastores")}<b>Pastores</b><span>Aniversariantes e igrejas</span></button>
+      <button class="atalho" data-ir="financeiro">${icoApp("ofertas")}<b>Ofertas</b><span>Saldo ${esc(reais(saldo))}</span></button>
     </div>
     ${(()=>{ const cs=[...dados.comunicados].sort((a,b)=>(b.fixado==="sim")-(a.fixado==="sim")||String(b.data).localeCompare(String(a.data))).slice(0,2);
-      return cs.length?`<p class="secao">📣 Comunicados</p>`+cs.map(c=>`<div class="card ${c.fixado==="sim"?"destaque":""}">
-        ${c.fixado==="sim"?'<span class="selo">📌 Fixado</span>':""}
+      return cs.length?`<p class="secao">${ico("comunicados")} Comunicados</p>`+cs.map(c=>`<div class="card ${c.fixado==="sim"?"destaque":""}">
+        ${c.fixado==="sim"?'<span class="selo">'+ico("fixado")+' Fixado</span>':""}
         <h3 style="margin-top:6px">${esc(c.titulo)}</h3>
         <p class="meta" style="color:var(--texto);white-space:pre-wrap">${esc(c.texto)}</p></div>`).join(""):""; })()}
-    ${aniv.length?`<p class="secao">🎂 Aniversariantes da semana</p>`+aniv.map(({p,falta,prox})=>`
+    ${aniv.length?`<p class="secao">${ico("bolo")} Aniversariantes da semana</p>`+aniv.map(({p,falta,prox})=>`
       <div class="card destaque pessoa">${fotoHTML(p)}<div>
         <h3>${esc(p.nome)}</h3>
         <p class="meta">${esc(p.igreja||"")}<br><b>${falta===0?"É hoje! 🎉":falta===1?"É amanhã":"Em "+falta+" dias"}</b> · ${String(prox.getDate()).padStart(2,"0")}/${String(prox.getMonth()+1).padStart(2,"0")}</p>
       </div></div>`).join(""):""}
     <p class="secao">Próximas programações</p>
-    ${proximos.length?proximos.map(e=>cardEvento(e)).join(""):`<div class="vazio"><span class="i">📅</span><p>Nenhuma programação marcada ainda.</p></div>`}
+    ${proximos.length?proximos.map(e=>cardEvento(e)).join(""):`<div class="vazio">${icoApp("agenda")}<p>Nenhuma programação marcada ainda.</p></div>`}
     ${dev?`<p class="secao">Devocional mais recente</p>${cardDev(dev,false)}`:""}`;
   document.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>ir(b.dataset.ir));
   ligarEventos();
@@ -2778,10 +2842,10 @@ function telaAgenda(){
       <div class="cal"><div class="sem">${["D","S","T","Q","Q","S","S"].map(d=>`<span>${d}</span>`).join("")}</div>
       <div class="dias">${dias}</div></div>
       <p class="secao">${esc(porExtenso(diaSel))}</p>
-      ${doDia.length?doDia.map(e=>cardEvento(e)).join(""):`<div class="vazio"><span class="i">🌿</span><p>Nada marcado neste dia.</p></div>`}`;
+      ${doDia.length?doDia.map(e=>cardEvento(e)).join(""):`<div class="vazio">${icoApp("folha")}<p>Nada marcado neste dia.</p></div>`}`;
   }else{
     const todos=eventosOrdenados();
-    if(!todos.length) corpo=`<div class="vazio"><span class="i">📅</span><p>A agenda do ano ainda está vazia.<br>${pode("agenda")?"Toque em “Nova programação” pra começar.":""}</p></div>`;
+    if(!todos.length) corpo=`<div class="vazio">${icoApp("agenda")}<p>A agenda do ano ainda está vazia.<br>${pode("agenda")?"Toque em “Nova programação” pra começar.":""}</p></div>`;
     let chaveAtual="";
     todos.forEach(e=>{
       const d=dataDe(e.data); if(!d) return;
@@ -2887,7 +2951,7 @@ function mensagemAlerta(e){
 }
 function mostrarAlerta(id){
   const e=dados.agenda.find(x=>String(x.id)===String(id)); if(!e) return;
-  janela(`<h2>Mensagem pro grupo 💬</h2>
+  janela(`<h2>${ico("chat")} Mensagem pro grupo</h2>
     <p class="dica">O sistema não manda WhatsApp sozinho — ele deixa a mensagem pronta. É só copiar e colar no grupo da APEM.</p>
     <textarea class="msg" id="msg-alerta" readonly>${esc(mensagemAlerta(e))}</textarea>
     <button class="btn" id="bt-copiar">Copiar mensagem</button>
@@ -2907,22 +2971,22 @@ function telaPastores(){
   const card=(p,extra="")=>`<div class="card pessoa ${extra?"destaque":""}">${fotoHTML(p)}
     <div style="flex:1;min-width:0"><h3>${esc(p.nome)}</h3>
     <p class="meta">${esc(p.igreja||"")}${p.cargo?" · "+esc(p.cargo):""}
-    ${p.aniversario?"<br>🎂 "+curta(p.aniversario).slice(0,5):""}${p.telefone?" · 📞 "+esc(p.telefone):""}${extra}</p>
-    <div class="linha-botoes">${pode("pastores")?`<button class="mini" data-editar-pastor="${esc(p.id)}">✏️ Editar</button>`:""}
-      <button class="mini" data-cred="${esc(p.id)}">🪪 Carteirinha</button></div>
+    ${p.aniversario?"<br>"+ico("bolo")+" "+curta(p.aniversario).slice(0,5):""}${p.telefone?" · "+ico("telefone")+" "+esc(p.telefone):""}${extra}</p>
+    <div class="linha-botoes">${pode("pastores")?`<button class="mini" data-editar-pastor="${esc(p.id)}">${ico("lapis")} Editar</button>`:""}
+      <button class="mini" data-cred="${esc(p.id)}">${ico("carteirinha")} Carteirinha</button></div>
     </div></div>`;
   $("#tela").innerHTML=`<h2 class="tela">Pastores</h2>
     <p class="dica">${lista.length} pastores na associação.</p>
-    ${semana.length?`<p class="secao">🎂 Aniversariantes da semana</p>`+semana.map(({p,falta})=>card(p,"<br><b>"+(falta===0?"É hoje! 🎉":falta===1?"É amanhã":"Em "+falta+" dias")+"</b>")).join(""):""}
+    ${semana.length?`<p class="secao">${ico("bolo")} Aniversariantes da semana</p>`+semana.map(({p,falta})=>card(p,"<br><b>"+(falta===0?"É hoje! 🎉":falta===1?"É amanhã":"Em "+falta+" dias")+"</b>")).join(""):""}
     ${mes.length?`<p class="secao">Aniversários do mês</p>`+mes.map(({p,falta})=>card(p,"<br>Em "+falta+" dias")).join(""):""}
     <p class="secao">Todos os pastores</p>
-    <input class="busca" id="busca" placeholder="🔎 Buscar por nome ou igreja…">
+    <input class="busca" id="busca" placeholder="Buscar por nome ou igreja…">
     <div id="lista-pastores"></div>
     ${pode("pastores")?'<button class="novo" id="bt-novo">＋ Novo pastor</button>':""}`;
   const desenhaLista=q=>{
     const f=lista.filter(p=>!q||(p.nome+" "+p.igreja).toLowerCase().includes(q.toLowerCase()));
     $("#lista-pastores").innerHTML=f.length?f.map(p=>card(p)).join("")
-      :`<div class="vazio"><span class="i">👥</span><p>${lista.length?"Ninguém com esse nome.":"Nenhum pastor cadastrado ainda."}</p></div>`;
+      :`<div class="vazio">${icoApp("pastores")}<p>${lista.length?"Ninguém com esse nome.":"Nenhum pastor cadastrado ainda."}</p></div>`;
     document.querySelectorAll("[data-editar-pastor]").forEach(b=>b.onclick=()=>formPastor(b.dataset.editarPastor));
   };
   desenhaLista("");
@@ -2990,14 +3054,14 @@ function telaFinanceiro(){
     lista+=`<div class="card mov"><div class="corpo">
       <h3>${esc(m.descricao)}</h3>
       <p class="meta">${curta(m.data)} · ${esc(m.categoria||"")}${m.quem?" · lançou "+esc(m.quem):""}</p>
-      ${pode("financeiro")?`<div class="linha-botoes"><button class="mini" data-editar-mov="${esc(m.id)}">✏️ Editar</button></div>`:""}
+      ${pode("financeiro")?`<div class="linha-botoes"><button class="mini" data-editar-mov="${esc(m.id)}">${ico("lapis")} Editar</button></div>`:""}
       </div><span class="valor ${m.tipo==="entrada"?"entra":"sai"}">${m.tipo==="entrada"?"+":"−"} ${esc(reais(m.valor))}</span></div>`;
   });
   $("#tela").innerHTML=`<h2 class="tela">Ofertas e caixa</h2>
     <p class="dica">O tesoureiro lança aqui e todo mundo vê o mesmo número.</p>
     <div class="saldo"><span>Saldo da associação</span><b>${esc(reais(saldo))}</b>
       <p class="mes">Neste mês: entraram ${esc(reais(entrou))} · saíram ${esc(reais(saiu))}</p></div>
-    ${lista||`<div class="vazio"><span class="i">💰</span><p>Nenhum lançamento ainda.</p></div>`}
+    ${lista||`<div class="vazio">${icoApp("ofertas")}<p>Nenhum lançamento ainda.</p></div>`}
     ${pode("financeiro")?'<button class="novo" id="bt-novo">＋ Lançar valor</button>':""}`;
   document.querySelectorAll("[data-editar-mov]").forEach(b=>b.onclick=()=>formMov(b.dataset.editarMov));
   const n=$("#bt-novo"); if(n) n.onclick=()=>formMov(null);
@@ -3007,8 +3071,8 @@ function formMov(id){
   if(!m) return;
   janela(`<h2>${id?"Editar lançamento":"Lançar valor"}</h2>
     <label>Entrou ou saiu?</label>
-    <select id="f-tipo"><option value="entrada" ${m.tipo==="entrada"?"selected":""}>💚 Entrou (oferta, contribuição…)</option>
-    <option value="saida" ${m.tipo==="saida"?"selected":""}>🔴 Saiu (despesa)</option></select>
+    <select id="f-tipo"><option value="entrada" ${m.tipo==="entrada"?"selected":""}>Entrou (oferta, contribuição…)</option>
+    <option value="saida" ${m.tipo==="saida"?"selected":""}>Saiu (despesa)</option></select>
     <label>Valor (R$)</label><input id="f-valor" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(m.valor||"")}" placeholder="0,00">
     <label>O que é</label><input id="f-desc" value="${esc(m.descricao||"")}" placeholder="Ex.: Oferta do culto conjunto">
     <label>Tipo</label><select id="f-cat">${opcoes(CATEGORIAS_FIN,m.categoria)}</select>
@@ -3031,14 +3095,14 @@ function cardDev(d, botoes=true){
     <h3 style="font-size:20px;margin-top:4px">${esc(d.titulo)}</h3>
     ${d.versiculo?`<div class="vers">“${esc(d.versiculo)}”</div>`:""}
     <p class="texto">${esc(d.texto)}</p>
-    ${botoes&&pode("devocionais")?`<div class="linha-botoes"><button class="mini" data-editar-dev="${esc(d.id)}">✏️ Editar</button></div>`:""}
+    ${botoes&&pode("devocionais")?`<div class="linha-botoes"><button class="mini" data-editar-dev="${esc(d.id)}">${ico("lapis")} Editar</button></div>`:""}
   </div>`;
 }
 function telaDevocional(){
   const lista=[...dados.devocionais].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   $("#tela").innerHTML=`<h2 class="tela">Devocional</h2>
     <p class="dica">A Palavra pra semana dos pastores.</p>
-    ${lista.length?lista.map(d=>cardDev(d)).join(""):`<div class="vazio"><span class="i">📖</span><p>Nenhum devocional publicado ainda.</p></div>`}
+    ${lista.length?lista.map(d=>cardDev(d)).join(""):`<div class="vazio">${icoApp("devocional")}<p>Nenhum devocional publicado ainda.</p></div>`}
     ${pode("devocionais")?'<button class="novo" id="bt-novo">＋ Novo devocional</button>':""}`;
   document.querySelectorAll("[data-editar-dev]").forEach(b=>b.onclick=()=>formDev(b.dataset.editarDev));
   const n=$("#bt-novo"); if(n) n.onclick=()=>formDev(null);
@@ -3067,7 +3131,7 @@ function telaUsuarios(){
     <p class="dica">Cada pastor entra com o nome dele e uma senha de números. Você cria e troca as senhas aqui.</p>
     ${dados.usuarios.map(u=>`<div class="card pessoa"><div class="iniciais">${esc((u.nome||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</div>
       <div style="flex:1"><h3>${esc(u.nome)}</h3><p class="meta">${esc(perfilNome(u.perfil))}</p>
-      <div class="linha-botoes"><button class="mini" data-editar-usr="${esc(u.id)}">✏️ Editar / trocar senha</button></div></div></div>`).join("")}
+      <div class="linha-botoes"><button class="mini" data-editar-usr="${esc(u.id)}">${ico("lapis")} Editar / trocar senha</button></div></div></div>`).join("")}
     <div class="card"><h3 style="margin-bottom:6px">O que cada um pode fazer</h3>
       <p class="meta" style="color:var(--texto);line-height:1.7">
       <b>Administrador</b> — vê e edita tudo, inclusive os acessos.<br>
@@ -3125,19 +3189,19 @@ function ligarVoltar(){ const b=$("#bt-mais"); if(b) b.onclick=()=>ir("mais"); }
 /* ---------- Mais (menu) ---------- */
 function telaMais(){
   const itens=[
-    ["comunicados","📣","Comunicados","Avisos importantes"],
-    ["devocional","📖","Devocional","Palavra pra semana"],
-    ["igrejas","⛪","Igrejas","Igrejas participantes"],
-    ["atas","📝","Atas","Reuniões e presença"],
-    ["oracao","🙏","Pedidos de oração","Sigiloso, só a diretoria vê"],
-    ["contribuicoes","🤝","Contribuições","Quem está em dia"],
-    ["documentos","🗂️","Documentos","Estatuto, regimento…"],
-    ["carteirinha","🪪","Carteirinha","Sua credencial da APEM"]
+    ["comunicados","comunicados","Comunicados","Avisos importantes"],
+    ["devocional","devocional","Devocional","Palavra pra semana"],
+    ["igrejas","igrejas","Igrejas","Igrejas participantes"],
+    ["atas","atas","Atas","Reuniões e presença"],
+    ["oracao","oracao","Pedidos de oração","Sigiloso, só a diretoria vê"],
+    ["contribuicoes","contribuicoes","Contribuições","Quem está em dia"],
+    ["documentos","documentos","Documentos","Estatuto, regimento…"],
+    ["carteirinha","carteirinha","Carteirinha","Sua credencial da APEM"]
   ];
-  if(eu.perfil==="admin") itens.push(["usuarios","🔑","Acessos","Quem entra no sistema"]);
+  if(eu.perfil==="admin") itens.push(["usuarios","acessos","Acessos","Quem entra no sistema"]);
   $("#tela").innerHTML=`<h2 class="tela">Mais</h2>
     <p class="dica">Tudo o que a associação guarda num lugar só.</p>
-    <div class="grade">${itens.map(x=>`<button class="atalho" data-ir="${x[0]}"><span class="i">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></button>`).join("")}</div>`;
+    <div class="grade">${itens.map(x=>`<button class="atalho" data-ir="${x[0]}">${icoApp(x[1])}<b>${x[2]}</b><span>${x[3]}</span></button>`).join("")}</div>`;
   document.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>ir(b.dataset.ir));
 }
 
@@ -3199,7 +3263,7 @@ function formCategorias(voltar){
 function telaIgrejas(){
   const lista=[...dados.igrejas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
   $("#tela").innerHTML=`${cabecalho("Igrejas participantes",lista.length+" igreja(s) na associação.")}
-    <input class="busca" id="busca" placeholder="🔎 Buscar por igreja, bairro ou pastor…">
+    <input class="busca" id="busca" placeholder="Buscar por igreja, bairro ou pastor…">
     <div id="lista-igrejas"></div>
     ${pode("igrejas")?'<button class="novo" id="bt-novo">＋ Nova igreja</button>':""}`;
   ligarVoltar();
@@ -3207,12 +3271,12 @@ function telaIgrejas(){
     const f=lista.filter(g=>!q||(g.nome+" "+g.bairro+" "+g.pastor).toLowerCase().includes(q.toLowerCase()));
     $("#lista-igrejas").innerHTML=f.length?f.map(g=>`<div class="card">
       ${g.foto?`<img src="${esc(g.foto)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}
-      <h3 style="font-size:18.5px">⛪ ${esc(g.nome)}</h3>
-      <p class="meta">${g.pastor?"👤 "+esc(g.pastor)+"<br>":""}${g.endereco?"📍 "+esc(g.endereco)+(g.bairro?" · "+esc(g.bairro):"")+"<br>":""}${g.horarios?"🕐 "+esc(g.horarios).replace(/\n/g,"<br>")+"<br>":""}${g.telefone?"📞 "+esc(g.telefone):""}</p>
+      <h3 style="font-size:18.5px">${ico("igrejas")} ${esc(g.nome)}</h3>
+      <p class="meta">${g.pastor?ico("pessoa")+" "+esc(g.pastor)+"<br>":""}${g.endereco?ico("local")+" "+esc(g.endereco)+(g.bairro?" · "+esc(g.bairro):"")+"<br>":""}${g.horarios?ico("relogio")+" "+esc(g.horarios).replace(/\n/g,"<br>")+"<br>":""}${g.telefone?ico("telefone")+" "+esc(g.telefone):""}</p>
       ${g.obs?`<p class="meta" style="color:var(--texto)">${esc(g.obs)}</p>`:""}
-      ${pode("igrejas")?`<div class="linha-botoes"><button class="mini" data-editar-igreja="${esc(g.id)}">✏️ Editar</button></div>`:""}
+      ${pode("igrejas")?`<div class="linha-botoes"><button class="mini" data-editar-igreja="${esc(g.id)}">${ico("lapis")} Editar</button></div>`:""}
       </div>`).join("")
-      :`<div class="vazio"><span class="i">⛪</span><p>${lista.length?"Nenhuma igreja com esse nome.":"Nenhuma igreja cadastrada ainda."}</p></div>`;
+      :`<div class="vazio">${icoApp("igrejas")}<p>${lista.length?"Nenhuma igreja com esse nome.":"Nenhuma igreja cadastrada ainda."}</p></div>`;
     document.querySelectorAll("[data-editar-igreja]").forEach(b=>b.onclick=()=>formIgreja(b.dataset.editarIgreja));
   };
   desenha("");
@@ -3262,14 +3326,14 @@ function telaAtas(){
   $("#tela").innerHTML=`${cabecalho("Atas das reuniões","Quem veio e o que ficou decidido, reunião por reunião.")}
     ${lista.length?lista.map(a=>{
       const pres=jsonDe(a.presentes,[]);
-      return `<div class="card"><p class="meta">${esc(porExtenso(a.data))}${a.local?" · 📍 "+esc(a.local):""}</p>
+      return `<div class="card"><p class="meta">${esc(porExtenso(a.data))}${a.local?" · "+ico("local")+" "+esc(a.local):""}</p>
         <h3 style="font-size:18.5px;margin-top:4px">${esc(a.titulo)}</h3>
-        <p class="meta">👥 ${pres.length} presente(s)${pres.length?": "+esc(pres.map(p=>p.nome).join(", ")):""}</p>
+        <p class="meta">${ico("pastores")} ${pres.length} presente(s)${pres.length?": "+esc(pres.map(p=>p.nome).join(", ")):""}</p>
         ${a.ata?`<details style="margin-top:8px"><summary style="font-weight:800;color:var(--teal)">Ler a ata</summary>
           <p class="meta" style="color:var(--texto);white-space:pre-wrap;line-height:1.65">${esc(a.ata)}</p></details>`:""}
-        ${pode("atas")?`<div class="linha-botoes"><button class="mini" data-editar-ata="${esc(a.id)}">✏️ Editar</button></div>`:""}
+        ${pode("atas")?`<div class="linha-botoes"><button class="mini" data-editar-ata="${esc(a.id)}">${ico("lapis")} Editar</button></div>`:""}
         </div>`;}).join("")
-      :`<div class="vazio"><span class="i">📝</span><p>Nenhuma ata registrada ainda.</p></div>`}
+      :`<div class="vazio">${icoApp("atas")}<p>Nenhuma ata registrada ainda.</p></div>`}
     ${pode("atas")?'<button class="novo" id="bt-novo">＋ Nova reunião</button>':""}`;
   ligarVoltar();
   document.querySelectorAll("[data-editar-ata]").forEach(b=>b.onclick=()=>formAta(b.dataset.editarAta));
@@ -3326,7 +3390,7 @@ function pedidosVisiveis(){
 function telaOracao(){
   buscarOracao();
   const lista=[...pedidosVisiveis()].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  const selo=s=>({"pendente":'🕐 Aguardando',"orando":'🙏 Em oração',"respondido":'🎉 Respondido'})[s]||s;
+  const selo=s=>({"pendente":'Aguardando',"orando":'Em oração',"respondido":'Respondido'})[s]||s;
   $("#tela").innerHTML=`${cabecalho("Pedidos de oração",eu.perfil==="admin"
       ?"Você é a diretoria: vê todos os pedidos. Nenhum outro pastor enxerga o pedido de ninguém."
       :"Só você e a diretoria veem o seu pedido. Nenhum outro pastor enxerga.")}
@@ -3338,11 +3402,11 @@ function telaOracao(){
         ${eu.perfil==="admin"?`<button class="mini" data-oracao-status="${esc(p.id)}">Mudar situação</button>`:""}
         ${String(p.autorId)===String(eu.id)||eu.perfil==="admin"?`<button class="mini perigo" data-oracao-apagar="${esc(p.id)}">Apagar</button>`:""}
       </div></div>`).join("")
-      :`<div class="vazio"><span class="i">🙏</span><p>Nenhum pedido aqui ainda.</p></div>`}
+      :`<div class="vazio">${icoApp("oracao")}<p>Nenhum pedido aqui ainda.</p></div>`}
     <button class="novo" id="bt-novo">＋ Pedir oração</button>`;
   ligarVoltar();
   $("#bt-novo").onclick=()=>{
-    janela(`<h2>Pedir oração 🙏</h2>
+    janela(`<h2>${ico("oracao")} Pedir oração</h2>
       <p class="dica">Escreva com liberdade. Só você e a diretoria da APEM veem este pedido.</p>
       <label>O seu pedido</label><textarea id="f-texto" rows="6" placeholder="Pelo que a diretoria pode orar com você?"></textarea>
       ${botoesJanela("Enviar pedido", false)}`);
@@ -3369,13 +3433,13 @@ function telaComunicados(){
   const lista=[...dados.comunicados].sort((a,b)=>(b.fixado==="sim")-(a.fixado==="sim")||String(b.data).localeCompare(String(a.data)));
   $("#tela").innerHTML=`${cabecalho("Comunicados","Os avisos importantes da associação, sem se perder no grupo.")}
     ${lista.length?lista.map(c=>`<div class="card ${c.fixado==="sim"?"destaque":""}">
-      ${c.fixado==="sim"?'<span class="selo">📌 Fixado</span>':""}
+      ${c.fixado==="sim"?'<span class="selo">'+ico("fixado")+' Fixado</span>':""}
       <h3 style="font-size:18.5px;margin-top:6px">${esc(c.titulo)}</h3>
       <p class="meta">${esc(porExtenso(c.data))}${c.autor?" · "+esc(c.autor):""}</p>
       <p style="line-height:1.65;white-space:pre-wrap;margin:8px 0 0">${esc(c.texto)}</p>
-      ${pode("comunicados")?`<div class="linha-botoes"><button class="mini" data-editar-com="${esc(c.id)}">✏️ Editar</button></div>`:""}
+      ${pode("comunicados")?`<div class="linha-botoes"><button class="mini" data-editar-com="${esc(c.id)}">${ico("lapis")} Editar</button></div>`:""}
       </div>`).join("")
-      :`<div class="vazio"><span class="i">📣</span><p>Nenhum comunicado ainda.</p></div>`}
+      :`<div class="vazio">${icoApp("comunicados")}<p>Nenhum comunicado ainda.</p></div>`}
     ${pode("comunicados")?'<button class="novo" id="bt-novo">＋ Novo comunicado</button>':""}`;
   ligarVoltar();
   document.querySelectorAll("[data-editar-com]").forEach(b=>b.onclick=()=>formComunicado(b.dataset.editarCom));
@@ -3387,7 +3451,7 @@ function formComunicado(id){
   janela(`<h2>${id?"Editar comunicado":"Novo comunicado"}</h2>
     <label>Título</label><input id="f-titulo" value="${esc(c.titulo||"")}">
     <label>Aviso</label><textarea id="f-texto" rows="6">${esc(c.texto||"")}</textarea>
-    <label class="check" style="text-transform:none;font-size:16px;color:var(--texto)"><input type="checkbox" id="f-fixado" ${c.fixado==="sim"?"checked":""}> 📌 Fixar no topo e na tela inicial</label>
+    <label class="check" style="text-transform:none;font-size:16px;color:var(--texto)"><input type="checkbox" id="f-fixado" ${c.fixado==="sim"?"checked":""}> ${ico("fixado")} Fixar no topo e na tela inicial</label>
     ${botoesJanela("Publicar comunicado", !!id)}`);
   ligarJanela(()=>{
     if(!campo("f-titulo")||!campo("f-texto")){ aviso("Falta o título ou o aviso."); return; }
@@ -3404,15 +3468,15 @@ function telaDocumentos(){
   let corpo="", cat="";
   lista.forEach(d=>{
     if(d.categoria!==cat){ cat=d.categoria; corpo+=`<p class="secao">${esc(cat||"Documentos")}</p>`; }
-    corpo+=`<div class="card"><h3 style="font-size:17.5px">🗂️ ${esc(d.titulo)}</h3>
+    corpo+=`<div class="card"><h3 style="font-size:17.5px">${ico("documentos")} ${esc(d.titulo)}</h3>
       <p class="meta">${d.data?curta(d.data):""}${d.obs?" · "+esc(d.obs):""}</p>
       <div class="linha-botoes">
         <a class="mini" style="text-decoration:none" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir documento ↗</a>
-        ${pode("documentos")?`<button class="mini" data-editar-doc="${esc(d.id)}">✏️ Editar</button>`:""}
+        ${pode("documentos")?`<button class="mini" data-editar-doc="${esc(d.id)}">${ico("lapis")} Editar</button>`:""}
       </div></div>`;
   });
   $("#tela").innerHTML=`${cabecalho("Documentos","Estatuto, regimento e atas assinadas num lugar só.")}
-    ${corpo||`<div class="vazio"><span class="i">🗂️</span><p>Nenhum documento guardado ainda.</p></div>`}
+    ${corpo||`<div class="vazio">${icoApp("documentos")}<p>Nenhum documento guardado ainda.</p></div>`}
     ${pode("documentos")?'<button class="novo" id="bt-novo">＋ Novo documento</button>':""}`;
   ligarVoltar();
   document.querySelectorAll("[data-editar-doc]").forEach(b=>b.onclick=()=>formDocumento(b.dataset.editarDoc));
@@ -3452,17 +3516,17 @@ function telaContribuicoes(){
     <div class="mes-topo"><button id="ref-antes">‹</button><b style="text-transform:capitalize">${esc(refNome(refContrib))}</b><button id="ref-depois">›</button></div>
     <div class="saldo"><span>Recebido no mês</span><b>${esc(reais(total))}</b>
       <p class="mes">${emDia} de ${pastores.length} pastores em dia${valorPadrao?" · contribuição de "+esc(reais(valorPadrao)):""}</p></div>
-    ${pode("contribuicoes")?`<div class="linha-botoes" style="margin:0 0 14px"><button class="mini" id="bt-valor-mensal">💵 ${valorPadrao?"Mudar":"Definir"} o valor mensal</button></div>`:""}
+    ${pode("contribuicoes")?`<div class="linha-botoes" style="margin:0 0 14px"><button class="mini" id="bt-valor-mensal">${ico("contribuicoes")} ${valorPadrao?"Mudar":"Definir"} o valor mensal</button></div>`:""}
     ${pastores.length?pastores.map(p=>{
       const c=pagou(p.id);
       return `<div class="card pessoa">${fotoHTML(p)}<div style="flex:1;min-width:0">
         <h3>${esc(p.nome)}</h3>
         <p class="meta">${c?`<b style="color:var(--verde)">✓ Em dia</b> · ${esc(reais(c.valor))} em ${curta(c.data)}`:'<b style="color:var(--vermelho)">Pendente</b>'}</p>
         ${pode("contribuicoes")?`<div class="linha-botoes">${c
-          ?`<button class="mini" data-editar-contrib="${esc(c.id)}">✏️ Editar</button>`
+          ?`<button class="mini" data-editar-contrib="${esc(c.id)}">${ico("lapis")} Editar</button>`
           :`<button class="mini zap" data-registrar-contrib="${esc(p.id)}">Registrar contribuição</button>`}</div>`:""}
         </div></div>`;}).join("")
-      :`<div class="vazio"><span class="i">🤝</span><p>Cadastre os pastores primeiro.</p></div>`}`;
+      :`<div class="vazio">${icoApp("contribuicoes")}<p>Cadastre os pastores primeiro.</p></div>`}`;
   ligarVoltar();
   const muda=n=>{ const p=refContrib.split("-").map(Number); const d=new Date(p[0],p[1]-1+n,1);
     refContrib=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); telaContribuicoes(); };
@@ -3548,7 +3612,7 @@ function telaCarteirinha(){
   const admin=eu.perfil==="admin";
   $("#tela").innerHTML=`${cabecalho("Carteirinha","A sua credencial da APEM, na tela do celular. O QR code carrega o nome, a igreja e o número da credencial.")}
     <div id="cred-area">${mine?carteirinhaHTML(mine)
-      :`<div class="vazio"><span class="i">🪪</span><p>O seu acesso ainda não está ligado a um cadastro de pastor.<br>${admin?"Ligue na aba Acessos, editando o seu acesso.":"Peça à diretoria pra ligar na aba Acessos."}</p></div>`}</div>
+      :`<div class="vazio">${icoApp("carteirinha")}<p>O seu acesso ainda não está ligado a um cadastro de pastor.<br>${admin?"Ligue na aba Acessos, editando o seu acesso.":"Peça à diretoria pra ligar na aba Acessos."}</p></div>`}</div>
     ${admin&&dados.pastores.length?`<p class="secao">Ver a carteirinha de um pastor</p>
       <select id="cred-quem"><option value="">Escolha o pastor…</option>
       ${pastoresOrdenados().map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select>`:""}`;
@@ -3562,11 +3626,11 @@ function telaCarteirinha(){
 
 /* ---------- navegação e entrada ---------- */
 const TELAS=[
-  {id:"inicio",i:"🏠",n:"Início",f:telaInicio,aba:true},
-  {id:"agenda",i:"📅",n:"Agenda",f:telaAgenda,aba:true},
-  {id:"pastores",i:"🎂",n:"Pastores",f:telaPastores,aba:true},
-  {id:"financeiro",i:"💰",n:"Ofertas",f:telaFinanceiro,aba:true},
-  {id:"mais",i:"☰",n:"Mais",f:telaMais,aba:true},
+  {id:"inicio",i:"inicio",n:"Início",f:telaInicio,aba:true},
+  {id:"agenda",i:"agenda",n:"Agenda",f:telaAgenda,aba:true},
+  {id:"pastores",i:"pastores",n:"Pastores",f:telaPastores,aba:true},
+  {id:"financeiro",i:"ofertas",n:"Ofertas",f:telaFinanceiro,aba:true},
+  {id:"mais",i:"mais",n:"Mais",f:telaMais,aba:true},
   {id:"devocional",f:telaDevocional},
   {id:"comunicados",f:telaComunicados},
   {id:"igrejas",f:telaIgrejas},
@@ -3580,7 +3644,7 @@ const TELAS=[
 function desenharAbas(){
   const ativa=TELAS.some(t=>t.aba&&t.id===telaAtual)?telaAtual:"mais";
   $("#abas").innerHTML=TELAS.filter(t=>t.aba)
-    .map(t=>`<button data-tela="${t.id}" class="${ativa===t.id?"on":""}"><span class="i">${t.i}</span>${t.n}</button>`).join("");
+    .map(t=>`<button data-tela="${t.id}" class="${ativa===t.id?"on":""}"><span class="i">${ico(t.i)}</span>${t.n}</button>`).join("");
   document.querySelectorAll("#abas button").forEach(b=>b.onclick=()=>ir(b.dataset.tela));
 }
 function desenhar(){ desenharAbas(); (TELAS.find(t=>t.id===telaAtual)||TELAS[0]).f(); faixa(); }
