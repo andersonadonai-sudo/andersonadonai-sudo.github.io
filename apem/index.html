@@ -207,18 +207,26 @@ function aplicarDelecoes(){
   (dados.delecoes||[]).forEach(d=>{ (mortos[d.colecao] ||= new Set()).add(String(d.alvo)); });
   COLECOES.forEach(c=>{ if(mortos[c]) dados[c]=(dados[c]||[]).filter(r=>!mortos[c].has(String(r.id))); });
 }
+function normalizar(){
+  // A planilha devolve datas como 2027-01-15T00:00:00.000Z e horario como
+  // 1899-12-30T08:00:00.000Z. Sem isto a tela mostraria esse texto cru.
+  COLECOES.concat("delecoes").forEach(c=>{ (dados[c]||[]).forEach(r=>{
+    ["data","aniversario"].forEach(k=>{ if(r[k]) r[k]=String(r[k]).slice(0,10); });
+    if(r.horario){ const m=String(r.horario).match(/T(\d{2}:\d{2})/); r.horario=m?m[1]:String(r.horario).slice(0,5); }
+  }); });
+}
 async function carregar(silencioso){
   try{
     const r = await fetch(SCRIPT_URL, {cache:"no-store"});
     const j = await r.json();
     if(!j.ok) throw new Error(j.erro||"resposta ruim");
-    dados = j; aplicarDelecoes();
+    dados = j; normalizar(); aplicarDelecoes();
     localStorage.setItem("apem-cache", JSON.stringify(dados));
     if(!silencioso) aviso("Atualizado ✓");
     return true;
   }catch(e){
     const c = localStorage.getItem("apem-cache");
-    if(c){ dados = JSON.parse(c); aplicarDelecoes(); }
+    if(c){ dados = JSON.parse(c); normalizar(); aplicarDelecoes(); }
     if(!silencioso) aviso("Sem internet agora. Mostrando o que já estava salvo aqui.");
     return false;
   }
