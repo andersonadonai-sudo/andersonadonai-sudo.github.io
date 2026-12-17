@@ -124,6 +124,32 @@ p.dica{color:var(--suave);margin:0 0 16px;font-size:15px}
 #janela h2{font-size:21px;margin-bottom:4px}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:var(--marinho);color:#fff;padding:14px 20px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 textarea.msg{min-height:190px;line-height:1.55}
+.linha-cat{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.linha-cat input{flex:1;min-width:0}
+.esc-linha{background:#eef3f6;border-radius:12px;padding:10px;margin-bottom:8px}
+.esc-linha .linha-cat{margin-bottom:6px}
+.esc-num{background:var(--marinho);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex:none}
+.escala{margin-top:10px;background:#eaf4f7;border-radius:12px;padding:12px 14px}
+.escala b{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#0d6178}
+.escala ol{margin:8px 0 0;padding-left:22px;line-height:1.65;font-size:15.5px}
+.presenca{max-height:240px;overflow:auto;border:1.5px solid var(--linha);border-radius:12px;padding:10px 14px}
+label.check{display:flex;gap:10px;align-items:center;text-transform:none;font-size:16.5px;font-weight:600;color:var(--texto);margin:8px 0;letter-spacing:0}
+label.check input{width:22px;height:22px;flex:none}
+.credencial{background:linear-gradient(140deg,#081a2e,#0b2239 45%,#0d4a63);color:#fff;border-radius:20px;padding:20px;box-shadow:0 14px 36px rgba(11,34,57,.35)}
+.cred-topo{display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:14px}
+.cred-topo img{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.cred-topo b{font-size:22px;letter-spacing:2px;display:block;line-height:1.05}
+.cred-topo span{font-size:12.5px;color:#9fc6d6}
+.cred-corpo{display:flex;gap:13px;align-items:center;padding:16px 0 6px}
+.cred-foto{width:88px;height:88px;border-radius:16px;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.35)}
+.cred-corpo .iniciais{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35)}
+.cred-corpo h3{font-size:18.5px;line-height:1.25}
+.cred-corpo p{color:#b9d6e2;font-size:14.5px;margin:6px 0 0;line-height:1.5}
+.cred-num{font-weight:800;color:#fff!important;letter-spacing:.5px}
+.cred-qr{background:#fff;border-radius:12px;padding:4px;width:96px;height:96px;flex:none}
+.cred-qr svg{width:100%;height:100%;display:block}
+.cred-pe{color:#9fc6d6;font-size:12.5px;font-style:italic;margin:12px 0 0;text-align:center}
+@media(max-width:420px){.cred-corpo{flex-wrap:wrap}.cred-qr{margin-left:auto}}
 @media(min-width:700px){#fundo-janela{align-items:center}#janela{border-radius:22px}.grade{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -160,6 +186,2308 @@ textarea.msg{min-height:190px;line-height:1.55}
 <div id="aviso" class="oculto"></div>
 
 <script>
+/* QR Code Generator for JavaScript — Copyright (c) 2009 Kazuhiko Arase, licença MIT. Embutido aqui pra carteirinha funcionar sem internet e sem mandar dado de pastor pra serviço de fora. */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+try{ qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]; }catch(e){}
+</script>
+<script>
 "use strict";
 /* ============================================================
    APEM — sistema da associação. Dados na planilha Google da
@@ -168,12 +2496,32 @@ textarea.msg{min-height:190px;line-height:1.55}
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCr0Kohp0ZiWee_EcsjnP1sqVy9qjtidDQHKxvONDxM6PIFQ5Oq6hoBuOdAziKmL346w/exec";
 const LOGO = "data:image/jpeg;base64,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";
 
-const CATEGORIAS_AGENDA = ["Reunião da associação","Café de pastores","Culto conjunto","Conferência / congresso","Aniversário de igreja","Vigília","Ação social","Outro"];
+/* Os tipos de programação moram na planilha e o Anderson edita pelo
+   próprio sistema. Estes são só a reserva, com os mesmos ids da aba
+   CATEGORIAS, pra tela funcionar antes de a nuvem responder. */
+const CATEGORIAS_PADRAO = [
+  {id:"cat-reuniao",nome:"Reunião",ordem:1},
+  {id:"cat-vigilia",nome:"Vigília",ordem:2},
+  {id:"cat-viva-mantena",nome:"Viva Mantena",ordem:3},
+  {id:"cat-festa-evangelho",nome:"Festa do Dia do Evangelho",ordem:4},
+  {id:"cat-cafe",nome:"Café de Pastores",ordem:5},
+  {id:"cat-culto-conjunto",nome:"Culto Conjunto",ordem:6}];
+const PAPEIS_ESCALA = ["Direção do culto","Oração inicial","Leitura da Palavra","Louvor","Oferta","Pregação","Apelo","Santa Ceia","Recepção","Intercessão","Encerramento"];
 const CATEGORIAS_FIN = ["Oferta","Contribuição dos pastores","Doação","Evento","Despesa da associação","Ajuda social","Outro"];
 const CARGOS = ["Presidente","Vice-presidente","Secretário","Tesoureiro","Conselheiro","Membro"];
-const COLECOES = ["pastores","agenda","financeiro","devocionais","usuarios"];
+const COLECOES_NOVAS = ["igrejas","atas","oracao","comunicados","documentos","contribuicoes","categorias","config"];
+const COLECOES = ["pastores","agenda","financeiro","devocionais","usuarios"].concat(COLECOES_NOVAS);
+function dadosVazios(){ const d={delecoes:[]}; COLECOES.forEach(c=>d[c]=[]); return d; }
+/* A nuvem velha (antes de 17/12) não conhece os módulos novos e
+   IGNORA o que recebe deles, respondendo "ok" do mesmo jeito. Por
+   isso o sistema só manda coleção nova depois que a nuvem se
+   apresenta como versão 2; até lá o lançamento fica guardado na
+   fila deste aparelho e sobe sozinho quando a nuvem atualizar.
+   Sem esta tranca, o Anderson lançaria uma igreja, veria "salvo"
+   e ela sumiria ao reabrir. */
+let nuvemV2 = false;
 
-let dados = {pastores:[],agenda:[],financeiro:[],devocionais:[],usuarios:[],delecoes:[]};
+let dados = dadosVazios();
 let eu = null;              // usuário logado {id,nome,pin,perfil}
 let telaAtual = "inicio";
 let agendaModo = "calendario";
@@ -207,7 +2555,7 @@ function aviso(t){ const a=$("#aviso"); a.textContent=t; a.classList.remove("ocu
 function pode(oque){
   if(!eu) return false;
   if(eu.perfil==="admin") return true;
-  if(eu.perfil==="tesoureiro") return oque==="financeiro";
+  if(eu.perfil==="tesoureiro") return oque==="financeiro"||oque==="contribuicoes";
   return false;
 }
 function perfilNome(p){ return {admin:"Administrador",tesoureiro:"Tesoureiro",pastor:"Pastor"}[p]||p; }
@@ -221,8 +2569,10 @@ function aplicarDelecoes(){
 function normalizar(){
   // A planilha devolve datas como 2027-01-15T00:00:00.000Z e horario como
   // 1899-12-30T08:00:00.000Z. Sem isto a tela mostraria esse texto cru.
-  COLECOES.concat("delecoes").forEach(c=>{ (dados[c]||[]).forEach(r=>{
+  COLECOES.concat("delecoes").forEach(c=>{ if(!Array.isArray(dados[c])) dados[c]=[];
+    dados[c].forEach(r=>{
     ["data","aniversario"].forEach(k=>{ if(r[k]) r[k]=String(r[k]).slice(0,10); });
+    if(r.referencia) r.referencia=String(r.referencia).slice(0,7);
     if(r.horario){ const m=String(r.horario).match(/T(\d{2}:\d{2})/); r.horario=m?m[1]:String(r.horario).slice(0,5); }
   }); });
 }
@@ -233,18 +2583,31 @@ async function buscarComPrazo(url, opcoes, ms){
   try{ return await fetch(url, Object.assign({}, opcoes||{}, {signal:c.signal})); }
   finally{ clearTimeout(t); }
 }
+function aplicarFila(){
+  // O que ainda não subiu continua na tela. Sem isto, recarregar da
+  // nuvem apagava da vista o lançamento que estava esperando.
+  fila.forEach(pac=>{ Object.keys(pac).forEach(c=>{
+    if(c==="delecoes"){ (pac[c]||[]).forEach(d=>{ if(!dados.delecoes.some(x=>String(x.id)===String(d.id))) dados.delecoes.push(d); }); return; }
+    if(!COLECOES.includes(c)) return;
+    (pac[c]||[]).forEach(r=>{ const i=dados[c].findIndex(x=>String(x.id)===String(r.id));
+      if(i>=0) dados[c][i]=r; else dados[c].push(r); });
+  }); });
+}
 async function carregar(silencioso){
   try{
     const r = await buscarComPrazo(SCRIPT_URL, {cache:"no-store"}, 15000);
     const j = await r.json();
     if(!j.ok) throw new Error(j.erro||"resposta ruim");
-    dados = j; normalizar(); aplicarDelecoes();
+    const oracaoAntes = dados.oracao||[];   // a oração vem por outra porta, com senha
+    dados = Object.assign(dadosVazios(), j); dados.oracao = oracaoAntes;
+    nuvemV2 = Number(j.versao)>=2;
+    normalizar(); aplicarFila(); aplicarDelecoes();
     guarda.gravar("apem-cache", JSON.stringify(dados));
     if(!silencioso) aviso("Atualizado ✓");
     return true;
   }catch(e){
     const c = guarda.ler("apem-cache");
-    if(c){ dados = JSON.parse(c); normalizar(); aplicarDelecoes(); }
+    if(c){ dados = Object.assign(dadosVazios(), JSON.parse(c)); normalizar(); aplicarFila(); aplicarDelecoes(); }
     if(!silencioso) aviso("Sem internet agora. Mostrando o que já estava salvo aqui.");
     return false;
   }
@@ -258,19 +2621,26 @@ let enviando=false;
 async function enviarFila(){
   if(enviando || !fila.length) return;
   enviando=true;
-  while(fila.length){
+  let i=0;
+  while(i<fila.length){
+    if(!nuvemV2 && Object.keys(fila[i]).some(k=>COLECOES_NOVAS.includes(k))){ i++; continue; }
     try{
-      const r = await buscarComPrazo(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(fila[0])},20000);
+      const r = await buscarComPrazo(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(fila[i])},20000);
       const j = await r.json();
       if(!j.ok) throw new Error(j.erro||"");
-      fila.shift(); guarda.gravar("apem-fila", JSON.stringify(fila));
+      fila.splice(i,1); guarda.gravar("apem-fila", JSON.stringify(fila));
     }catch(e){ break; }
   }
   enviando=false; faixa();
 }
 function faixa(){
   const f=$("#faixa");
-  if(fila.length){ f.textContent="⏳ "+fila.length+" lançamento(s) aguardando internet pra salvar na nuvem"; f.classList.remove("oculto"); }
+  if(fila.length){
+    const preso = !nuvemV2 && fila.some(pac=>Object.keys(pac).some(k=>COLECOES_NOVAS.includes(k)));
+    f.textContent = preso
+      ? "⏳ "+fila.length+" lançamento(s) guardados neste aparelho, esperando a atualização da nuvem pra subir"
+      : "⏳ "+fila.length+" lançamento(s) aguardando internet pra salvar na nuvem";
+    f.classList.remove("oculto"); }
   else f.classList.add("oculto");
 }
 function salvarRegistro(colecao, reg){
@@ -337,11 +2707,19 @@ function cardEvento(e, comBotoes=true){
       <p class="meta">📅 ${esc(porExtenso(e.data))}${e.horario?" · 🕐 "+esc(e.horario):""}
       ${e.local?"<br>📍 "+esc(e.local):""}${e.responsavel?"<br>👤 Responsável: "+esc(e.responsavel):""}</p>
       ${e.descricao?`<p class="meta" style="color:var(--texto)">${esc(e.descricao)}</p>`:""}
+      ${escalaHTML(e)}
       ${comBotoes?`<div class="linha-botoes">
         <button class="mini zap" data-alerta="${esc(e.id)}">💬 Mensagem pro grupo</button>
         ${pode("agenda")?`<button class="mini" data-editar-evento="${esc(e.id)}">✏️ Editar</button>`:""}
       </div>`:""}
     </div></div>`;
+}
+function escalaDe(e){ return jsonDe(e&&e.escala,[]); }
+function escalaHTML(e){
+  const esc_ = escalaDe(e); if(!esc_.length) return "";
+  return `<div class="escala"><b>Escala — como vai ocorrer</b><ol>${
+    esc_.map(x=>`<li><b style="text-transform:none;letter-spacing:0;font-size:15.5px;color:var(--texto)">${esc(x.papel)}</b>${x.nome?" — "+esc(x.nome):""}${x.obs?` <span class="meta">(${esc(x.obs)})</span>`:""}</li>`).join("")
+  }</ol></div>`;
 }
 function ligarEventos(){
   document.querySelectorAll("[data-alerta]").forEach(b=>b.onclick=()=>mostrarAlerta(b.dataset.alerta));
@@ -360,10 +2738,15 @@ function telaInicio(){
       <p>${esc(porExtenso(hoje))} · ${dados.pastores.length} pastores na associação</p></div>
     <div class="grade">
       <button class="atalho" data-ir="agenda"><span class="i">📅</span><b>Agenda</b><span>Programações do ano</span></button>
-      <button class="atalho" data-ir="devocional"><span class="i">📖</span><b>Devocional</b><span>Palavra pra semana</span></button>
+      <button class="atalho" data-ir="comunicados"><span class="i">📣</span><b>Comunicados</b><span>Avisos importantes</span></button>
       <button class="atalho" data-ir="pastores"><span class="i">🎂</span><b>Pastores</b><span>Aniversariantes e igrejas</span></button>
       <button class="atalho" data-ir="financeiro"><span class="i">💰</span><b>Ofertas</b><span>Saldo ${esc(reais(saldo))}</span></button>
     </div>
+    ${(()=>{ const cs=[...dados.comunicados].sort((a,b)=>(b.fixado==="sim")-(a.fixado==="sim")||String(b.data).localeCompare(String(a.data))).slice(0,2);
+      return cs.length?`<p class="secao">📣 Comunicados</p>`+cs.map(c=>`<div class="card ${c.fixado==="sim"?"destaque":""}">
+        ${c.fixado==="sim"?'<span class="selo">📌 Fixado</span>':""}
+        <h3 style="margin-top:6px">${esc(c.titulo)}</h3>
+        <p class="meta" style="color:var(--texto);white-space:pre-wrap">${esc(c.texto)}</p></div>`).join(""):""; })()}
     ${aniv.length?`<p class="secao">🎂 Aniversariantes da semana</p>`+aniv.map(({p,falta,prox})=>`
       <div class="card destaque pessoa">${fotoHTML(p)}<div>
         <h3>${esc(p.nome)}</h3>
@@ -427,23 +2810,63 @@ function telaAgenda(){
   ligarEventos();
 }
 function formEvento(id){
-  const e=id?dados.agenda.find(x=>String(x.id)===String(id)):{data:diaSel,categoria:CATEGORIAS_AGENDA[0]};
+  const e=id?dados.agenda.find(x=>String(x.id)===String(id)):{data:diaSel,categoria:categoriasLista()[0].nome};
   if(!e) return;
+  let escala=escalaDe(e).map(x=>({...x}));
+  const nomes=categoriasLista().map(c=>c.nome);
+  if(e.categoria && !nomes.includes(e.categoria)) nomes.push(e.categoria);
   janela(`<h2>${id?"Editar programação":"Nova programação"}</h2>
-    <label>O que vai acontecer</label><input id="f-titulo" value="${esc(e.titulo||"")}" placeholder="Ex.: Café de pastores de fevereiro">
-    <label>Tipo</label><select id="f-cat">${opcoes(CATEGORIAS_AGENDA,e.categoria)}</select>
+    <label>O que vai acontecer</label><input id="f-titulo" value="${esc(e.titulo||"")}" placeholder="Ex.: Vigília de janeiro">
+    <label>Tipo</label>
+    <div class="linha-cat"><select id="f-cat" style="flex:1">${opcoes(nomes,e.categoria)}</select>
+      ${pode("agenda")?'<button class="mini" id="bt-categorias">Editar lista</button>':""}</div>
     <label>Data</label><input id="f-data" type="date" value="${esc(String(e.data||"").slice(0,10))}">
     <label>Horário</label><input id="f-horario" type="time" value="${esc(e.horario||"")}">
     <label>Local</label><input id="f-local" value="${esc(e.local||"")}" placeholder="Igreja, endereço…">
     <label>Responsável</label><input id="f-resp" value="${esc(e.responsavel||"")}" list="lista-pastores" placeholder="Quem está à frente">
     <datalist id="lista-pastores">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
+    <datalist id="lista-papeis">${PAPEIS_ESCALA.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
     <label>Detalhes</label><textarea id="f-desc" rows="3" placeholder="Pauta, o que levar, observações…">${esc(e.descricao||"")}</textarea>
+    <label>Escala — como vai ocorrer, na ordem</label>
+    <p class="dica" style="margin-bottom:10px">Quem prega, quem ministra o louvor, quem recebe. A ordem daqui é a ordem do culto.</p>
+    <div id="escala-linhas"></div>
+    <button class="btn claro" id="esc-add" style="margin-top:4px">＋ Acrescentar na escala</button>
     ${botoesJanela("Salvar na agenda", !!id)}`);
+  const lerEscala=()=>{
+    escala=[...document.querySelectorAll(".esc-linha")].map(l=>({
+      papel:l.querySelector(".esc-papel").value.trim(),
+      nome:l.querySelector(".esc-nome").value.trim(),
+      obs:l.querySelector(".esc-obs").value.trim()})).filter(x=>x.papel||x.nome);
+  };
+  const desenhaEscala=()=>{
+    $("#escala-linhas").innerHTML=escala.length?escala.map((x,i)=>`<div class="esc-linha">
+      <div class="linha-cat"><span class="esc-num">${i+1}</span>
+        <input class="esc-papel" value="${esc(x.papel||"")}" list="lista-papeis" placeholder="Ex.: Pregação">
+        <button class="mini" data-esc-sobe="${i}" title="Subir">↑</button>
+        <button class="mini" data-esc-desce="${i}" title="Descer">↓</button>
+        <button class="mini perigo" data-esc-tira="${i}">✕</button></div>
+      <div class="linha-cat"><input class="esc-nome" value="${esc(x.nome||"")}" list="lista-pastores" placeholder="Quem vai fazer">
+        <input class="esc-obs" value="${esc(x.obs||"")}" placeholder="Obs. (tempo, hino…)"></div>
+      </div>`).join("")
+      :'<p class="meta" style="margin:0 0 10px">Nenhuma escala ainda nesta programação.</p>';
+    document.querySelectorAll("[data-esc-tira]").forEach(b=>b.onclick=()=>{ lerEscala(); escala.splice(Number(b.dataset.escTira),1); desenhaEscala(); });
+    document.querySelectorAll("[data-esc-sobe]").forEach(b=>b.onclick=()=>{ lerEscala(); const i=Number(b.dataset.escSobe);
+      if(i>0){ [escala[i-1],escala[i]]=[escala[i],escala[i-1]]; } desenhaEscala(); });
+    document.querySelectorAll("[data-esc-desce]").forEach(b=>b.onclick=()=>{ lerEscala(); const i=Number(b.dataset.escDesce);
+      if(i<escala.length-1){ [escala[i+1],escala[i]]=[escala[i],escala[i+1]]; } desenhaEscala(); });
+  };
+  desenhaEscala();
+  $("#esc-add").onclick=()=>{ lerEscala(); escala.push({papel:"",nome:"",obs:""}); desenhaEscala();
+    const l=document.querySelectorAll(".esc-papel"); if(l.length) l[l.length-1].focus(); };
+  const bc=$("#bt-categorias");
+  if(bc) bc.onclick=()=>formCategorias(()=>formEvento(id));
   ligarJanela(()=>{
     const titulo=campo("f-titulo"), data=campo("f-data");
     if(!titulo||!data){ aviso("Falta o nome ou a data da programação."); return; }
+    lerEscala();
     salvarRegistro("agenda",{id:id||uid(),titulo,categoria:campo("f-cat"),data,horario:campo("f-horario"),
-      local:campo("f-local"),responsavel:campo("f-resp"),descricao:campo("f-desc")});
+      local:campo("f-local"),responsavel:campo("f-resp"),descricao:campo("f-desc"),
+      escala:escala.length?JSON.stringify(escala):""});
     diaSel=data; const d=dataDe(data); if(d) mesVisto=new Date(d.getFullYear(),d.getMonth(),1);
     fecharJanela(); desenhar(); aviso("Programação salva ✓");
   },()=>{ apagarRegistro("agenda",id); fecharJanela(); desenhar(); aviso("Programação apagada."); });
@@ -456,6 +2879,9 @@ function mensagemAlerta(e){
   if(e.local) linhas.push("📍 "+e.local);
   if(e.responsavel) linhas.push("👤 Responsável: "+e.responsavel);
   if(e.descricao) linhas.push("",e.descricao);
+  const esc_=escalaDe(e);
+  if(esc_.length){ linhas.push("","*Escala:*");
+    esc_.forEach((x,i)=>linhas.push((i+1)+". "+x.papel+(x.nome?" — "+x.nome:"")+(x.obs?" ("+x.obs+")":""))); }
   linhas.push("","Contamos com a presença de todos. Deus abençoe!");
   return linhas.join("\n");
 }
@@ -482,7 +2908,8 @@ function telaPastores(){
     <div style="flex:1;min-width:0"><h3>${esc(p.nome)}</h3>
     <p class="meta">${esc(p.igreja||"")}${p.cargo?" · "+esc(p.cargo):""}
     ${p.aniversario?"<br>🎂 "+curta(p.aniversario).slice(0,5):""}${p.telefone?" · 📞 "+esc(p.telefone):""}${extra}</p>
-    ${pode("pastores")?`<div class="linha-botoes"><button class="mini" data-editar-pastor="${esc(p.id)}">✏️ Editar</button></div>`:""}
+    <div class="linha-botoes">${pode("pastores")?`<button class="mini" data-editar-pastor="${esc(p.id)}">✏️ Editar</button>`:""}
+      <button class="mini" data-cred="${esc(p.id)}">🪪 Carteirinha</button></div>
     </div></div>`;
   $("#tela").innerHTML=`<h2 class="tela">Pastores</h2>
     <p class="dica">${lista.length} pastores na associação.</p>
@@ -502,6 +2929,13 @@ function telaPastores(){
   $("#busca").oninput=e=>desenhaLista(e.target.value);
   document.querySelectorAll("[data-editar-pastor]").forEach(b=>b.onclick=()=>formPastor(b.dataset.editarPastor));
   const n=$("#bt-novo"); if(n) n.onclick=()=>formPastor(null);
+  if(!window._credLigado){ window._credLigado=true; document.addEventListener("click",function(ev){
+    const b=ev.target.closest&&ev.target.closest("[data-cred]");
+    if(!b) return;
+    const p=dados.pastores.find(x=>String(x.id)===b.dataset.cred); if(!p) return;
+    janela(carteirinhaHTML(p)+'<button class="btn claro" id="j-cancelar">Fechar</button>');
+    $("#j-cancelar").onclick=fecharJanela;
+  }); }
 }
 function formPastor(id){
   const p=id?dados.pastores.find(x=>String(x.id)===String(id)):{cargo:"Membro"};
@@ -638,7 +3072,8 @@ function telaUsuarios(){
       <p class="meta" style="color:var(--texto);line-height:1.7">
       <b>Administrador</b> — vê e edita tudo, inclusive os acessos.<br>
       <b>Tesoureiro</b> — lança as ofertas e vê o resto.<br>
-      <b>Pastor</b> — vê agenda, devocional, aniversariantes e o caixa.</p></div>
+      <b>Pastor</b> — vê agenda, devocional, aniversariantes e o caixa, pede oração e tem a carteirinha dele.<br>
+      Pedido de oração é sigiloso: só o administrador e quem pediu enxergam.</p></div>
     <button class="novo" id="bt-novo">＋ Novo acesso</button>`;
   document.querySelectorAll("[data-editar-usr]").forEach(b=>b.onclick=()=>formUsuario(b.dataset.editarUsr));
   $("#bt-novo").onclick=()=>formUsuario(null);
@@ -654,28 +3089,498 @@ function formUsuario(id){
       <option value="tesoureiro" ${u.perfil==="tesoureiro"?"selected":""}>Tesoureiro — lança as ofertas</option>
       <option value="admin" ${u.perfil==="admin"?"selected":""}>Administrador — edita tudo</option>
     </select>
+    <label>Pastor cadastrado (pra carteirinha)</label>
+    <select id="f-pastorid"><option value="">— nenhum por enquanto —</option>
+      ${pastoresOrdenados().map(x=>`<option value="${esc(x.id)}" ${String(u.pastorId||"")===String(x.id)?"selected":""}>${esc(x.nome)}</option>`).join("")}
+    </select>
     ${botoesJanela("Salvar acesso", !!id && String(id)!==String(eu.id))}`);
   ligarJanela(()=>{
     const nome=campo("f-nome"), pin=campo("f-pin");
     if(!nome||!pin){ aviso("Falta o nome ou a senha."); return; }
-    salvarRegistro("usuarios",{id:id||uid(),nome,pin,perfil:campo("f-perfil")});
+    salvarRegistro("usuarios",{id:id||uid(),nome,pin,perfil:campo("f-perfil"),pastorId:campo("f-pastorid")});
     if(String(id)===String(eu.id)){ eu=dados.usuarios.find(x=>String(x.id)===String(id)); $("#quem").textContent=eu.nome+" · "+perfilNome(eu.perfil); }
     fecharJanela(); desenhar(); aviso("Acesso salvo ✓");
   },()=>{ apagarRegistro("usuarios",id); fecharJanela(); desenhar(); aviso("Acesso removido."); });
 }
 
+
+/* ============================================================
+   MÓDULOS NOVOS (17/12/2026, pedidos pelo Anderson)
+   igrejas · atas · oração sigilosa · comunicados · documentos
+   contribuições · carteirinha · categorias editáveis
+   ============================================================ */
+function jsonDe(s, padrao){ try{ const v=JSON.parse(s||""); return v||padrao; }catch(e){ return padrao; } }
+function categoriasLista(){
+  const l=(dados.categorias&&dados.categorias.length)?dados.categorias:CATEGORIAS_PADRAO;
+  return [...l].sort((a,b)=>(Number(a.ordem)||99)-(Number(b.ordem)||99)||String(a.nome).localeCompare(String(b.nome),"pt-BR"));
+}
+function configLer(chave){ const c=(dados.config||[]).find(x=>x.chave===chave); return c?c.valor:""; }
+function pastoresOrdenados(){ return [...dados.pastores].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR")); }
+function cabecalho(titulo, dica){
+  return `<button class="mini" id="bt-mais" style="margin-bottom:10px">‹ Mais</button>
+    <h2 class="tela">${titulo}</h2><p class="dica">${dica}</p>`;
+}
+function ligarVoltar(){ const b=$("#bt-mais"); if(b) b.onclick=()=>ir("mais"); }
+
+/* ---------- Mais (menu) ---------- */
+function telaMais(){
+  const itens=[
+    ["comunicados","📣","Comunicados","Avisos importantes"],
+    ["devocional","📖","Devocional","Palavra pra semana"],
+    ["igrejas","⛪","Igrejas","Igrejas participantes"],
+    ["atas","📝","Atas","Reuniões e presença"],
+    ["oracao","🙏","Pedidos de oração","Sigiloso, só a diretoria vê"],
+    ["contribuicoes","🤝","Contribuições","Quem está em dia"],
+    ["documentos","🗂️","Documentos","Estatuto, regimento…"],
+    ["carteirinha","🪪","Carteirinha","Sua credencial da APEM"]
+  ];
+  if(eu.perfil==="admin") itens.push(["usuarios","🔑","Acessos","Quem entra no sistema"]);
+  $("#tela").innerHTML=`<h2 class="tela">Mais</h2>
+    <p class="dica">Tudo o que a associação guarda num lugar só.</p>
+    <div class="grade">${itens.map(x=>`<button class="atalho" data-ir="${x[0]}"><span class="i">${x[1]}</span><b>${x[2]}</b><span>${x[3]}</span></button>`).join("")}</div>`;
+  document.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+}
+
+/* ---------- Categorias da agenda (editáveis) ---------- */
+function formCategorias(voltar){
+  const lista=categoriasLista();
+  janela(`<h2>Tipos de programação</h2>
+    <p class="dica">Essa é a listinha que aparece ao criar uma programação. Você mesmo acrescenta, renomeia e tira daqui, sem depender de ninguém.</p>
+    <div id="lista-cat">${lista.map(c=>{
+      const usos=dados.agenda.filter(e=>e.categoria===c.nome).length;
+      return `<div class="linha-cat"><input value="${esc(c.nome)}" data-cat-nome="${esc(c.id)}">
+        <span class="meta" style="white-space:nowrap">${usos?usos+" em uso":""}</span>
+        <button class="mini perigo" data-cat-tirar="${esc(c.id)}">Tirar</button></div>`;}).join("")}</div>
+    <label>Novo tipo</label>
+    <div class="linha-cat"><input id="cat-nova" placeholder="Ex.: Conferência"><button class="mini" id="cat-add">Acrescentar</button></div>
+    <button class="btn" id="cat-salvar">Salvar os nomes</button>
+    <button class="btn claro" id="j-cancelar">Voltar</button>`);
+  $("#j-cancelar").onclick=()=>{ if(voltar) voltar(); else fecharJanela(); };
+  const garantirSemeadas=()=>{
+    // Se a nuvem ainda não devolveu as categorias, os padrões viram
+    // registros de verdade na primeira edição, com os mesmos ids da
+    // planilha — assim a edição não duplica nada quando a nuvem subir.
+    if(!dados.categorias.length) dados.categorias=CATEGORIAS_PADRAO.map(c=>({...c}));
+  };
+  $("#cat-add").onclick=()=>{
+    const nome=campo("cat-nova"); if(!nome){ aviso("Escreva o nome do tipo novo."); return; }
+    garantirSemeadas();
+    if(dados.categorias.some(c=>String(c.nome).toLowerCase()===nome.toLowerCase())){ aviso("Esse tipo já está na lista."); return; }
+    salvarRegistro("categorias",{id:uid(),nome,ordem:Math.max(0,...dados.categorias.map(c=>Number(c.ordem)||0))+1});
+    aviso("Tipo acrescentado ✓"); formCategorias(voltar);
+  };
+  document.querySelectorAll("[data-cat-tirar]").forEach(b=>b.onclick=()=>{
+    const c=categoriasLista().find(x=>String(x.id)===b.dataset.catTirar); if(!c) return;
+    const usos=dados.agenda.filter(e=>e.categoria===c.nome).length;
+    if(!confirm("Tirar “"+c.nome+"” da lista?"+(usos?" As "+usos+" programações que já usam esse nome continuam como estão.":""))) return;
+    garantirSemeadas();
+    apagarRegistro("categorias",c.id);
+    aviso("Tipo retirado."); formCategorias(voltar);
+  });
+  $("#cat-salvar").onclick=()=>{
+    garantirSemeadas();
+    let mudou=0;
+    document.querySelectorAll("[data-cat-nome]").forEach(inp=>{
+      const c=dados.categorias.find(x=>String(x.id)===inp.dataset.catNome);
+      const novo=inp.value.trim();
+      if(!c||!novo||novo===c.nome) return;
+      const velho=c.nome;
+      salvarRegistro("categorias",{...c,nome:novo});
+      // Renomear acompanha as programações que já usam o nome velho.
+      dados.agenda.filter(e=>e.categoria===velho).forEach(e=>salvarRegistro("agenda",{...e,categoria:novo}));
+      mudou++;
+    });
+    aviso(mudou?"Nomes salvos ✓":"Nada mudou.");
+    if(voltar) voltar(); else { fecharJanela(); desenhar(); }
+  };
+}
+
+/* ---------- Igrejas participantes ---------- */
+function telaIgrejas(){
+  const lista=[...dados.igrejas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
+  $("#tela").innerHTML=`${cabecalho("Igrejas participantes",lista.length+" igreja(s) na associação.")}
+    <input class="busca" id="busca" placeholder="🔎 Buscar por igreja, bairro ou pastor…">
+    <div id="lista-igrejas"></div>
+    ${pode("igrejas")?'<button class="novo" id="bt-novo">＋ Nova igreja</button>':""}`;
+  ligarVoltar();
+  const desenha=q=>{
+    const f=lista.filter(g=>!q||(g.nome+" "+g.bairro+" "+g.pastor).toLowerCase().includes(q.toLowerCase()));
+    $("#lista-igrejas").innerHTML=f.length?f.map(g=>`<div class="card">
+      ${g.foto?`<img src="${esc(g.foto)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}
+      <h3 style="font-size:18.5px">⛪ ${esc(g.nome)}</h3>
+      <p class="meta">${g.pastor?"👤 "+esc(g.pastor)+"<br>":""}${g.endereco?"📍 "+esc(g.endereco)+(g.bairro?" · "+esc(g.bairro):"")+"<br>":""}${g.horarios?"🕐 "+esc(g.horarios).replace(/\n/g,"<br>")+"<br>":""}${g.telefone?"📞 "+esc(g.telefone):""}</p>
+      ${g.obs?`<p class="meta" style="color:var(--texto)">${esc(g.obs)}</p>`:""}
+      ${pode("igrejas")?`<div class="linha-botoes"><button class="mini" data-editar-igreja="${esc(g.id)}">✏️ Editar</button></div>`:""}
+      </div>`).join("")
+      :`<div class="vazio"><span class="i">⛪</span><p>${lista.length?"Nenhuma igreja com esse nome.":"Nenhuma igreja cadastrada ainda."}</p></div>`;
+    document.querySelectorAll("[data-editar-igreja]").forEach(b=>b.onclick=()=>formIgreja(b.dataset.editarIgreja));
+  };
+  desenha("");
+  $("#busca").oninput=e=>desenha(e.target.value);
+  const n=$("#bt-novo"); if(n) n.onclick=()=>formIgreja(null);
+}
+function formIgreja(id){
+  const g=id?dados.igrejas.find(x=>String(x.id)===String(id)):{};
+  if(!g) return;
+  let foto=g.foto||"";
+  janela(`<h2>${id?"Editar igreja":"Nova igreja"}</h2>
+    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px">`:""}</div>
+    <label>Foto da igreja</label><input id="f-foto" type="file" accept="image/*">
+    <label>Nome da igreja</label><input id="f-nome" value="${esc(g.nome||"")}" placeholder="Ex.: Assembleia de Deus Alvorada">
+    <label>Pastor responsável</label><input id="f-pastor" value="${esc(g.pastor||"")}" list="lista-pastores-nomes">
+    <datalist id="lista-pastores-nomes">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
+    <label>Endereço</label><input id="f-endereco" value="${esc(g.endereco||"")}" placeholder="Rua, número">
+    <label>Bairro</label><input id="f-bairro" value="${esc(g.bairro||"")}">
+    <label>Horários de culto</label><textarea id="f-horarios" rows="3" placeholder="Domingo 19h · Quarta 19h30 · Domingo de manhã 9h (EBD)">${esc(g.horarios||"")}</textarea>
+    <label>Telefone / WhatsApp</label><input id="f-tel" type="tel" value="${esc(g.telefone||"")}">
+    <label>Observações</label><textarea id="f-obs" rows="2">${esc(g.obs||"")}</textarea>
+    ${botoesJanela("Salvar igreja", !!id)}`);
+  $("#f-foto").onchange=e=>{
+    const arq=e.target.files[0]; if(!arq) return;
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas"), L=640, A=Math.round(640*img.height/img.width);
+      c.width=L; c.height=Math.min(A,480);
+      c.getContext("2d").drawImage(img,0,0,L,A);
+      foto=c.toDataURL("image/jpeg",.78);
+      $("#previa-foto").innerHTML=`<img src="${foto}" style="width:100%;height:150px;object-fit:cover;border-radius:12px">`;
+    };
+    img.src=URL.createObjectURL(arq);
+  };
+  ligarJanela(()=>{
+    if(!campo("f-nome")){ aviso("Falta o nome da igreja."); return; }
+    salvarRegistro("igrejas",{id:id||uid(),nome:campo("f-nome"),pastor:campo("f-pastor"),
+      endereco:campo("f-endereco"),bairro:campo("f-bairro"),horarios:campo("f-horarios"),
+      telefone:campo("f-tel"),obs:campo("f-obs"),foto});
+    fecharJanela(); desenhar(); aviso("Igreja salva ✓");
+  },()=>{ apagarRegistro("igrejas",id); fecharJanela(); desenhar(); aviso("Igreja apagada."); });
+}
+
+/* ---------- Atas e presença ---------- */
+function telaAtas(){
+  const lista=[...dados.atas].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  $("#tela").innerHTML=`${cabecalho("Atas das reuniões","Quem veio e o que ficou decidido, reunião por reunião.")}
+    ${lista.length?lista.map(a=>{
+      const pres=jsonDe(a.presentes,[]);
+      return `<div class="card"><p class="meta">${esc(porExtenso(a.data))}${a.local?" · 📍 "+esc(a.local):""}</p>
+        <h3 style="font-size:18.5px;margin-top:4px">${esc(a.titulo)}</h3>
+        <p class="meta">👥 ${pres.length} presente(s)${pres.length?": "+esc(pres.map(p=>p.nome).join(", ")):""}</p>
+        ${a.ata?`<details style="margin-top:8px"><summary style="font-weight:800;color:var(--teal)">Ler a ata</summary>
+          <p class="meta" style="color:var(--texto);white-space:pre-wrap;line-height:1.65">${esc(a.ata)}</p></details>`:""}
+        ${pode("atas")?`<div class="linha-botoes"><button class="mini" data-editar-ata="${esc(a.id)}">✏️ Editar</button></div>`:""}
+        </div>`;}).join("")
+      :`<div class="vazio"><span class="i">📝</span><p>Nenhuma ata registrada ainda.</p></div>`}
+    ${pode("atas")?'<button class="novo" id="bt-novo">＋ Nova reunião</button>':""}`;
+  ligarVoltar();
+  document.querySelectorAll("[data-editar-ata]").forEach(b=>b.onclick=()=>formAta(b.dataset.editarAta));
+  const n=$("#bt-novo"); if(n) n.onclick=()=>formAta(null);
+}
+function formAta(id){
+  const a=id?dados.atas.find(x=>String(x.id)===String(id)):{data:hojeISO()};
+  if(!a) return;
+  const pres=jsonDe(a.presentes,[]);
+  const idsPres=new Set(pres.map(p=>String(p.id)));
+  const outros=pres.filter(p=>!p.id).map(p=>p.nome).join(", ");
+  janela(`<h2>${id?"Editar reunião":"Nova reunião"}</h2>
+    <label>O que foi</label><input id="f-titulo" value="${esc(a.titulo||"")}" placeholder="Ex.: Reunião de janeiro da diretoria">
+    <label>Data</label><input id="f-data" type="date" value="${esc(String(a.data||"").slice(0,10))}">
+    <label>Local</label><input id="f-local" value="${esc(a.local||"")}">
+    <label>Quem esteve presente</label>
+    <div class="presenca">${pastoresOrdenados().length?pastoresOrdenados().map(p=>
+      `<label class="check"><input type="checkbox" data-presente="${esc(p.id)}" data-nome="${esc(p.nome)}" ${idsPres.has(String(p.id))?"checked":""}> ${esc(p.nome)}</label>`).join("")
+      :'<p class="meta">Cadastre os pastores primeiro pra marcar a presença aqui.</p>'}</div>
+    <label>Outros presentes (separados por vírgula)</label><input id="f-outros" value="${esc(outros)}">
+    <label>Ata — o que ficou decidido</label><textarea id="f-ata" rows="9" placeholder="Pauta, decisões, quem ficou de fazer o quê e até quando…">${esc(a.ata||"")}</textarea>
+    ${botoesJanela("Salvar reunião", !!id)}`);
+  ligarJanela(()=>{
+    if(!campo("f-titulo")){ aviso("Diga o que foi a reunião."); return; }
+    const presentes=[];
+    document.querySelectorAll("[data-presente]").forEach(c=>{ if(c.checked) presentes.push({id:c.dataset.presente,nome:c.dataset.nome}); });
+    campo("f-outros").split(",").map(x=>x.trim()).filter(Boolean).forEach(nome=>presentes.push({id:"",nome}));
+    salvarRegistro("atas",{id:id||uid(),titulo:campo("f-titulo"),data:campo("f-data")||hojeISO(),
+      local:campo("f-local"),presentes:JSON.stringify(presentes),ata:campo("f-ata"),quem:eu.nome});
+    fecharJanela(); desenhar(); aviso("Reunião salva ✓");
+  },()=>{ apagarRegistro("atas",id); fecharJanela(); desenhar(); aviso("Reunião apagada."); });
+}
+
+/* ---------- Pedidos de oração (sigilosos) ---------- */
+let _oracaoBuscadaEm=0;
+async function buscarOracao(){
+  if(!eu||!nuvemV2||Date.now()-_oracaoBuscadaEm<8000) return;
+  _oracaoBuscadaEm=Date.now();
+  try{
+    const r=await buscarComPrazo(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({acao:"oracao-ler",id:eu.id,pin:eu.pin})},20000);
+    const j=await r.json();
+    if(!j.ok) return;
+    dados.oracao=j.oracao||[]; normalizar(); aplicarFila(); aplicarDelecoes();
+    guarda.gravar("apem-cache",JSON.stringify(dados));
+    if(telaAtual==="oracao") desenhar();
+  }catch(e){}
+}
+function pedidosVisiveis(){
+  // A nuvem já entrega só o que a pessoa pode ver; este filtro é a
+  // segunda tranca, pra aparelho compartilhado não vazar pedido.
+  return (dados.oracao||[]).filter(p=>eu.perfil==="admin"||String(p.autorId)===String(eu.id));
+}
+function telaOracao(){
+  buscarOracao();
+  const lista=[...pedidosVisiveis()].sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const selo=s=>({"pendente":'🕐 Aguardando',"orando":'🙏 Em oração',"respondido":'🎉 Respondido'})[s]||s;
+  $("#tela").innerHTML=`${cabecalho("Pedidos de oração",eu.perfil==="admin"
+      ?"Você é a diretoria: vê todos os pedidos. Nenhum outro pastor enxerga o pedido de ninguém."
+      :"Só você e a diretoria veem o seu pedido. Nenhum outro pastor enxerga.")}
+    ${lista.length?lista.map(p=>`<div class="card">
+      <span class="selo">${esc(selo(p.status||"pendente"))}</span>
+      <p class="meta" style="margin-top:6px">${esc(porExtenso(p.data))}${eu.perfil==="admin"&&p.autorNome?" · "+esc(p.autorNome):""}</p>
+      <p style="line-height:1.65;white-space:pre-wrap;margin:8px 0 0">${esc(p.texto)}</p>
+      <div class="linha-botoes">
+        ${eu.perfil==="admin"?`<button class="mini" data-oracao-status="${esc(p.id)}">Mudar situação</button>`:""}
+        ${String(p.autorId)===String(eu.id)||eu.perfil==="admin"?`<button class="mini perigo" data-oracao-apagar="${esc(p.id)}">Apagar</button>`:""}
+      </div></div>`).join("")
+      :`<div class="vazio"><span class="i">🙏</span><p>Nenhum pedido aqui ainda.</p></div>`}
+    <button class="novo" id="bt-novo">＋ Pedir oração</button>`;
+  ligarVoltar();
+  $("#bt-novo").onclick=()=>{
+    janela(`<h2>Pedir oração 🙏</h2>
+      <p class="dica">Escreva com liberdade. Só você e a diretoria da APEM veem este pedido.</p>
+      <label>O seu pedido</label><textarea id="f-texto" rows="6" placeholder="Pelo que a diretoria pode orar com você?"></textarea>
+      ${botoesJanela("Enviar pedido", false)}`);
+    ligarJanela(()=>{
+      if(!campo("f-texto")){ aviso("Escreva o pedido."); return; }
+      salvarRegistro("oracao",{id:uid(),texto:campo("f-texto"),autorId:eu.id,autorNome:eu.nome,
+        data:hojeISO(),status:"pendente"});
+      fecharJanela(); desenhar(); aviso("Pedido enviado 🙏 A diretoria vai orar com você.");
+    },null);
+  };
+  document.querySelectorAll("[data-oracao-status]").forEach(b=>b.onclick=()=>{
+    const p=dados.oracao.find(x=>String(x.id)===b.dataset.oracaoStatus); if(!p) return;
+    const ordem=["pendente","orando","respondido"];
+    const novo=ordem[(ordem.indexOf(p.status||"pendente")+1)%3];
+    salvarRegistro("oracao",{...p,status:novo}); desenhar();
+  });
+  document.querySelectorAll("[data-oracao-apagar]").forEach(b=>b.onclick=()=>{
+    if(confirm("Apagar este pedido?")){ apagarRegistro("oracao",b.dataset.oracaoApagar); desenhar(); }
+  });
+}
+
+/* ---------- Comunicados ---------- */
+function telaComunicados(){
+  const lista=[...dados.comunicados].sort((a,b)=>(b.fixado==="sim")-(a.fixado==="sim")||String(b.data).localeCompare(String(a.data)));
+  $("#tela").innerHTML=`${cabecalho("Comunicados","Os avisos importantes da associação, sem se perder no grupo.")}
+    ${lista.length?lista.map(c=>`<div class="card ${c.fixado==="sim"?"destaque":""}">
+      ${c.fixado==="sim"?'<span class="selo">📌 Fixado</span>':""}
+      <h3 style="font-size:18.5px;margin-top:6px">${esc(c.titulo)}</h3>
+      <p class="meta">${esc(porExtenso(c.data))}${c.autor?" · "+esc(c.autor):""}</p>
+      <p style="line-height:1.65;white-space:pre-wrap;margin:8px 0 0">${esc(c.texto)}</p>
+      ${pode("comunicados")?`<div class="linha-botoes"><button class="mini" data-editar-com="${esc(c.id)}">✏️ Editar</button></div>`:""}
+      </div>`).join("")
+      :`<div class="vazio"><span class="i">📣</span><p>Nenhum comunicado ainda.</p></div>`}
+    ${pode("comunicados")?'<button class="novo" id="bt-novo">＋ Novo comunicado</button>':""}`;
+  ligarVoltar();
+  document.querySelectorAll("[data-editar-com]").forEach(b=>b.onclick=()=>formComunicado(b.dataset.editarCom));
+  const n=$("#bt-novo"); if(n) n.onclick=()=>formComunicado(null);
+}
+function formComunicado(id){
+  const c=id?dados.comunicados.find(x=>String(x.id)===String(id)):{data:hojeISO()};
+  if(!c) return;
+  janela(`<h2>${id?"Editar comunicado":"Novo comunicado"}</h2>
+    <label>Título</label><input id="f-titulo" value="${esc(c.titulo||"")}">
+    <label>Aviso</label><textarea id="f-texto" rows="6">${esc(c.texto||"")}</textarea>
+    <label class="check" style="text-transform:none;font-size:16px;color:var(--texto)"><input type="checkbox" id="f-fixado" ${c.fixado==="sim"?"checked":""}> 📌 Fixar no topo e na tela inicial</label>
+    ${botoesJanela("Publicar comunicado", !!id)}`);
+  ligarJanela(()=>{
+    if(!campo("f-titulo")||!campo("f-texto")){ aviso("Falta o título ou o aviso."); return; }
+    salvarRegistro("comunicados",{id:id||uid(),titulo:campo("f-titulo"),texto:campo("f-texto"),
+      data:c.data||hojeISO(),autor:eu.nome,fixado:$("#f-fixado").checked?"sim":"nao"});
+    fecharJanela(); desenhar(); aviso("Comunicado publicado ✓");
+  },()=>{ apagarRegistro("comunicados",id); fecharJanela(); desenhar(); aviso("Comunicado apagado."); });
+}
+
+/* ---------- Documentos ---------- */
+const CATEGORIAS_DOC=["Estatuto","Regimento interno","Ata assinada","Ofício / carta","Contrato","Outro"];
+function telaDocumentos(){
+  const lista=[...dados.documentos].sort((a,b)=>String(a.categoria).localeCompare(String(b.categoria),"pt-BR")||String(b.data).localeCompare(String(a.data)));
+  let corpo="", cat="";
+  lista.forEach(d=>{
+    if(d.categoria!==cat){ cat=d.categoria; corpo+=`<p class="secao">${esc(cat||"Documentos")}</p>`; }
+    corpo+=`<div class="card"><h3 style="font-size:17.5px">🗂️ ${esc(d.titulo)}</h3>
+      <p class="meta">${d.data?curta(d.data):""}${d.obs?" · "+esc(d.obs):""}</p>
+      <div class="linha-botoes">
+        <a class="mini" style="text-decoration:none" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir documento ↗</a>
+        ${pode("documentos")?`<button class="mini" data-editar-doc="${esc(d.id)}">✏️ Editar</button>`:""}
+      </div></div>`;
+  });
+  $("#tela").innerHTML=`${cabecalho("Documentos","Estatuto, regimento e atas assinadas num lugar só.")}
+    ${corpo||`<div class="vazio"><span class="i">🗂️</span><p>Nenhum documento guardado ainda.</p></div>`}
+    ${pode("documentos")?'<button class="novo" id="bt-novo">＋ Novo documento</button>':""}`;
+  ligarVoltar();
+  document.querySelectorAll("[data-editar-doc]").forEach(b=>b.onclick=()=>formDocumento(b.dataset.editarDoc));
+  const n=$("#bt-novo"); if(n) n.onclick=()=>formDocumento(null);
+}
+function formDocumento(id){
+  const d=id?dados.documentos.find(x=>String(x.id)===String(id)):{data:hojeISO(),categoria:"Estatuto"};
+  if(!d) return;
+  janela(`<h2>${id?"Editar documento":"Novo documento"}</h2>
+    <p class="dica">O arquivo em si mora no Google Drive da associação — a planilha do sistema não guarda PDF. Aqui fica o link, organizado: no Drive, toque em Compartilhar, copie o link e cole abaixo.</p>
+    <label>Nome do documento</label><input id="f-titulo" value="${esc(d.titulo||"")}" placeholder="Ex.: Estatuto da APEM (2024)">
+    <label>Tipo</label><select id="f-cat">${opcoes(CATEGORIAS_DOC,d.categoria)}</select>
+    <label>Link do arquivo</label><input id="f-link" type="url" value="${esc(d.link||"")}" placeholder="https://drive.google.com/…">
+    <label>Observações</label><input id="f-obs" value="${esc(d.obs||"")}">
+    ${botoesJanela("Salvar documento", !!id)}`);
+  ligarJanela(()=>{
+    const link=campo("f-link");
+    if(!campo("f-titulo")){ aviso("Diga o nome do documento."); return; }
+    if(!/^https?:\/\//i.test(link)){ aviso("Cole o link completo do arquivo, começando com https://"); return; }
+    salvarRegistro("documentos",{id:id||uid(),titulo:campo("f-titulo"),categoria:campo("f-cat"),
+      link,obs:campo("f-obs"),data:d.data||hojeISO()});
+    fecharJanela(); desenhar(); aviso("Documento guardado ✓");
+  },()=>{ apagarRegistro("documentos",id); fecharJanela(); desenhar(); aviso("Documento apagado."); });
+}
+
+/* ---------- Contribuições ---------- */
+let refContrib=hojeISO().slice(0,7);
+function refNome(r){ const p=String(r).split("-"); return MESES[Number(p[1])-1]+" de "+p[0]; }
+function telaContribuicoes(){
+  const doMes=dados.contribuicoes.filter(c=>String(c.referencia).slice(0,7)===refContrib);
+  const pastores=pastoresOrdenados();
+  const valorPadrao=Number(configLer("contribuicaoValor"))||0;
+  const pagou=id=>doMes.find(c=>String(c.pastorId)===String(id));
+  const emDia=pastores.filter(p=>pagou(p.id)).length;
+  const total=doMes.reduce((s,c)=>s+(Number(c.valor)||0),0);
+  $("#tela").innerHTML=`${cabecalho("Contribuições","Quem está em dia com a associação, mês a mês. Cada contribuição entra sozinha no caixa das ofertas.")}
+    <div class="mes-topo"><button id="ref-antes">‹</button><b style="text-transform:capitalize">${esc(refNome(refContrib))}</b><button id="ref-depois">›</button></div>
+    <div class="saldo"><span>Recebido no mês</span><b>${esc(reais(total))}</b>
+      <p class="mes">${emDia} de ${pastores.length} pastores em dia${valorPadrao?" · contribuição de "+esc(reais(valorPadrao)):""}</p></div>
+    ${pode("contribuicoes")?`<div class="linha-botoes" style="margin:0 0 14px"><button class="mini" id="bt-valor-mensal">💵 ${valorPadrao?"Mudar":"Definir"} o valor mensal</button></div>`:""}
+    ${pastores.length?pastores.map(p=>{
+      const c=pagou(p.id);
+      return `<div class="card pessoa">${fotoHTML(p)}<div style="flex:1;min-width:0">
+        <h3>${esc(p.nome)}</h3>
+        <p class="meta">${c?`<b style="color:var(--verde)">✓ Em dia</b> · ${esc(reais(c.valor))} em ${curta(c.data)}`:'<b style="color:var(--vermelho)">Pendente</b>'}</p>
+        ${pode("contribuicoes")?`<div class="linha-botoes">${c
+          ?`<button class="mini" data-editar-contrib="${esc(c.id)}">✏️ Editar</button>`
+          :`<button class="mini zap" data-registrar-contrib="${esc(p.id)}">Registrar contribuição</button>`}</div>`:""}
+        </div></div>`;}).join("")
+      :`<div class="vazio"><span class="i">🤝</span><p>Cadastre os pastores primeiro.</p></div>`}`;
+  ligarVoltar();
+  const muda=n=>{ const p=refContrib.split("-").map(Number); const d=new Date(p[0],p[1]-1+n,1);
+    refContrib=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); telaContribuicoes(); };
+  $("#ref-antes").onclick=()=>muda(-1); $("#ref-depois").onclick=()=>muda(1);
+  const bv=$("#bt-valor-mensal");
+  if(bv) bv.onclick=()=>{
+    janela(`<h2>Valor mensal da contribuição</h2>
+      <p class="dica">É o valor que já vem preenchido ao registrar. Dá pra mudar em cada registro, se alguém contribuir diferente.</p>
+      <label>Valor (R$)</label><input id="f-valor" type="number" step="0.01" min="0" inputmode="decimal" value="${valorPadrao||""}">
+      ${botoesJanela("Salvar valor", false)}`);
+    ligarJanela(()=>{
+      const v=parseFloat(String(campo("f-valor")).replace(",","."));
+      if(!v||v<=0){ aviso("Informe o valor."); return; }
+      const velho=(dados.config||[]).find(x=>x.chave==="contribuicaoValor");
+      salvarRegistro("config",{id:velho?velho.id:"cfg-contribuicao",chave:"contribuicaoValor",valor:Math.round(v*100)/100});
+      fecharJanela(); desenhar(); aviso("Valor mensal salvo ✓");
+    },null);
+  };
+  document.querySelectorAll("[data-registrar-contrib]").forEach(b=>b.onclick=()=>formContribuicao(null,b.dataset.registrarContrib));
+  document.querySelectorAll("[data-editar-contrib]").forEach(b=>b.onclick=()=>formContribuicao(b.dataset.editarContrib,null));
+}
+function formContribuicao(id, pastorId){
+  const c=id?dados.contribuicoes.find(x=>String(x.id)===String(id))
+    :{pastorId,referencia:refContrib,valor:Number(configLer("contribuicaoValor"))||"",data:hojeISO()};
+  if(!c) return;
+  const p=dados.pastores.find(x=>String(x.id)===String(c.pastorId));
+  janela(`<h2>${id?"Editar contribuição":"Registrar contribuição"}</h2>
+    <p class="dica">${esc(p?p.nome:(c.pastorNome||""))} — ao salvar, o valor entra também no caixa das ofertas, sem lançar duas vezes.</p>
+    <label>Mês da contribuição</label><input id="f-ref" type="month" value="${esc(String(c.referencia||"").slice(0,7))}">
+    <label>Valor (R$)</label><input id="f-valor" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(c.valor||"")}">
+    <label>Data em que pagou</label><input id="f-data" type="date" value="${esc(String(c.data||"").slice(0,10))}">
+    <label>Observações</label><input id="f-obs" value="${esc(c.obs||"")}" placeholder="Pix, dinheiro…">
+    ${botoesJanela("Salvar contribuição", !!id)}`);
+  ligarJanela(()=>{
+    const valor=parseFloat(String(campo("f-valor")).replace(",","."));
+    if(!valor||valor<=0){ aviso("Informe o valor."); return; }
+    const cid=id||uid(), ref=campo("f-ref")||refContrib, nome=p?p.nome:(c.pastorNome||"");
+    const v=Math.round(valor*100)/100, data=campo("f-data")||hojeISO();
+    salvarRegistro("contribuicoes",{id:cid,pastorId:c.pastorId,pastorNome:nome,referencia:ref,
+      valor:v,data,obs:campo("f-obs")});
+    salvarRegistro("financeiro",{id:"fin-"+cid,tipo:"entrada",valor:v,
+      descricao:"Contribuição de "+nome+" ("+refNome(ref)+")",categoria:"Contribuição dos pastores",
+      data,quem:eu.nome,origem:"contribuicao:"+cid});
+    refContrib=ref; fecharJanela(); desenhar(); aviso("Contribuição registrada ✓ Já está no caixa.");
+  },()=>{
+    apagarRegistro("contribuicoes",id);
+    if(dados.financeiro.some(m=>String(m.id)==="fin-"+id)) apagarRegistro("financeiro","fin-"+id);
+    fecharJanela(); desenhar(); aviso("Contribuição apagada, inclusive do caixa.");
+  });
+}
+
+/* ---------- Carteirinha digital ---------- */
+function meuPastor(){
+  return dados.pastores.find(p=>eu.pastorId&&String(p.id)===String(eu.pastorId))
+      || dados.pastores.find(p=>String(p.nome).toLowerCase()===String(eu.nome).toLowerCase()) || null;
+}
+function qrSVG(texto){
+  try{ const q=qrcode(0,"M"); q.addData(texto); q.make();
+    return q.createSvgTag({cellSize:4,margin:10,scalable:true}); }catch(e){ return ""; }
+}
+function carteirinhaHTML(p){
+  const cred=String(p.id).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10);
+  const qr=qrSVG("APEM — Associação dos Pastores Evangélicos de Mantena\nPastor: "+p.nome
+    +(p.igreja?"\nIgreja: "+p.igreja:"")+(p.cargo?"\nCargo na APEM: "+p.cargo:"")
+    +"\nCredencial: "+cred+"\napemmantena.com.br");
+  return `<div class="credencial">
+    <div class="cred-topo"><img src="${LOGO}" alt=""><div>
+      <b>APEM</b><span>Associação dos Pastores Evangélicos de Mantena</span></div></div>
+    <div class="cred-corpo">
+      ${p.foto?`<img class="cred-foto" src="${esc(p.foto)}" alt="">`:`<div class="iniciais" style="width:88px;height:88px;font-size:30px">${esc((p.nome||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase())}</div>`}
+      <div style="flex:1;min-width:0">
+        <h3>${esc(p.nome)}</h3>
+        <p>${esc(p.cargo||"Membro")}${p.igreja?"<br>"+esc(p.igreja):""}</p>
+        <p class="cred-num">Credencial ${esc(cred)} · ${new Date().getFullYear()}</p>
+      </div>
+      <div class="cred-qr">${qr}</div>
+    </div>
+    <p class="cred-pe">“Quão bom e quão suave é que os irmãos vivam em união.” — Salmos 133:1</p>
+  </div>`;
+}
+function telaCarteirinha(){
+  const mine=meuPastor();
+  const admin=eu.perfil==="admin";
+  $("#tela").innerHTML=`${cabecalho("Carteirinha","A sua credencial da APEM, na tela do celular. O QR code carrega o nome, a igreja e o número da credencial.")}
+    <div id="cred-area">${mine?carteirinhaHTML(mine)
+      :`<div class="vazio"><span class="i">🪪</span><p>O seu acesso ainda não está ligado a um cadastro de pastor.<br>${admin?"Ligue na aba Acessos, editando o seu acesso.":"Peça à diretoria pra ligar na aba Acessos."}</p></div>`}</div>
+    ${admin&&dados.pastores.length?`<p class="secao">Ver a carteirinha de um pastor</p>
+      <select id="cred-quem"><option value="">Escolha o pastor…</option>
+      ${pastoresOrdenados().map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join("")}</select>`:""}`;
+  ligarVoltar();
+  const sel=$("#cred-quem");
+  if(sel) sel.onchange=()=>{
+    const p=dados.pastores.find(x=>String(x.id)===sel.value);
+    if(p) $("#cred-area").innerHTML=carteirinhaHTML(p);
+  };
+}
+
 /* ---------- navegação e entrada ---------- */
 const TELAS=[
-  {id:"inicio",i:"🏠",n:"Início",f:telaInicio},
-  {id:"agenda",i:"📅",n:"Agenda",f:telaAgenda},
-  {id:"devocional",i:"📖",n:"Devocional",f:telaDevocional},
-  {id:"pastores",i:"🎂",n:"Pastores",f:telaPastores},
-  {id:"financeiro",i:"💰",n:"Ofertas",f:telaFinanceiro},
-  {id:"usuarios",i:"🔑",n:"Acessos",f:telaUsuarios,sóAdmin:true}
+  {id:"inicio",i:"🏠",n:"Início",f:telaInicio,aba:true},
+  {id:"agenda",i:"📅",n:"Agenda",f:telaAgenda,aba:true},
+  {id:"pastores",i:"🎂",n:"Pastores",f:telaPastores,aba:true},
+  {id:"financeiro",i:"💰",n:"Ofertas",f:telaFinanceiro,aba:true},
+  {id:"mais",i:"☰",n:"Mais",f:telaMais,aba:true},
+  {id:"devocional",f:telaDevocional},
+  {id:"comunicados",f:telaComunicados},
+  {id:"igrejas",f:telaIgrejas},
+  {id:"atas",f:telaAtas},
+  {id:"oracao",f:telaOracao},
+  {id:"contribuicoes",f:telaContribuicoes},
+  {id:"documentos",f:telaDocumentos},
+  {id:"carteirinha",f:telaCarteirinha},
+  {id:"usuarios",f:telaUsuarios,sóAdmin:true}
 ];
 function desenharAbas(){
-  $("#abas").innerHTML=TELAS.filter(t=>!t.sóAdmin||eu.perfil==="admin")
-    .map(t=>`<button data-tela="${t.id}" class="${telaAtual===t.id?"on":""}"><span class="i">${t.i}</span>${t.n}</button>`).join("");
+  const ativa=TELAS.some(t=>t.aba&&t.id===telaAtual)?telaAtual:"mais";
+  $("#abas").innerHTML=TELAS.filter(t=>t.aba)
+    .map(t=>`<button data-tela="${t.id}" class="${ativa===t.id?"on":""}"><span class="i">${t.i}</span>${t.n}</button>`).join("");
   document.querySelectorAll("#abas button").forEach(b=>b.onclick=()=>ir(b.dataset.tela));
 }
 function desenhar(){ desenharAbas(); (TELAS.find(t=>t.id===telaAtual)||TELAS[0]).f(); faixa(); }
@@ -700,7 +3605,7 @@ async function iniciar(){
   carregandoNomes=true;
   // Se ja ha nomes salvos neste aparelho, o login funciona na hora,
   // sem esperar a nuvem. A nuvem atualiza por tras.
-  try{ const c=guarda.ler("apem-cache"); if(c && !dados.usuarios.length){ dados=JSON.parse(c); normalizar(); aplicarDelecoes(); } }catch(e){}
+  try{ const c=guarda.ler("apem-cache"); if(c && !dados.usuarios.length){ dados=Object.assign(dadosVazios(),JSON.parse(c)); normalizar(); aplicarFila(); aplicarDelecoes(); } }catch(e){}
   const jaTinha = montarNomes();
   if(!jaTinha){
     $("#lg-entrar").textContent="Aguarde um instante…";
@@ -728,11 +3633,11 @@ $("#lg-entrar").onclick=()=>{
   eu=u; guarda.gravar("apem-quem",String(u.id));
   $("#login").classList.add("oculto"); $("#app").classList.remove("oculto");
   $("#quem").textContent=eu.nome+" · "+perfilNome(eu.perfil);
-  ir("inicio");
+  ir("inicio"); buscarOracao();
 };
 $("#lg-pin").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#lg-entrar").click(); });
 $("#bt-sair").onclick=()=>{ eu=null; $("#lg-pin").value=""; $("#app").classList.add("oculto"); $("#login").classList.remove("oculto"); };
-$("#bt-atualizar").onclick=async()=>{ await carregar(false); desenhar(); };
+$("#bt-atualizar").onclick=async()=>{ await carregar(false); _oracaoBuscadaEm=0; await buscarOracao(); desenhar(); };
 window.addEventListener("online",enviarFila);
 iniciar();
 </script>
