@@ -132,6 +132,34 @@ textarea.msg{min-height:190px;line-height:1.55}
 .escala{margin-top:10px;background:#eaf4f7;border-radius:12px;padding:12px 14px}
 .escala b{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#0d6178}
 .escala ol{margin:8px 0 0;padding-left:22px;line-height:1.65;font-size:15.5px}
+/* A escala precisa se mostrar sozinha pra quem monta a programação:
+   o Anderson fez uma programação e não viu a opção, porque ela morava
+   no fim de um formulário longo, fora da tela do celular, e o cartão
+   salvo não tinha rastro nenhum dela. */
+.passos{display:flex;gap:8px;margin:14px 0 2px}
+.passos span,.passos button{flex:1;text-align:center;border-radius:12px;padding:11px 8px;font-size:14.5px;font-weight:800}
+.passos span{background:#e3edf2;color:var(--suave)}
+.passos button{border:2px solid var(--teal);background:#eaf4f7;color:#0d6178}
+.passos button b{display:block;font-size:12.5px;font-weight:700;color:var(--suave);margin-top:2px}
+.esc-caixa{margin-top:22px;border:2px solid var(--teal);background:#f2f8fa;border-radius:18px;padding:16px;scroll-margin-top:12px}
+.esc-caixa h3{font-size:19px;color:var(--marinho)}
+.esc-caixa h3 .icone-linha{color:var(--teal);width:23px;height:23px;vertical-align:-5px}
+.esc-ajuda{color:var(--suave);font-size:15px;line-height:1.55;margin:8px 0 14px}
+.esc-ajuda b{color:var(--texto)}
+.esc-vazia{border:1.5px dashed #9dc3d1;background:#fff;border-radius:14px;padding:16px;text-align:center}
+.esc-vazia p{margin:0 0 6px;color:var(--suave);font-size:15px;line-height:1.5}
+.esc-atalhos{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+.esc-atalhos button{border:1.5px solid #b9d6e2;background:#fff;color:#0d6178;border-radius:999px;padding:9px 13px;font-size:14px;font-weight:800}
+.esc-atalhos button:active{background:var(--teal);color:#fff}
+.esc-rotulo{font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--suave);margin:14px 0 0}
+.esc-linha{background:#fff;border:1.5px solid var(--linha)}
+.esc-linha label{margin:10px 0 5px;font-size:12.5px}
+.esc-linha label span{text-transform:none;letter-spacing:0;font-weight:600}
+.esc-cab{display:flex;gap:8px;align-items:center}
+.esc-cab b{flex:1;font-size:15px;color:var(--marinho)}
+.esc-cab .mini{padding:8px 12px}
+.mini.da-escala{background:var(--marinho);color:#fff}
+.duas{display:flex;gap:10px}.duas>div{flex:1;min-width:0}
 .presenca{max-height:240px;overflow:auto;border:1.5px solid var(--linha);border-radius:12px;padding:10px 14px}
 label.check{display:flex;gap:10px;align-items:center;text-transform:none;font-size:16.5px;font-weight:600;color:var(--texto);margin:8px 0;letter-spacing:0}
 label.check input{width:22px;height:22px;flex:none}
@@ -2543,7 +2571,8 @@ telefone:`<path class="s" d="M6.6 4h3l1.4 4.6-2 1.8a12.6 12.6 0 0 0 4.6 4.6l1.8-
 pessoa:`<circle cx="12" cy="8.2" r="3.6"/><path class="s" d="M5.4 19.8c.8-3.4 3.3-5.1 6.6-5.1s5.8 1.7 6.6 5.1Z"/>`,
 fixado:`<path class="s" d="M14.5 3.5 20.5 9.5l-2.6.7-3.8 3.8.2 3.8-1.7 1.7-3.4-5-4.7 4.7-1.4-1.4 4.7-4.7-5-3.4 1.7-1.7 3.8.2 3.8-3.8Z"/>`,
 atualizar:`<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.5"/><path d="M19.8 3.6v3.8h-3.8"/>`,
-check:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="m8.4 12.4 2.5 2.5 4.7-5.2"/>`
+check:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="m8.4 12.4 2.5 2.5 4.7-5.2"/>`,
+escala:`<rect class="s" x="4.5" y="3" width="15" height="18" rx="2.6"/><circle class="a" cx="8.2" cy="8" r="1.5"/><circle class="a" cx="8.2" cy="12.4" r="1.5"/><circle class="a" cx="8.2" cy="16.8" r="1.5"/><path d="M11.6 8h4.8M11.6 12.4h4.8M11.6 16.8h4.8"/>`
 };
 function icoApp(n,cls){
   return `<svg class="icone-app ${cls||''}" viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="url(#apem-grad)"/><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M1.5 18A16.5 16.5 0 0 1 18 1.5h28A16.5 16.5 0 0 1 62.5 18c-10 6.5-20.5 9.5-30.5 9.5S11.5 24.5 1.5 18Z" fill="rgba(255,255,255,.10)"/><g transform="translate(11.8 12.8) scale(1.68)" fill="none" stroke="rgba(4,20,34,.35)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="g-sombra">${ICONES[n]||''}</g><g transform="translate(11.8 11.8) scale(1.68)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#fff" class="g">${ICONES[n]||''}</g></svg>`;
@@ -2570,7 +2599,11 @@ const CATEGORIAS_PADRAO = [
   {id:"cat-festa-evangelho",nome:"Festa do Dia do Evangelho",ordem:4},
   {id:"cat-cafe",nome:"Café de Pastores",ordem:5},
   {id:"cat-culto-conjunto",nome:"Culto Conjunto",ordem:6}];
-const PAPEIS_ESCALA = ["Direção do culto","Oração inicial","Leitura da Palavra","Louvor","Oferta","Pregação","Apelo","Santa Ceia","Recepção","Intercessão","Encerramento"];
+const PAPEIS_ESCALA = ["Direção do culto","Oração inicial","Leitura da Palavra","Louvor","Oferta","Pregação","Apelo","Santa Ceia","Recepção","Intercessão","Bênção final","Encerramento"];
+/* A ordem que quase toda programação segue. Um toque monta as partes
+   e o secretário só escolhe quem faz cada uma — dá pra tirar, mudar de
+   lugar e acrescentar o que faltar. */
+const ESCALA_COMUM = ["Direção do culto","Oração inicial","Louvor","Leitura da Palavra","Oferta","Pregação","Bênção final"];
 const CATEGORIAS_FIN = ["Oferta","Contribuição dos pastores","Doação","Evento","Despesa da associação","Ajuda social","Outro"];
 const CARGOS = ["Presidente","Vice-presidente","Secretário","Tesoureiro","Conselheiro","Membro"];
 const COLECOES_NOVAS = ["igrejas","atas","oracao","comunicados","documentos","contribuicoes","categorias","config"];
@@ -2620,9 +2653,14 @@ function pode(oque){
   if(!eu) return false;
   if(eu.perfil==="admin") return true;
   if(eu.perfil==="tesoureiro") return oque==="financeiro"||oque==="contribuicoes";
+  /* Quem monta as programações no dia a dia é o secretário, e antes só
+     administrador mexia na agenda — ou ele ficava de mãos amarradas,
+     ou recebia a chave de tudo, inclusive acessos e oração sigilosa.
+     Este perfil cuida da parte dele e não toca em dinheiro nem em acesso. */
+  if(eu.perfil==="secretario") return ["agenda","pastores","igrejas","atas","comunicados","documentos"].includes(oque);
   return false;
 }
-function perfilNome(p){ return {admin:"Administrador",tesoureiro:"Tesoureiro",pastor:"Pastor"}[p]||p; }
+function perfilNome(p){ return {admin:"Administrador",secretario:"Secretário",tesoureiro:"Tesoureiro",pastor:"Pastor"}[p]||p; }
 
 /* ---------------- nuvem ---------------- */
 function aplicarDelecoes(){
@@ -2773,12 +2811,23 @@ function cardEvento(e, comBotoes=true){
       ${e.descricao?`<p class="meta" style="color:var(--texto)">${esc(e.descricao)}</p>`:""}
       ${escalaHTML(e)}
       ${comBotoes?`<div class="linha-botoes">
+        ${botaoEscala(e)}
         <button class="mini zap" data-alerta="${esc(e.id)}">${ico("chat")} Mensagem pro grupo</button>
         ${pode("agenda")?`<button class="mini" data-editar-evento="${esc(e.id)}">${ico("lapis")} Editar</button>`:""}
       </div>`:""}
     </div></div>`;
 }
 function escalaDe(e){ return jsonDe(e&&e.escala,[]); }
+/* Toda programação salva mostra a escala na cara, montada ou não.
+   Antes, programação sem escala não tinha rastro nenhum dela: quem
+   quisesse escalar depois precisava adivinhar que era dentro de Editar. */
+function botaoEscala(e){
+  const esc_=escalaDe(e), n=esc_.length, gente=esc_.filter(x=>x.nome).length;
+  if(!n && !pode("agenda")) return "";
+  const conta = gente ? gente+(gente===1?" pessoa":" pessoas") : n+(n===1?" parte":" partes");
+  return `<button class="mini da-escala" data-escala-evento="${esc(e.id)}">${ico("escala")} ${
+    n?"Ver escala · "+conta:"Montar escala"}</button>`;
+}
 function escalaHTML(e){
   const esc_ = escalaDe(e); if(!esc_.length) return "";
   return `<div class="escala"><b>Escala — como vai ocorrer</b><ol>${
@@ -2788,6 +2837,7 @@ function escalaHTML(e){
 function ligarEventos(){
   document.querySelectorAll("[data-alerta]").forEach(b=>b.onclick=()=>mostrarAlerta(b.dataset.alerta));
   document.querySelectorAll("[data-editar-evento]").forEach(b=>b.onclick=()=>formEvento(b.dataset.editarEvento));
+  document.querySelectorAll("[data-escala-evento]").forEach(b=>b.onclick=()=>formEscala(b.dataset.escalaEvento));
 }
 
 /* ---------- Início ---------- */
@@ -2873,66 +2923,143 @@ function telaAgenda(){
   const n=$("#bt-novo"); if(n) n.onclick=()=>formEvento(null);
   ligarEventos();
 }
-function formEvento(id){
-  const e=id?dados.agenda.find(x=>String(x.id)===String(id)):{data:diaSel,categoria:categoriasLista()[0].nome};
-  if(!e) return;
-  let escala=escalaDe(e).map(x=>({...x}));
-  const nomes=categoriasLista().map(c=>c.nome);
-  if(e.categoria && !nomes.includes(e.categoria)) nomes.push(e.categoria);
-  janela(`<h2>${id?"Editar programação":"Nova programação"}</h2>
-    <label>O que vai acontecer</label><input id="f-titulo" value="${esc(e.titulo||"")}" placeholder="Ex.: Vigília de janeiro">
-    <label>Tipo</label>
-    <div class="linha-cat"><select id="f-cat" style="flex:1">${opcoes(nomes,e.categoria)}</select>
-      ${pode("agenda")?'<button class="mini" id="bt-categorias">Editar lista</button>':""}</div>
-    <label>Data</label><input id="f-data" type="date" value="${esc(String(e.data||"").slice(0,10))}">
-    <label>Horário</label><input id="f-horario" type="time" value="${esc(e.horario||"")}">
-    <label>Local</label><input id="f-local" value="${esc(e.local||"")}" placeholder="Igreja, endereço…">
-    <label>Responsável</label><input id="f-resp" value="${esc(e.responsavel||"")}" list="lista-pastores" placeholder="Quem está à frente">
-    <datalist id="lista-pastores">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
-    <datalist id="lista-papeis">${PAPEIS_ESCALA.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
-    <label>Detalhes</label><textarea id="f-desc" rows="3" placeholder="Pauta, o que levar, observações…">${esc(e.descricao||"")}</textarea>
-    <label>Escala — como vai ocorrer, na ordem</label>
-    <p class="dica" style="margin-bottom:10px">Quem prega, quem ministra o louvor, quem recebe. A ordem daqui é a ordem do culto.</p>
+/* A caixa da escala, uma só, usada nos dois lugares: no formulário da
+   programação e na janela que abre direto do cartão. Escrita pra quem
+   usa pela primeira vez, sem ninguém do lado: a tela mesma explica. */
+function caixaEscalaHTML(){
+  return `<div class="esc-caixa" id="caixa-escala">
+    <h3>${ico("escala")} Escala da programação</h3>
+    <p class="esc-ajuda">Aqui você diz <b>quem faz cada parte</b>, na ordem em que vai
+      acontecer: quem dirige, quem ministra o louvor, quem prega. A escala aparece
+      na agenda e <b>vai junto na mensagem pronta pro grupo</b>, então ninguém precisa
+      ser avisado à parte. Se ainda não souber todos os nomes, salve assim mesmo e
+      complete depois pelo botão da programação.</p>
     <div id="escala-linhas"></div>
-    <button class="btn claro" id="esc-add" style="margin-top:4px">＋ Acrescentar na escala</button>
-    ${botoesJanela("Salvar na agenda", !!id)}`);
-  const lerEscala=()=>{
+    <p class="esc-rotulo">Acrescentar uma parte</p>
+    <div class="esc-atalhos">${ESCALA_COMUM.map(x=>`<button data-esc-papel="${esc(x)}">＋ ${esc(x)}</button>`).join("")}</div>
+    <button class="btn claro" id="esc-add" style="margin-top:12px">＋ Outra parte (escrevo a função)</button>
+    <datalist id="lista-papeis">${PAPEIS_ESCALA.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <datalist id="lista-pastores-esc">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
+  </div>`;
+}
+function ligarCaixaEscala(inicial){
+  let escala=(inicial||[]).map(x=>({...x}));
+  const ler=()=>{
     escala=[...document.querySelectorAll(".esc-linha")].map(l=>({
       papel:l.querySelector(".esc-papel").value.trim(),
       nome:l.querySelector(".esc-nome").value.trim(),
       obs:l.querySelector(".esc-obs").value.trim()})).filter(x=>x.papel||x.nome);
+    return escala;
   };
-  const desenhaEscala=()=>{
+  const desenha=()=>{
     $("#escala-linhas").innerHTML=escala.length?escala.map((x,i)=>`<div class="esc-linha">
-      <div class="linha-cat"><span class="esc-num">${i+1}</span>
-        <input class="esc-papel" value="${esc(x.papel||"")}" list="lista-papeis" placeholder="Ex.: Pregação">
-        <button class="mini" data-esc-sobe="${i}" title="Subir">↑</button>
-        <button class="mini" data-esc-desce="${i}" title="Descer">↓</button>
-        <button class="mini perigo" data-esc-tira="${i}">✕</button></div>
-      <div class="linha-cat"><input class="esc-nome" value="${esc(x.nome||"")}" list="lista-pastores" placeholder="Quem vai fazer">
-        <input class="esc-obs" value="${esc(x.obs||"")}" placeholder="Obs. (tempo, hino…)"></div>
+      <div class="esc-cab"><span class="esc-num">${i+1}</span><b>Parte ${i+1}</b>
+        <button class="mini" data-esc-sobe="${i}" title="Fazer esta parte antes" aria-label="Mover pra cima">↑</button>
+        <button class="mini" data-esc-desce="${i}" title="Fazer esta parte depois" aria-label="Mover pra baixo">↓</button>
+        <button class="mini perigo" data-esc-tira="${i}" title="Tirar esta parte" aria-label="Tirar esta parte">✕</button></div>
+      <label>Função</label>
+      <input class="esc-papel" value="${esc(x.papel||"")}" list="lista-papeis" placeholder="Ex.: Pregação">
+      <label>Quem vai fazer</label>
+      <input class="esc-nome" value="${esc(x.nome||"")}" list="lista-pastores-esc" placeholder="Comece a escrever o nome do pastor">
+      <label>Observação <span>(se precisar — tempo, hino, texto…)</span></label>
+      <input class="esc-obs" value="${esc(x.obs||"")}" placeholder="Ex.: 20 minutos">
       </div>`).join("")
-      :'<p class="meta" style="margin:0 0 10px">Nenhuma escala ainda nesta programação.</p>';
-    document.querySelectorAll("[data-esc-tira]").forEach(b=>b.onclick=()=>{ lerEscala(); escala.splice(Number(b.dataset.escTira),1); desenhaEscala(); });
-    document.querySelectorAll("[data-esc-sobe]").forEach(b=>b.onclick=()=>{ lerEscala(); const i=Number(b.dataset.escSobe);
-      if(i>0){ [escala[i-1],escala[i]]=[escala[i],escala[i-1]]; } desenhaEscala(); });
-    document.querySelectorAll("[data-esc-desce]").forEach(b=>b.onclick=()=>{ lerEscala(); const i=Number(b.dataset.escDesce);
-      if(i<escala.length-1){ [escala[i+1],escala[i]]=[escala[i],escala[i+1]]; } desenhaEscala(); });
+      :`<div class="esc-vazia"><p><b>Nenhuma parte ainda.</b></p>
+        <p>O jeito mais rápido é começar pela ordem que quase toda programação segue.
+        Depois é só escolher quem faz cada parte, tirar o que não tiver e mudar a ordem nas setas.</p>
+        <button class="btn" id="esc-comum" style="margin-top:10px">Montar com a ordem comum</button></div>`;
+    const conta=$("#esc-conta");
+    if(conta) conta.textContent=escala.length
+      ? escala.length+(escala.length===1?" parte montada":" partes montadas")
+      : "ainda sem escala";
+    const comum=$("#esc-comum");
+    if(comum) comum.onclick=()=>{ escala=ESCALA_COMUM.map(papel=>({papel,nome:"",obs:""})); desenha();
+      const l=document.querySelector(".esc-nome"); if(l){ l.focus(); l.scrollIntoView({block:"center"}); } };
+    document.querySelectorAll("[data-esc-tira]").forEach(b=>b.onclick=()=>{ ler(); escala.splice(Number(b.dataset.escTira),1); desenha(); });
+    document.querySelectorAll("[data-esc-sobe]").forEach(b=>b.onclick=()=>{ ler(); const i=Number(b.dataset.escSobe);
+      if(i>0){ [escala[i-1],escala[i]]=[escala[i],escala[i-1]]; } desenha(); });
+    document.querySelectorAll("[data-esc-desce]").forEach(b=>b.onclick=()=>{ ler(); const i=Number(b.dataset.escDesce);
+      if(i<escala.length-1){ [escala[i+1],escala[i]]=[escala[i],escala[i+1]]; } desenha(); });
   };
-  desenhaEscala();
-  $("#esc-add").onclick=()=>{ lerEscala(); escala.push({papel:"",nome:"",obs:""}); desenhaEscala();
-    const l=document.querySelectorAll(".esc-papel"); if(l.length) l[l.length-1].focus(); };
+  desenha();
+  const acrescenta=(papel)=>{
+    ler(); escala.push({papel:papel||"",nome:"",obs:""}); desenha();
+    const linhas=document.querySelectorAll(".esc-linha");
+    const ultima=linhas[linhas.length-1];
+    if(ultima){ const campo=ultima.querySelector(papel?".esc-nome":".esc-papel");
+      campo.focus(); ultima.scrollIntoView({block:"center"}); }
+  };
+  $("#esc-add").onclick=()=>acrescenta("");
+  document.querySelectorAll("[data-esc-papel]").forEach(b=>b.onclick=()=>acrescenta(b.dataset.escPapel));
+  return ler;
+}
+/* A janela da escala de uma programação que já existe, aberta direto do
+   cartão. É o caminho do secretário no dia a dia: a programação entra na
+   agenda com antecedência e a escala se fecha perto do dia, sem precisar
+   reabrir o formulário inteiro pra caçar onde ela mora. */
+function formEscala(id){
+  const e=dados.agenda.find(x=>String(x.id)===String(id)); if(!e) return;
+  const cabecalho=`<h2>${ico("escala")} Escala da programação</h2>
+    <p class="dica" style="margin-bottom:6px"><b style="color:var(--texto)">${esc(e.titulo)}</b><br>
+    ${esc(porExtenso(e.data))}${e.horario?" às "+esc(e.horario):""}${e.local?" · "+esc(e.local):""}</p>`;
+  if(!pode("agenda")){
+    janela(cabecalho+(escalaHTML(e)||'<div class="vazio"><p>A escala desta programação ainda não foi montada.</p></div>')+
+      '<button class="btn claro" id="j-cancelar">Fechar</button>');
+    $("#j-cancelar").onclick=fecharJanela; return;
+  }
+  janela(cabecalho+caixaEscalaHTML()+
+    '<button class="btn" id="j-salvar">Salvar a escala</button><button class="btn claro" id="j-cancelar">Cancelar</button>');
+  const lerEscala=ligarCaixaEscala(escalaDe(e));
+  $("#j-cancelar").onclick=fecharJanela;
+  $("#j-salvar").onclick=()=>{
+    const escala=lerEscala();
+    /* Só a escala muda; o resto da programação volta como estava, no
+       mesmo formato que a nuvem já guarda. */
+    salvarRegistro("agenda",{...e,escala:escala.length?JSON.stringify(escala):""});
+    fecharJanela(); desenhar();
+    aviso(escala.length?"Escala salva ✓ Ela já vai na mensagem pro grupo.":"Escala limpa.");
+  };
+}
+function formEvento(id){
+  const e=id?dados.agenda.find(x=>String(x.id)===String(id)):{data:diaSel,categoria:categoriasLista()[0].nome};
+  if(!e) return;
+  const nomes=categoriasLista().map(c=>c.nome);
+  if(e.categoria && !nomes.includes(e.categoria)) nomes.push(e.categoria);
+  /* Os dois passos aparecem já na primeira tela, e o segundo é um botão:
+     quem nunca usou enxerga que a escala existe antes de preencher
+     qualquer coisa, em vez de descobrir no fim de uma rolagem. */
+  janela(`<h2>${id?"Editar programação":"Nova programação"}</h2>
+    <div class="passos"><span>1 · A programação</span>
+      <button id="ir-escala">2 · Escala — quem faz o quê<b id="esc-conta"></b></button></div>
+    <label>O que vai acontecer</label><input id="f-titulo" value="${esc(e.titulo||"")}" placeholder="Ex.: Vigília de janeiro">
+    <label>Tipo</label>
+    <div class="linha-cat"><select id="f-cat" style="flex:1">${opcoes(nomes,e.categoria)}</select>
+      ${pode("agenda")?'<button class="mini" id="bt-categorias">Editar lista</button>':""}</div>
+    <div class="duas">
+      <div><label>Data</label><input id="f-data" type="date" value="${esc(String(e.data||"").slice(0,10))}"></div>
+      <div><label>Horário</label><input id="f-horario" type="time" value="${esc(e.horario||"")}"></div>
+    </div>
+    <label>Local</label><input id="f-local" value="${esc(e.local||"")}" placeholder="Igreja, endereço…">
+    <label>Responsável</label><input id="f-resp" value="${esc(e.responsavel||"")}" list="lista-pastores" placeholder="Quem está à frente">
+    <datalist id="lista-pastores">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
+    ${caixaEscalaHTML()}
+    <label>Detalhes</label><textarea id="f-desc" rows="3" placeholder="Pauta, o que levar, observações…">${esc(e.descricao||"")}</textarea>
+    ${botoesJanela("Salvar na agenda", !!id)}`);
+  const lerEscala=ligarCaixaEscala(escalaDe(e));
+  $("#ir-escala").onclick=()=>$("#caixa-escala").scrollIntoView({behavior:"smooth",block:"start"});
   const bc=$("#bt-categorias");
   if(bc) bc.onclick=()=>formCategorias(()=>formEvento(id));
   ligarJanela(()=>{
     const titulo=campo("f-titulo"), data=campo("f-data");
-    if(!titulo||!data){ aviso("Falta o nome ou a data da programação."); return; }
-    lerEscala();
+    if(!titulo||!data){ aviso("Falta o nome ou a data da programação.");
+      $("#janela").scrollTop=0; return; }
+    const escala=lerEscala();
     salvarRegistro("agenda",{id:id||uid(),titulo,categoria:campo("f-cat"),data,horario:campo("f-horario"),
       local:campo("f-local"),responsavel:campo("f-resp"),descricao:campo("f-desc"),
       escala:escala.length?JSON.stringify(escala):""});
     diaSel=data; const d=dataDe(data); if(d) mesVisto=new Date(d.getFullYear(),d.getMonth(),1);
-    fecharJanela(); desenhar(); aviso("Programação salva ✓");
+    fecharJanela(); desenhar();
+    aviso(escala.length?"Programação salva, com a escala ✓":"Programação salva ✓ A escala dá pra montar depois, no botão dela.");
   },()=>{ apagarRegistro("agenda",id); fecharJanela(); desenhar(); aviso("Programação apagada."); });
 }
 function mensagemAlerta(e){
@@ -3135,6 +3262,7 @@ function telaUsuarios(){
     <div class="card"><h3 style="margin-bottom:6px">O que cada um pode fazer</h3>
       <p class="meta" style="color:var(--texto);line-height:1.7">
       <b>Administrador</b> — vê e edita tudo, inclusive os acessos.<br>
+      <b>Secretário</b> — cuida da agenda e das escalas, dos pastores, das igrejas, das atas, dos comunicados e dos documentos. Não mexe em dinheiro nem em acesso.<br>
       <b>Tesoureiro</b> — lança as ofertas e vê o resto.<br>
       <b>Pastor</b> — vê agenda, devocional, aniversariantes e o caixa, pede oração e tem a carteirinha dele.<br>
       Pedido de oração é sigiloso: só o administrador e quem pediu enxergam.</p></div>
@@ -3150,6 +3278,7 @@ function formUsuario(id){
     <label>Senha de números (PIN)</label><input id="f-pin" inputmode="numeric" value="${esc(u.pin||"")}" placeholder="Ex.: 2027">
     <label>Perfil</label><select id="f-perfil">
       <option value="pastor" ${u.perfil==="pastor"?"selected":""}>Pastor — só vê</option>
+      <option value="secretario" ${u.perfil==="secretario"?"selected":""}>Secretário — agenda, escalas, atas e cadastros</option>
       <option value="tesoureiro" ${u.perfil==="tesoureiro"?"selected":""}>Tesoureiro — lança as ofertas</option>
       <option value="admin" ${u.perfil==="admin"?"selected":""}>Administrador — edita tudo</option>
     </select>
