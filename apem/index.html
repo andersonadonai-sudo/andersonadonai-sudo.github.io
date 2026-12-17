@@ -22,7 +22,7 @@ h1,h2,h3{margin:0}
 .oculto{display:none!important}
 
 /* ---------- Login ---------- */
-#login{min-height:100dvh;background:linear-gradient(180deg,#081a2e,#0b2239 55%,#0e3352);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;color:#fff}
+#login{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#081a2e,#0b2239 55%,#0e3352);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;color:#fff}
 #login .logo{width:190px;height:190px;border-radius:50%;object-fit:cover;box-shadow:0 14px 44px rgba(0,0,0,.45)}
 #login h1{font-size:24px;text-align:center;margin-top:20px;line-height:1.3}
 #login .sub{color:#9fc6d6;text-align:center;margin:6px 0 26px;font-size:15px}
@@ -120,7 +120,7 @@ p.dica{color:var(--suave);margin:0 0 16px;font-size:15px}
 
 /* ---------- Janela (formulário) ---------- */
 #fundo-janela{position:fixed;inset:0;background:rgba(8,26,46,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
-#janela{background:#fff;width:100%;max-width:640px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+#janela{background:#fff;width:100%;max-width:640px;max-height:94vh;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
 #janela h2{font-size:21px;margin-bottom:4px}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:var(--marinho);color:#fff;padding:14px 20px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 textarea.msg{min-height:190px;line-height:1.55}
@@ -138,8 +138,9 @@ textarea.msg{min-height:190px;line-height:1.55}
     <select id="lg-nome"><option>Carregando…</option></select>
     <label for="lg-pin">Sua senha (PIN)</label>
     <input id="lg-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
-    <button class="btn" id="lg-entrar">Entrar</button>
-    <p class="erro" id="lg-erro"></p>
+    <button class="btn" id="lg-entrar">Aguarde um instante…</button>
+    <p class="erro" id="lg-erro" style="color:var(--suave)">Buscando os nomes na nuvem. Isso pode levar alguns segundos.</p>
+    <button class="btn claro oculto" id="lg-tentar">↻ Tentar de novo</button>
   </div>
 </div>
 
@@ -178,7 +179,17 @@ let telaAtual = "inicio";
 let agendaModo = "calendario";
 let mesVisto = new Date(); mesVisto.setDate(1);
 let diaSel = hojeISO();
-let fila = JSON.parse(localStorage.getItem("apem-fila")||"[]");
+/* Armazenamento que NUNCA derruba o sistema. Navegador dentro de
+   aplicativo e Safari em modo privado podem bloquear o localStorage,
+   e uma leitura dele na largada matava o script inteiro: a tela
+   aparecia, mas o botao Entrar nao fazia nada. */
+const _mem = {};
+const guarda = {
+  ler(k){ try{ const v=localStorage.getItem(k); return v===null?(_mem[k]||null):v; }catch(e){ return _mem[k]||null; } },
+  gravar(k,v){ _mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+};
+let fila = [];
+try{ fila = JSON.parse(guarda.ler("apem-fila")||"[]"); }catch(e){ fila=[]; }
 
 /* ---------------- utilidades ---------------- */
 const $ = s => document.querySelector(s);
@@ -186,7 +197,7 @@ function hojeISO(){ const d=new Date(); return iso(d); }
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function dataDe(s){ if(!s) return null; const p=String(s).slice(0,10).split("-").map(Number); if(p.length<3||!p[0]) return null; return new Date(p[0],p[1]-1,p[2]); }
 function uid(){ return Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); }
-function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function esc(s){ return String(s===null||s===undefined?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 function porExtenso(s){ const d=dataDe(s); if(!d) return ""; return DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]+" de "+d.getFullYear(); }
@@ -204,7 +215,7 @@ function perfilNome(p){ return {admin:"Administrador",tesoureiro:"Tesoureiro",pa
 /* ---------------- nuvem ---------------- */
 function aplicarDelecoes(){
   const mortos = {};
-  (dados.delecoes||[]).forEach(d=>{ (mortos[d.colecao] ||= new Set()).add(String(d.alvo)); });
+  (dados.delecoes||[]).forEach(d=>{ if(!mortos[d.colecao]) mortos[d.colecao]=new Set(); mortos[d.colecao].add(String(d.alvo)); });
   COLECOES.forEach(c=>{ if(mortos[c]) dados[c]=(dados[c]||[]).filter(r=>!mortos[c].has(String(r.id))); });
 }
 function normalizar(){
@@ -215,17 +226,24 @@ function normalizar(){
     if(r.horario){ const m=String(r.horario).match(/T(\d{2}:\d{2})/); r.horario=m?m[1]:String(r.horario).slice(0,5); }
   }); });
 }
+async function buscarComPrazo(url, opcoes, ms){
+  // Sem prazo, uma nuvem lenta deixava a tela em "Carregando..." pra sempre.
+  if(typeof AbortController==="undefined") return fetch(url, opcoes);
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(), ms||15000);
+  try{ return await fetch(url, Object.assign({}, opcoes||{}, {signal:c.signal})); }
+  finally{ clearTimeout(t); }
+}
 async function carregar(silencioso){
   try{
-    const r = await fetch(SCRIPT_URL, {cache:"no-store"});
+    const r = await buscarComPrazo(SCRIPT_URL, {cache:"no-store"}, 15000);
     const j = await r.json();
     if(!j.ok) throw new Error(j.erro||"resposta ruim");
     dados = j; normalizar(); aplicarDelecoes();
-    localStorage.setItem("apem-cache", JSON.stringify(dados));
+    guarda.gravar("apem-cache", JSON.stringify(dados));
     if(!silencioso) aviso("Atualizado ✓");
     return true;
   }catch(e){
-    const c = localStorage.getItem("apem-cache");
+    const c = guarda.ler("apem-cache");
     if(c){ dados = JSON.parse(c); normalizar(); aplicarDelecoes(); }
     if(!silencioso) aviso("Sem internet agora. Mostrando o que já estava salvo aqui.");
     return false;
@@ -233,7 +251,7 @@ async function carregar(silencioso){
 }
 function enfileirar(pacote){
   fila.push(pacote);
-  localStorage.setItem("apem-fila", JSON.stringify(fila));
+  guarda.gravar("apem-fila", JSON.stringify(fila));
   faixa(); enviarFila();
 }
 let enviando=false;
@@ -242,10 +260,10 @@ async function enviarFila(){
   enviando=true;
   while(fila.length){
     try{
-      const r = await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(fila[0])});
+      const r = await buscarComPrazo(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(fila[0])},20000);
       const j = await r.json();
       if(!j.ok) throw new Error(j.erro||"");
-      fila.shift(); localStorage.setItem("apem-fila", JSON.stringify(fila));
+      fila.shift(); guarda.gravar("apem-fila", JSON.stringify(fila));
     }catch(e){ break; }
   }
   enviando=false; faixa();
@@ -259,14 +277,14 @@ function salvarRegistro(colecao, reg){
   reg.atualizado = new Date().toISOString();
   const i = dados[colecao].findIndex(r=>String(r.id)===String(reg.id));
   if(i>=0) dados[colecao][i]=reg; else dados[colecao].push(reg);
-  localStorage.setItem("apem-cache", JSON.stringify(dados));
+  guarda.gravar("apem-cache", JSON.stringify(dados));
   enfileirar({[colecao]:[reg]});
 }
 function apagarRegistro(colecao, id){
   dados[colecao] = dados[colecao].filter(r=>String(r.id)!==String(id));
   const d = {id:uid(), colecao, alvo:id, quando:new Date().toISOString()};
   dados.delecoes.push(d);
-  localStorage.setItem("apem-cache", JSON.stringify(dados));
+  guarda.gravar("apem-cache", JSON.stringify(dados));
   enfileirar({delecoes:[d]});
 }
 
@@ -663,26 +681,51 @@ function desenharAbas(){
 function desenhar(){ desenharAbas(); (TELAS.find(t=>t.id===telaAtual)||TELAS[0]).f(); faixa(); }
 function ir(t){ telaAtual=t; desenhar(); window.scrollTo(0,0); }
 
-async function iniciar(){
-  $("#logo-login").src=LOGO; $("#logo-topo").src=LOGO;
-  await carregar(true);
+function montarNomes(){
   const sel=$("#lg-nome");
-  if(!dados.usuarios.length){
-    sel.innerHTML="<option value=''>Sem conexão com a nuvem</option>";
-    $("#lg-erro").textContent="Não consegui falar com a nuvem agora. Confira a internet e recarregue a página.";
-    return;
-  }
+  if(!dados.usuarios.length) return false;
   sel.innerHTML=[...dados.usuarios].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"))
     .map(u=>`<option value="${esc(u.id)}">${esc(u.nome)}</option>`).join("");
-  const salvo=localStorage.getItem("apem-quem");
+  const salvo=guarda.ler("apem-quem");
   if(salvo && dados.usuarios.some(u=>String(u.id)===salvo)) sel.value=salvo;
-  enviarFila();
+  $("#lg-entrar").textContent="Entrar";
+  $("#lg-erro").textContent=""; $("#lg-erro").style.color="";
+  $("#lg-tentar").classList.add("oculto");
+  return true;
 }
+let carregandoNomes=false;
+async function iniciar(){
+  $("#logo-login").src=LOGO; $("#logo-topo").src=LOGO;
+  if(carregandoNomes) return;
+  carregandoNomes=true;
+  // Se ja ha nomes salvos neste aparelho, o login funciona na hora,
+  // sem esperar a nuvem. A nuvem atualiza por tras.
+  try{ const c=guarda.ler("apem-cache"); if(c && !dados.usuarios.length){ dados=JSON.parse(c); normalizar(); aplicarDelecoes(); } }catch(e){}
+  const jaTinha = montarNomes();
+  if(!jaTinha){
+    $("#lg-entrar").textContent="Aguarde um instante…";
+    $("#lg-erro").style.color="var(--suave)";
+    $("#lg-erro").textContent="Buscando os nomes na nuvem. Isso pode levar alguns segundos.";
+  }
+  let ok=false;
+  for(let tentativa=1; tentativa<=2 && !ok; tentativa++){
+    ok = await carregar(true);
+    if(!ok && tentativa===1 && !jaTinha) $("#lg-erro").textContent="A nuvem demorou. Tentando de novo…";
+  }
+  carregandoNomes=false;
+  if(montarNomes()){ enviarFila(); return; }
+  $("#lg-nome").innerHTML="<option value=''>Não consegui carregar os nomes</option>";
+  $("#lg-entrar").textContent="Entrar";
+  $("#lg-erro").style.color="";
+  $("#lg-erro").textContent="Não consegui falar com a nuvem agora. Confira a internet do celular e toque em Tentar de novo.";
+  $("#lg-tentar").classList.remove("oculto");
+}
+$("#lg-tentar").onclick=()=>iniciar();
 $("#lg-entrar").onclick=()=>{
   const u=dados.usuarios.find(x=>String(x.id)===$("#lg-nome").value);
-  if(!u){ $("#lg-erro").textContent="Escolha o seu nome."; return; }
+  if(!u){ $("#lg-erro").style.color=""; $("#lg-erro").textContent=carregandoNomes?"Ainda estou buscando os nomes na nuvem. Só um instante.":"Os nomes não carregaram. Toque em Tentar de novo."; if(!carregandoNomes) $("#lg-tentar").classList.remove("oculto"); return; }
   if(String(u.pin)!==$("#lg-pin").value.trim()){ $("#lg-erro").textContent="Senha incorreta. Tente de novo."; return; }
-  eu=u; localStorage.setItem("apem-quem",String(u.id));
+  eu=u; guarda.gravar("apem-quem",String(u.id));
   $("#login").classList.add("oculto"); $("#app").classList.remove("oculto");
   $("#quem").textContent=eu.nome+" · "+perfilNome(eu.perfil);
   ir("inicio");
