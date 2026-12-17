@@ -284,7 +284,7 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
     <div class="numeros">
       <div><b>1959</b><span>Ano de fundação</span></div>
       <div><b>67 anos</b><span>De caminhada</span></div>
-      <div><b id="n-igrejas">12</b><span id="r-igrejas">Edições da Festa da Paz</span></div>
+      <div><b id="n-igrejas">2026</b><span id="r-igrejas">Nova diretoria</span></div>
       <div><b id="n-pastores">Semanal</b><span id="r-pastores">Reunião dos pastores</span></div>
     </div>
   </div>
@@ -308,7 +308,7 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
         <div class="pilar"><span class="n">02</span><div><h3>Cuidado com o pastor</h3>
           <p>Aconselhamento, intercessão sigilosa e apoio nas horas difíceis. Cada igreja que entra sente que chegou em casa.</p></div></div>
         <div class="pilar"><span class="n">03</span><div><h3>A cidade alcançada</h3>
-          <p>Vigílias, Aviva Mantena e a Festa da Paz: as igrejas juntas servindo Mantena, e não cada uma no seu canto.</p></div></div>
+          <p>Vigílias, Aviva Mantena e a Leitura Bíblica na Praça: as igrejas juntas servindo Mantena, e não cada uma no seu canto.</p></div></div>
       </div>
     </div>
     <figure class="moldura">
@@ -350,9 +350,9 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
       <div class="cartao"><div class="icone">✚</div><h3>Cultos conjuntos</h3>
         <p>As igrejas da cidade adorando no mesmo lugar, com escala compartilhada entre os pastores.</p></div>
       <div class="cartao"><div class="icone">☀</div><h3>Aviva Mantena</h3>
-        <p>O clamor público por avivamento, que leva pra rua a frase que roda na vida dos nossos pastores.</p></div>
-      <div class="cartao"><div class="icone">✿</div><h3>Festa da Paz</h3>
-        <p>A festa anual da cidade no Dia do Evangelho, realizada com a Prefeitura e já na sua 12ª edição.</p></div>
+        <p>A festa da associação hoje: o clamor público por avivamento, que leva pra rua a frase que roda na vida dos nossos pastores.</p></div>
+      <div class="cartao"><div class="icone">✿</div><h3>Leitura Bíblica na Praça</h3>
+        <p>A Palavra lida em praça pública, com escala de pastores e as igrejas da cidade se revezando diante de Mantena.</p></div>
     </div>
     <div id="proximas"></div>
   </div>
@@ -389,7 +389,7 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
   <div class="dentro">
     <p class="rotulo" style="color:var(--ouro2)">Momentos</p>
     <h2>A vida da associação, em fotos e vídeos</h2>
-    <p class="entrada">O acervo está só começando a chegar aqui: fotos dos encontros, trechos das festas e
+    <p class="entrada">O acervo está só começando a chegar aqui: fotos dos encontros, trechos do Aviva Mantena e
       dos cultos conjuntos, e os históricos das igrejas de Mantena entram por esta mesma galeria.</p>
     <div class="galeria" id="galeria"></div>
   </div>
@@ -400,15 +400,15 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
     <p class="rotulo" style="color:var(--ouro2)">Juventude</p>
     <h2>A próxima geração de Mantena <em>já está orando junto</em></h2>
     <p class="entrada">Quem fundou a APEM em 1959 era jovem no ministério. Hoje, os jovens das nossas
-      igrejas servem nas vigílias, cantam no Aviva Mantena, leem a Bíblia na praça e enchem a Festa da Paz.
+      igrejas servem nas vigílias, cantam no Aviva Mantena, leem a Bíblia na praça e servem nos cultos conjuntos.
       Este espaço é deles — e vai crescer com as fotos, os vídeos e os encontros da juventude.</p>
     <div class="grade">
       <div class="cartao"><div class="icone">☾</div><h3>Nas vigílias</h3>
         <p>É de madrugada que muita gente nova descobriu o que é buscar a Deus de verdade, ao lado dos pastores da cidade.</p></div>
       <div class="cartao"><div class="icone">☀</div><h3>No Aviva Mantena</h3>
         <p>Louvor, mídia, recepção, rua. O clamor por avivamento tem o rosto da juventude das igrejas.</p></div>
-      <div class="cartao"><div class="icone">✦</div><h3>Na praça e na festa</h3>
-        <p>Da Leitura Bíblica na Praça à Festa da Paz, jovem de igreja em Mantena não assiste: ele serve.</p></div>
+      <div class="cartao"><div class="icone">✦</div><h3>Na praça e nos cultos</h3>
+        <p>Da Leitura Bíblica na Praça aos cultos conjuntos, jovem de igreja em Mantena não assiste: ele serve.</p></div>
     </div>
     <div id="jovens-eventos"></div>
     <div style="margin-top:44px;display:flex;gap:14px;flex-wrap:wrap;position:relative">
@@ -535,8 +535,10 @@ const MARCOS=[
   texto:"Depois de décadas de caminhada, a APEM se regulariza, com registro em cartório e CNPJ. A comunhão continuou a mesma; a instituição ganhou papel."},
  {ano:"2020",titulo:"A Palavra lida na praça",
   texto:"Em plena pandemia, os pastores montaram tenda na praça e leram a Bíblia em público, de máscara e com escala impressa. A cidade ouviu a Palavra quando mais precisava."},
- {ano:"Hoje",titulo:"Festa da Paz, Aviva Mantena e conselhos da cidade",
-  texto:"A Festa da Paz, feita com a Prefeitura, já chegou à 12ª edição. A APEM também indica representantes ao Conselho Municipal de Saúde — pastor servindo a cidade também fora do púlpito."},
+ {ano:"Um período",titulo:"A Festa da Paz",
+  texto:"Durante um período, a associação realizou a Festa da Paz com a Prefeitura; segundo o registro do município, ela chegou à 12ª edição. A festa não acontece mais — hoje a festa da associação é o Aviva Mantena —, mas faz parte da história: foi um tempo em que as igrejas serviram a cidade juntas, em praça pública."},
+ {ano:"Hoje",titulo:"Aviva Mantena e conselhos da cidade",
+  texto:"Hoje a APEM vive das reuniões semanais, das vigílias, do Aviva Mantena e da Leitura Bíblica na Praça. A associação também indica representantes ao Conselho Municipal de Saúde — pastor servindo a cidade também fora do púlpito."},
  {ano:"2026",titulo:"Estatuto novo, diretoria nova, casa digital",
   texto:"Em assembleia extraordinária, a associação reformou o estatuto e elegeu a nova diretoria, presidida pelo pastor Anderson. No mesmo ano, a APEM ganhou sistema próprio pros pastores e este site — 67 anos depois do primeiro encontro."}
 ];
@@ -566,7 +568,7 @@ function desenharGaleria(extras){
       <span>${esc([x.legenda,quando].filter(Boolean).join(" · "))}</span></span></button>`;
   }).join("");
   /* Vídeo só carrega quando a pessoa toca: a página abre leve mesmo com
-     a galeria cheia de trechos de festa. */
+     a galeria cheia de trechos de vídeo. */
   document.querySelectorAll(".peca[data-video]").forEach(b=>{
     if(!b.dataset.video) return;
     b.onclick=()=>{b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0"
@@ -611,7 +613,7 @@ async function carregarPublico(){
       <div><span class="selo-tipo">${esc(e.categoria||"Programação")}</span><h3>${esc(e.titulo)}</h3>
       <p>${esc(porExtenso(e.data))}${e.horario?" · "+esc(e.horario):""}${e.local?"<br>📍 "+esc(e.local):""}</p>
       ${e.descricao?`<p>${esc(e.descricao)}</p>`:""}</div></article>`}).join("")}</div>`;
-  const dosJovens=prox.filter(e=>/jov|juvent|vig[ií]lia|aviva|festa/i.test(e.titulo+" "+e.categoria));
+  const dosJovens=prox.filter(e=>/jov|juvent|vig[ií]lia|aviva|leitura|culto conjunto/i.test(e.titulo+" "+e.categoria));
   if(dosJovens.length) $("#jovens-eventos").innerHTML=`<h3 class="serifa" style="font-size:26px;margin-top:56px">Pra você já marcar na agenda</h3>
     <div class="grade" style="margin-top:22px">${dosJovens.slice(0,3).map(e=>`<div class="cartao">
       <span class="selo-tipo" style="color:var(--ouro2)">${esc(e.categoria||"")}</span><h3>${esc(e.titulo)}</h3>
@@ -636,7 +638,7 @@ async function carregarPublico(){
     b.href="https://wa.me/"+(zap.length<=11?"55"+zap:zap)+"?text="+
       encodeURIComponent("A paz do Senhor! Sou pastor em Mantena e queria conversar com a diretoria da APEM."); }
 }
-const FRASES=["Avivamento em Mantena","Desde 1959","Igrejas juntas","Festa da Paz","Aviva Mantena","Vigílias","Leitura Bíblica na Praça","Terra do avivamento"];
+const FRASES=["Avivamento em Mantena","Desde 1959","Igrejas juntas","Cultos conjuntos","Aviva Mantena","Vigílias","Leitura Bíblica na Praça","Terra do avivamento"];
 $("#trilho").innerHTML=[...FRASES,...FRASES].map(f=>`<span>${f} ✦</span>`).join("");
 const olhos=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("veio");olhos.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll("section .dentro,.cidade .dentro").forEach(el=>{el.classList.add("surge");olhos.observe(el)});
