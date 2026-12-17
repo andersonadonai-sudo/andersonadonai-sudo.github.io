@@ -127,6 +127,23 @@ nav a.area:hover{background:var(--ouro2);color:#241703}
 .cartao h3{font-size:22px;color:var(--marinho)}
 .cartao p{color:var(--suave);font-size:15.5px;margin-top:8px}
 #programacao{background:var(--claro)}
+/* A reunião mensal não é um item a mais da lista: é o lema da abertura
+   acontecendo na agenda, então o cartão dela é marinho no meio dos brancos. */
+#programacao .cartao.mensal{background:linear-gradient(150deg,var(--marinho),var(--marinho2));border-color:transparent}
+#programacao .cartao.mensal h3{color:#fff}
+#programacao .cartao.mensal p{color:#c8dfea}
+#programacao .cartao.mensal p b{color:var(--ouro2)}
+#programacao .cartao.mensal .icone{background:linear-gradient(140deg,var(--ouro2),var(--ouro));color:#241703}
+/* Plano de 2027 dito pelo Anderson: faixa larga em vez de cartão, porque
+   ainda não tem data nem lugar definidos — é o que vem, não o que já é. */
+#vem-2027{margin-top:26px;border-radius:26px;padding:38px 40px;color:#dbe9f1;
+ background:linear-gradient(140deg,var(--teal),var(--marinho2));display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:center}
+#vem-2027 .quando{font-family:Fraunces,Georgia,serif;font-size:44px;font-weight:800;color:var(--ouro2);line-height:1}
+#vem-2027 .quando span{display:block;font-family:Inter,sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#c8dfea;margin-top:8px}
+#vem-2027 h3{color:#fff;font-size:26px}
+#vem-2027 p{color:#dbe9f1;font-size:16px;margin-top:8px;max-width:760px}
+#vem-2027 p b{color:#fff}
+@media(max-width:920px){#vem-2027{grid-template-columns:1fr;gap:14px;padding:30px 26px}}
 .data-card{display:grid;grid-template-columns:78px 1fr;gap:20px;align-items:start}
 .data-card .dia{background:var(--marinho);color:#fff;border-radius:16px;text-align:center;padding:14px 6px}
 .data-card .dia b{font-family:Fraunces,Georgia,serif;font-size:30px;display:block;line-height:1}
@@ -304,11 +321,11 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
         Nosso propósito não é controlar igreja nenhuma — é fortalecer ministérios.</p>
       <div class="pilares">
         <div class="pilar"><span class="n">01</span><div><h3>Comunhão que sustenta</h3>
-          <p>Reuniões ministeriais toda semana, cafés de pastores e cultos conjuntos. A unidade aqui não é discurso: é agenda.</p></div></div>
+          <p>Reuniões ministeriais toda semana, cafés de pastores — e, uma vez por mês, as igrejas de Mantena se reúnem como uma só igreja do Senhor na cidade. A unidade aqui não é discurso: é agenda.</p></div></div>
         <div class="pilar"><span class="n">02</span><div><h3>Cuidado com o pastor</h3>
           <p>Aconselhamento, intercessão sigilosa e apoio nas horas difíceis. Cada igreja que entra sente que chegou em casa.</p></div></div>
         <div class="pilar"><span class="n">03</span><div><h3>A cidade alcançada</h3>
-          <p>Vigílias, Aviva Mantena e a Leitura Bíblica na Praça: as igrejas juntas servindo Mantena, e não cada uma no seu canto.</p></div></div>
+          <p>Uma vez por mês, as igrejas se reúnem em cultos de proclamação, pedindo que Deus avive Mantena. Somam-se as vigílias, o Aviva Mantena e a Leitura Bíblica na Praça: as igrejas juntas servindo a cidade, e não cada uma no seu canto.</p></div></div>
       </div>
     </div>
     <figure class="moldura">
@@ -339,7 +356,9 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
     <p class="rotulo">Agenda</p>
     <h2>Como a associação vive o ano</h2>
     <p class="entrada">A programação regular da APEM, e logo abaixo as próximas datas públicas —
-      lançadas uma vez no sistema da associação, elas aparecem aqui sozinhas.</p>
+      lançadas uma vez no sistema da associação, elas aparecem aqui sozinhas. No meio dela está
+      o encontro que resume a frase da abertura: uma vez por mês, as igrejas de Mantena deixam
+      de ser várias e se reúnem como uma só igreja do Senhor na cidade.</p>
     <div class="grade">
       <div class="cartao"><div class="icone">✦</div><h3>Reuniões ministeriais</h3>
         <p>Toda semana, os pastores se encontram pra Palavra, oração e comunhão. É o coração da associação desde o começo.</p></div>
@@ -347,12 +366,24 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
         <p>Noites de busca e intercessão pela cidade, com as igrejas juntas de joelhos por Mantena.</p></div>
       <div class="cartao"><div class="icone">♡</div><h3>Café de pastores</h3>
         <p>Mesa posta e conversa sem pressa. Amizade ministerial também se constrói assim.</p></div>
-      <div class="cartao"><div class="icone">✚</div><h3>Cultos conjuntos</h3>
-        <p>As igrejas da cidade adorando no mesmo lugar, com escala compartilhada entre os pastores.</p></div>
+      <div class="cartao mensal"><div class="icone">✚</div><h3>Reunião mensal das igrejas</h3>
+        <p><b>Uma vez por mês, as igrejas de Mantena se reúnem como uma só igreja do Senhor na cidade.</b>
+        Não é a festa de uma igreja recebendo as outras: são cultos de proclamação, com o povo junto
+        pedindo que Deus venha avivar Mantena. É o nosso lema saindo da frase e entrando na agenda —
+        estamos orando e trabalhando para viver um avivamento aqui.</p></div>
       <div class="cartao"><div class="icone">☀</div><h3>Aviva Mantena</h3>
         <p>A festa da associação hoje: o clamor público por avivamento, que leva pra rua a frase que roda na vida dos nossos pastores.</p></div>
       <div class="cartao"><div class="icone">✿</div><h3>Leitura Bíblica na Praça</h3>
         <p>A Palavra lida em praça pública, com escala de pastores e as igrejas da cidade se revezando diante de Mantena.</p></div>
+    </div>
+    <div id="vem-2027">
+      <div class="quando">2027<span>O que vem</span></div>
+      <div><h3>Orar nas praças e nas entradas da cidade</h3>
+        <p>Na agenda de 2027, a APEM vai levar a oração pra rua: <b>nas praças de Mantena e nas entradas
+        e saídas da cidade</b>, com as igrejas juntas abençoando quem chega, quem sai e quem vive aqui.
+        É o mesmo clamor da reunião mensal — que Deus venha avivar Mantena — agora nos lugares por
+        onde a cidade passa todos os dias. As datas e os lugares ainda estão sendo fechados pela
+        diretoria; conforme forem lançados no sistema, eles aparecem aqui embaixo, nas próximas datas.</p></div>
     </div>
     <div id="proximas"></div>
   </div>
@@ -390,25 +421,28 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
     <p class="rotulo" style="color:var(--ouro2)">Momentos</p>
     <h2>A vida da associação, em fotos e vídeos</h2>
     <p class="entrada">O acervo está só começando a chegar aqui: fotos dos encontros, trechos do Aviva Mantena e
-      dos cultos conjuntos, e os históricos das igrejas de Mantena entram por esta mesma galeria.</p>
+      das reuniões mensais das igrejas, e os históricos das igrejas de Mantena entram por esta mesma galeria.</p>
     <div class="galeria" id="galeria"></div>
   </div>
 </section>
 
 <section id="jovens">
   <div class="dentro">
-    <p class="rotulo" style="color:var(--ouro2)">Juventude</p>
-    <h2>A próxima geração de Mantena <em>já está orando junto</em></h2>
-    <p class="entrada">Quem fundou a APEM em 1959 era jovem no ministério. Hoje, os jovens das nossas
-      igrejas servem nas vigílias, cantam no Aviva Mantena, leem a Bíblia na praça e servem nos cultos conjuntos.
-      Este espaço é deles — e vai crescer com as fotos, os vídeos e os encontros da juventude.</p>
+    <p class="rotulo" style="color:var(--ouro2)">Juventude · Geração que Busca</p>
+    <h2>Geração que Busca: <em>a juventude da cidade celebrando junta</em></h2>
+    <p class="entrada">O Geração que Busca é o movimento dos jovens de Mantena: uma atividade que reúne
+      a juventude da cidade e da região pra momentos de celebração, com jovens e pastores de ministérios
+      novos caminhando juntos. Quem fundou a APEM em 1959 também era jovem no ministério — e hoje essa
+      geração serve nas vigílias, canta no Aviva Mantena, lê a Bíblia na praça e, uma vez por mês, se
+      junta a todas as igrejas da cidade pra proclamar que Deus avive Mantena. Este espaço é deles, e vai
+      crescer com as fotos, os vídeos e os encontros do movimento.</p>
     <div class="grade">
-      <div class="cartao"><div class="icone">☾</div><h3>Nas vigílias</h3>
-        <p>É de madrugada que muita gente nova descobriu o que é buscar a Deus de verdade, ao lado dos pastores da cidade.</p></div>
+      <div class="cartao"><div class="icone">✦</div><h3>Nos encontros do movimento</h3>
+        <p>Jovens de Mantena e da região no mesmo lugar, celebrando juntos. As próximas datas aparecem aqui embaixo, lançadas no sistema da associação.</p></div>
       <div class="cartao"><div class="icone">☀</div><h3>No Aviva Mantena</h3>
         <p>Louvor, mídia, recepção, rua. O clamor por avivamento tem o rosto da juventude das igrejas.</p></div>
       <div class="cartao"><div class="icone">✦</div><h3>Na praça e nos cultos</h3>
-        <p>Da Leitura Bíblica na Praça aos cultos conjuntos, jovem de igreja em Mantena não assiste: ele serve.</p></div>
+        <p>Da Leitura Bíblica na Praça à reunião mensal das igrejas, jovem de igreja em Mantena não assiste: ele serve.</p></div>
     </div>
     <div id="jovens-eventos"></div>
     <div style="margin-top:44px;display:flex;gap:14px;flex-wrap:wrap;position:relative">
@@ -474,7 +508,7 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
   <div class="sobre"><div class="dentro" style="width:100%">
     <p class="rotulo" style="color:var(--ouro2)">Mantena · Minas Gerais</p>
     <h2>Terra boa. E, se Deus quiser, terra do avivamento.</h2>
-    <p>É por esta cidade que os pastores da APEM oram toda semana desde 1959.</p>
+    <p>É por esta cidade que os pastores da APEM oram toda semana desde 1959 — e que, uma vez por mês, as igrejas se reúnem como uma só, proclamando que Deus avive Mantena.</p>
     <a class="botao ouro" href="#igrejas">Encontre uma igreja</a>
     <p class="credito">Foto: “Vista da cidade de Mantena”, de Josue200818 ·
       <a href="https://commons.wikimedia.org/wiki/File:Vista_da_cidade_de_Mantena_(50971).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> · CC BY-SA 3.0</p>
@@ -514,6 +548,12 @@ const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agos
 const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const dataDe=s=>{const p=String(s||"").slice(0,10).split("-").map(Number);return p[0]?new Date(p[0],p[1]-1,p[2]):null};
 const porExtenso=s=>{const d=dataDe(s);return d?DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()]:""};
+/* "Culto Conjunto" foi nome que a gente deu, não é como eles chamam
+   (Anderson, 17/12/2026). A categoria antiga ainda existe na lista do
+   sistema e é editável por ele e pelo secretário, então o site traduz o
+   rótulo na hora de mostrar: programação lançada com o nome velho não
+   volta a anunciar o rótulo pra cidade, e continua aparecendo nas datas. */
+const categoriaDe=e=>/culto conjunto/i.test(e.categoria||"")?"Reunião mensal das igrejas":(e.categoria||"");
 const iniciais=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
 $("#ano").textContent=new Date().getFullYear();
 addEventListener("scroll",()=>$("#topo").classList.toggle("rolou",scrollY>40),{passive:true});
@@ -538,7 +578,7 @@ const MARCOS=[
  {ano:"Um período",titulo:"A Festa da Paz",
   texto:"Durante um período, a associação realizou a Festa da Paz com a Prefeitura; segundo o registro do município, ela chegou à 12ª edição. A festa não acontece mais — hoje a festa da associação é o Aviva Mantena —, mas faz parte da história: foi um tempo em que as igrejas serviram a cidade juntas, em praça pública."},
  {ano:"Hoje",titulo:"Aviva Mantena e conselhos da cidade",
-  texto:"Hoje a APEM vive das reuniões semanais, das vigílias, do Aviva Mantena e da Leitura Bíblica na Praça. A associação também indica representantes ao Conselho Municipal de Saúde — pastor servindo a cidade também fora do púlpito."},
+  texto:"Hoje a APEM vive das reuniões semanais, da reunião mensal em que as igrejas se juntam como uma só igreja do Senhor na cidade, das vigílias, do Aviva Mantena e da Leitura Bíblica na Praça. A associação também indica representantes ao Conselho Municipal de Saúde — pastor servindo a cidade também fora do púlpito."},
  {ano:"2026",titulo:"Estatuto novo, diretoria nova, casa digital",
   texto:"Em assembleia extraordinária, a associação reformou o estatuto e elegeu a nova diretoria, presidida pelo pastor Anderson. No mesmo ano, a APEM ganhou sistema próprio pros pastores e este site — 67 anos depois do primeiro encontro."}
 ];
@@ -610,13 +650,13 @@ async function carregarPublico(){
   if(prox.length) $("#proximas").innerHTML=`<h2 style="font-size:32px;margin-top:70px">Próximas datas públicas</h2>
     <div class="grade">${prox.map(e=>{const d=dataDe(e.data);return `<article class="cartao data-card">
       <div class="dia"><b>${d.getDate()}</b><span>${MESES[d.getMonth()].slice(0,3)}</span></div>
-      <div><span class="selo-tipo">${esc(e.categoria||"Programação")}</span><h3>${esc(e.titulo)}</h3>
+      <div><span class="selo-tipo">${esc(categoriaDe(e)||"Programação")}</span><h3>${esc(e.titulo)}</h3>
       <p>${esc(porExtenso(e.data))}${e.horario?" · "+esc(e.horario):""}${e.local?"<br>📍 "+esc(e.local):""}</p>
       ${e.descricao?`<p>${esc(e.descricao)}</p>`:""}</div></article>`}).join("")}</div>`;
-  const dosJovens=prox.filter(e=>/jov|juvent|vig[ií]lia|aviva|leitura|culto conjunto/i.test(e.titulo+" "+e.categoria));
+  const dosJovens=prox.filter(e=>/jov|juvent|vig[ií]lia|aviva|leitura|gera[cç][aã]o que busca|reuni[aã]o mensal|igrejas|proclama|ora[cç][aã]o|orar|pra[cç]a|entradas/i.test(e.titulo+" "+categoriaDe(e)));
   if(dosJovens.length) $("#jovens-eventos").innerHTML=`<h3 class="serifa" style="font-size:26px;margin-top:56px">Pra você já marcar na agenda</h3>
     <div class="grade" style="margin-top:22px">${dosJovens.slice(0,3).map(e=>`<div class="cartao">
-      <span class="selo-tipo" style="color:var(--ouro2)">${esc(e.categoria||"")}</span><h3>${esc(e.titulo)}</h3>
+      <span class="selo-tipo" style="color:var(--ouro2)">${esc(categoriaDe(e))}</span><h3>${esc(e.titulo)}</h3>
       <p>${esc(porExtenso(e.data))}${e.horario?" · "+esc(e.horario):""}${e.local?"<br>📍 "+esc(e.local):""}</p></div>`).join("")}</div>`;
   const dev=(j.devocionais||[]).sort((a,b)=>String(b.data).localeCompare(String(a.data)))[0];
   if(dev){ $("#dev-titulo").textContent=dev.titulo;
@@ -638,7 +678,7 @@ async function carregarPublico(){
     b.href="https://wa.me/"+(zap.length<=11?"55"+zap:zap)+"?text="+
       encodeURIComponent("A paz do Senhor! Sou pastor em Mantena e queria conversar com a diretoria da APEM."); }
 }
-const FRASES=["Avivamento em Mantena","Desde 1959","Igrejas juntas","Cultos conjuntos","Aviva Mantena","Vigílias","Leitura Bíblica na Praça","Terra do avivamento"];
+const FRASES=["Avivamento em Mantena","Desde 1959","Igrejas juntas","Uma só igreja em Mantena","Aviva Mantena","Vigílias","Leitura Bíblica na Praça","Geração que Busca","Terra do avivamento"];
 $("#trilho").innerHTML=[...FRASES,...FRASES].map(f=>`<span>${f} ✦</span>`).join("");
 const olhos=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("veio");olhos.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll("section .dentro,.cidade .dentro").forEach(el=>{el.classList.add("surge");olhos.observe(el)});
