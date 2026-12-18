@@ -279,6 +279,26 @@ label.check{min-height:44px}.alternar button{min-height:48px}
 @media(min-width:701px){main{max-width:820px}nav#abas{justify-content:center}nav#abas button{flex:0 1 170px;min-height:62px}
  .mini{min-height:44px}}
 @media(min-width:1024px){main{max-width:920px}.grade{grid-template-columns:repeat(3,1fr)}}
+
+/* Mural da capa: cartaz é imagem vertical de Instagram, então aqui
+   também ninguém corta nada — a miniatura contém a arte inteira,
+   com a data e o nome da igreja à vista pra diretoria decidir. */
+.cartaz{display:flex;gap:14px;align-items:flex-start}
+.cartaz .arte{flex:none;width:126px;height:164px;border-radius:14px;overflow:hidden;
+ background:#0a1e33;display:grid;place-items:center;border:0;padding:0;cursor:zoom-in}
+.cartaz .arte img{width:100%;height:100%;object-fit:contain}
+.cartaz .arte.sem{color:#8fb0c2;font-size:12.5px;font-weight:700;text-align:center;padding:10px;cursor:default}
+.cartaz .corpo{flex:1;min-width:0}
+.cartaz h3{font-size:18.5px;line-height:1.25;margin-top:6px}
+.selo.esperando{background:#fdf3e0;color:#7a5a12}
+.selo.no-ar{background:#e2f4e8;color:#0f6b3a}
+.selo.passou{background:#e3edf2;color:#33505f}
+.selo.nao{background:#fbe9e7;color:#8c2b1f}
+.previa-cartaz{background:#0a1e33;border-radius:16px;padding:14px;text-align:center;margin:10px 0}
+.previa-cartaz img{max-width:100%;max-height:380px;object-fit:contain;border-radius:8px;
+ box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.previa-cartaz p{color:#a9c4d3;font-size:13.5px;margin:10px 0 0;line-height:1.5}
+@media(max-width:420px){.cartaz .arte{width:104px;height:140px}}
 </style>
 </head>
 <body>
@@ -2657,6 +2677,7 @@ fixado:`<path class="s" d="M14.5 3.5 20.5 9.5l-2.6.7-3.8 3.8.2 3.8-1.7 1.7-3.4-5
 atualizar:`<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.5"/><path d="M19.8 3.6v3.8h-3.8"/>`,
 check:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="m8.4 12.4 2.5 2.5 4.7-5.2"/>`,
 cadastro:`<circle cx="9.5" cy="8.2" r="3.5"/><path class="s" d="M3.6 19.6c.7-3.2 2.9-4.9 5.9-4.9 1.5 0 2.8.4 3.8 1.3"/><circle class="a" cx="17.6" cy="17.6" r="4.4"/><path class="d" d="m15.7 17.7 1.4 1.4 2.5-2.7"/>`,
+mural:`<rect class="s" x="3.5" y="5.4" width="17" height="15.2" rx="2.4"/><circle class="a" cx="8.6" cy="9.8" r="1.7"/><path d="m3.8 18.4 4.7-4.2 3 2.6 3.4-3 5.3 4.6"/><path class="o" d="M12 2.4v3"/>`,
 escala:`<rect class="s" x="4.5" y="3" width="15" height="18" rx="2.6"/><circle class="a" cx="8.2" cy="8" r="1.5"/><circle class="a" cx="8.2" cy="12.4" r="1.5"/><circle class="a" cx="8.2" cy="16.8" r="1.5"/><path d="M11.6 8h4.8M11.6 12.4h4.8M11.6 16.8h4.8"/>`
 };
 function icoApp(n,cls){
@@ -2722,6 +2743,7 @@ let nuvemVersao = 0;
 let solicitacoes = [];      // fila de cadastros (só o administrador recebe)
 let codigoCadastro = "";    // código do link, só o administrador recebe
 let visitantes = [];        // quem chegou pelo site (só o administrador, só na memória)
+let cartazes = [];          // mural da capa (admin vê a fila; pastor, só os dele; só na memória)
 
 let dados = dadosVazios();
 let eu = null;              // usuário logado {id,nome,pin,perfil}
@@ -2799,7 +2821,7 @@ function sessaoGuardada(){
 }
 function limparAparelho(){
   ["apem-cache","apem-eu","apem-quem","apem-fila","apem-nomes"].forEach(k=>guarda.apagar(k));
-  fila=[]; visitantes=[]; solicitacoes=[]; codigoCadastro="";
+  fila=[]; visitantes=[]; solicitacoes=[]; cartazes=[]; codigoCadastro="";
 }
 let fila = [];
 try{ fila = JSON.parse(guarda.ler("apem-fila")||"[]"); }catch(e){ fila=[]; }
@@ -3066,6 +3088,11 @@ function telaInicio(){
       <h3 style="font-size:18px">${ico("chat")} ${visitantes.filter(v=>v.status==="pendente").length===1?"Uma pessoa chegou pelo site":visitantes.filter(v=>v.status==="pendente").length+" pessoas chegaram pelo site"}</h3>
       <p class="meta" style="color:var(--texto)">Pedido de oração, visita, conversa ou gente procurando uma igreja em Mantena. Só você vê esta fila.</p>
       <div class="linha-botoes"><button class="mini da-escala" data-ir="site">Ver quem chegou</button></div>
+    </div>`:""}
+    ${eu.perfil==="admin"&&cartazes.filter(c=>c.status==="pendente").length?`<div class="card destaque">
+      <h3 style="font-size:18px">${ico("mural")} ${cartazes.filter(c=>c.status==="pendente").length===1?"Um cartaz aguardando você":cartazes.filter(c=>c.status==="pendente").length+" cartazes aguardando você"}</h3>
+      <p class="meta" style="color:var(--texto)">Pastor mandou cartaz pra capa do site. Um toque aprova, e ele sai sozinho depois da data da festa.</p>
+      <div class="linha-botoes"><button class="mini da-escala" data-ir="mural">Ver a fila do mural</button></div>
     </div>`:""}
     <div class="grade">
       <button class="atalho" data-ir="agenda">${icoApp("agenda")}<b>Agenda</b><span>Programações do ano</span></button>
@@ -3553,7 +3580,9 @@ function telaMais(){
     ["oracao","oracao","Pedidos de oração","Sigiloso, só a diretoria vê"],
     ["contribuicoes","contribuicoes","Contribuições","Quem está em dia"],
     ["documentos","documentos","Documentos","Estatuto, regimento…"],
-    ["carteirinha","carteirinha","Carteirinha","Sua credencial da APEM"]
+    ["carteirinha","carteirinha","Carteirinha","Sua credencial da APEM"],
+    ["mural","mural","Mural da capa"+(eu.perfil==="admin"&&cartazes.filter(c=>c.status==="pendente").length?'<span class="selo-fila">'+cartazes.filter(c=>c.status==="pendente").length+"</span>":""),
+      eu.perfil==="admin"?"Os cartazes que passam no site":"O cartaz da sua igreja no site"]
   ];
   if(eu.perfil==="admin"||eu.perfil==="secretario")
     itens.push(["site","comunicados","Site público"+(eu.perfil==="admin"&&visitantes.filter(v=>v.status==="pendente").length?'<span class="selo-fila">'+visitantes.filter(v=>v.status==="pendente").length+"</span>":""),"Quem chegou, enquete, matérias e testemunhos"]);
@@ -3685,6 +3714,16 @@ function formIgreja(id){
       <label>Endereço (rua e número)</label><input id="f-endereco" value="${esc(g.endereco||"")}" placeholder="Ex.: Rua João Correia, 15">
       <label>Bairro</label><input id="f-bairro" value="${esc(g.bairro||"")}" placeholder="Ex.: Alvorada">
       <label>Horários de culto</label><textarea id="f-horarios" rows="3" placeholder="Domingo 19h · Quarta 19h30 · Domingo de manhã 9h (EBD)">${esc(g.horarios||"")}</textarea>
+      ${nuvemVersao>=5?`<label>Link do Google Maps conferido (se a igreja tiver)</label>
+      <input id="f-mapa" value="${esc(g.mapaLink||"")}" placeholder="https://maps.app.goo.gl/…">
+      <p class="ajuda">Sem este link, o botão <b>“Como chegar”</b> do site já funciona sozinho: ele busca o endereço
+      e o bairro daqui de cima, mais Mantena - MG. O link serve pra quando o mapa cai no lugar errado,
+      o que em cidade pequena acontece. Pra pegar: abra o Google Maps, ache a igreja (ou segure o dedo
+      no ponto exato dela), toque em <b>Compartilhar</b> e depois em <b>Copiar link</b>, e cole aqui.
+      Só link de mapa entra — qualquer outro endereço é recusado, porque este botão é público.</p>`
+      :`<p class="ajuda">O botão <b>“Como chegar”</b> do site busca o endereço e o bairro daqui de cima no Google Maps.
+      O campo do link conferido pela igreja abre junto com a nuvem nova — guardar link agora seria
+      fingir que ele foi salvo, e a nuvem antiga jogaria fora sem avisar.</p>`}
     </div>
     <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px">`:""}</div>
     <label>Foto da igreja (aparece no site)</label><input id="f-foto" type="file" accept="image/*">
@@ -3706,9 +3745,15 @@ function formIgreja(id){
   };
   ligarJanela(()=>{
     if(!campo("f-nome")){ aviso("Falta o nome da igreja."); return; }
+    const mapaDigitado=document.getElementById("f-mapa")?campo("f-mapa"):(g.mapaLink||"");
+    const mapaLink=linkMapaValido(mapaDigitado);
+    if(mapaDigitado&&!mapaLink){
+      aviso("Esse link não é do Google Maps, então ele não pode virar botão no site. Abra o Maps, ache a igreja, toque em Compartilhar e copie o link de lá.");
+      return;
+    }
     const reg={id:id||uid(),nome:campo("f-nome"),pastor:campo("f-pastor"),
       endereco:campo("f-endereco"),bairro:campo("f-bairro"),horarios:campo("f-horarios"),
-      telefone:campo("f-tel"),obs:campo("f-obs"),historia:campo("f-historia"),foto};
+      telefone:campo("f-tel"),obs:campo("f-obs"),historia:campo("f-historia"),mapaLink,foto};
     salvarRegistro("igrejas",reg);
     fecharJanela(); desenhar();
     aviso(faltaDaIgreja(reg)?"Igreja salva. Ainda falta endereço ou horário pra ela aparecer completa no site."
@@ -4624,6 +4669,288 @@ function formTestemunho(id){
   },()=>{ apagarRegistro("testemunhos",id); fecharJanela(); desenhar(); aviso("Testemunho apagado."); });
 }
 
+
+/* ============================================================
+   MURAL DA CAPA (18/12/2026, pedido do Anderson)
+
+   A foto da abertura do site virou mural que roda. Cada pastor
+   manda o cartaz da festa da igreja dele por aqui, e o cartaz
+   cai numa fila que só o Anderson aprova — do mesmo jeito que o
+   cadastro de pastores já funcionava, porque capa de site da
+   associação não é lugar de publicação direta.
+
+   A data é a parte que mantém o mural honesto: cartaz aprovado
+   passa até o dia da festa e sai sozinho na manhã seguinte, sem
+   ninguém precisar lembrar de tirar. Mural com festa do mês
+   passado é o sinal mais rápido de site abandonado.
+   ============================================================ */
+let _carBuscadoEm=0;
+async function buscarCartazes(){
+  if(!eu||nuvemVersao<5) return;
+  if(Date.now()-_carBuscadoEm<8000) return;
+  _carBuscadoEm=Date.now();
+  try{
+    const j=await falarComNuvem({acao:"cartazes-ler",id:eu.id,pin:eu.pin},30000);
+    if(!j.ok||!Array.isArray(j.cartazes)) return;
+    /* Só na memória, como quem chegou pelo site. Cartaz esperando
+       aprovação é assunto da diretoria, e imagem guardada no
+       aparelho ainda estouraria o cache de quem só queria a agenda. */
+    cartazes=j.cartazes;
+    if(["mural","inicio","mais"].includes(telaAtual)) desenhar();
+  }catch(e){}
+}
+/* O mesmo crivo da nuvem, aqui na tela, pra pessoa saber na hora
+   que o link não serve — e não descobrir pelo site sem botão. */
+function linkMapaValido(u){
+  u=String(u||"").trim();
+  if(!u||u.length>600||/[\s<>"']/.test(u)) return "";
+  return (/^https:\/\/(www\.)?google\.com(\.br)?\/maps(\/|\?|$)/.test(u)||
+    /^https:\/\/maps\.google\.com(\.br)?(\/|\?|$)/.test(u)||
+    /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9_-]+(\?.*)?$/.test(u)||
+    /^https:\/\/goo\.gl\/maps\/[A-Za-z0-9_-]+(\?.*)?$/.test(u))?u:"";
+}
+function situacaoDoCartaz(c){
+  const hoje=hojeISO(), data=String(c.data||"").slice(0,10);
+  if(c.status==="pendente") return data<hoje
+    ? {chave:"vencido-na-fila",selo:"passou",texto:"A data passou na fila"}
+    : {chave:"pendente",selo:"esperando",texto:"Aguardando a diretoria"};
+  if(c.status==="aprovado") return data<hoje
+    ? {chave:"passou",selo:"passou",texto:"Já passou · saiu da capa sozinho"}
+    : {chave:"no-ar",selo:"no-ar",texto:data===hoje?"No ar · é hoje!":"No ar na capa"};
+  if(c.status==="recusado") return {chave:"recusado",selo:"nao",texto:"Não entrou dessa vez"};
+  return {chave:"retirado",selo:"passou",texto:"Retirado"};
+}
+function cartaoCartaz(c){
+  const st=situacaoDoCartaz(c), admin=eu.perfil==="admin";
+  const meu=String(c.autorId)===String(eu.id);
+  const botoes=[];
+  if(admin&&st.chave==="pendente"){
+    botoes.push(`<button class="mini da-escala" data-cartaz-aprovar="${esc(c.id)}">${ico("check")} Aprovar pra capa</button>`);
+    botoes.push(`<button class="mini perigo" data-cartaz-recusar="${esc(c.id)}">Recusar</button>`);
+  }
+  if(admin&&st.chave==="vencido-na-fila")
+    botoes.push(`<button class="mini perigo" data-cartaz-recusar="${esc(c.id)}">Recusar e limpar a fila</button>`);
+  if((admin||meu)&&["pendente","no-ar","vencido-na-fila"].includes(st.chave)&&!(admin&&st.chave!=="no-ar"))
+    botoes.push(`<button class="mini" data-cartaz-retirar="${esc(c.id)}">${st.chave==="no-ar"?"Tirar da capa":"Retirar"}</button>`);
+  if((admin||meu)&&st.chave==="passou")
+    botoes.push(`<button class="mini" data-cartaz-retirar="${esc(c.id)}">Apagar do histórico</button>`);
+  return `<div class="card ${st.chave==="pendente"?"destaque":""}"><div class="cartaz">
+    ${c.imagem?`<button class="arte" data-cartaz-ver="${esc(c.id)}" aria-label="Ver o cartaz ${esc(c.titulo)} bem grande">
+        <img src="${esc(c.imagem)}" alt="Cartaz de ${esc(c.titulo)}, da ${esc(c.igreja)}"></button>`
+      :`<div class="arte sem">A imagem<br>não ficou<br>guardada</div>`}
+    <div class="corpo">
+      <span class="selo ${st.selo}">${esc(st.texto)}</span>
+      <h3>${esc(c.titulo)}</h3>
+      <p class="meta">${ico("igrejas")} <b>${esc(c.igreja)}</b><br>
+      ${ico("agenda")} ${esc(porExtenso(c.data))}<br>
+      ${ico("local")} ${esc(c.local||"—")}
+      ${admin?`<br>${ico("pessoa")} Mandou: <b>${esc(c.autorNome||"—")}</b> · em ${esc(curta(String(c.enviado||"").slice(0,10)))}`:""}</p>
+      ${st.chave==="vencido-na-fila"?`<p class="alerta-cad">A festa já passou enquanto este cartaz esperava, então ele não entraria mais na capa. ${admin?"Recuse pra limpar a fila e peça ao pastor o próximo.":"A diretoria não conseguiu olhar a tempo — mande o próximo com mais antecedência."}</p>`:""}
+      ${st.chave==="no-ar"?`<p class="meta">Passa na capa até o dia da festa e sai sozinho na manhã seguinte.</p>`:""}
+      ${botoes.length?`<div class="linha-botoes">${botoes.join("")}</div>`:""}
+    </div></div></div>`;
+}
+function ligarCartazes(){
+  document.querySelectorAll("[data-cartaz-ver]").forEach(b=>b.onclick=()=>{
+    const c=cartazes.find(x=>String(x.id)===b.dataset.cartazVer); if(!c) return;
+    janela(`<h2>${esc(c.titulo)}</h2>
+      <p class="dica">${esc(c.igreja)} · ${esc(porExtenso(c.data))} · ${esc(c.local||"")}
+      ${eu.perfil==="admin"?"<br>Mandou: <b>"+esc(c.autorNome||"—")+"</b>":""}</p>
+      <div class="previa-cartaz"><img src="${esc(c.imagem)}" alt="Cartaz de ${esc(c.titulo)}">
+      <p>É assim que ele aparece na capa: inteiro, sem corte nenhum, com a própria arte desfocada atrás.</p></div>
+      <button class="btn claro" id="j-cancelar">Fechar</button>`);
+    $("#j-cancelar").onclick=fecharJanela;
+  });
+  const decide=(acao,rotulo,feito,confirma)=>document.querySelectorAll("[data-cartaz-"+rotulo+"]").forEach(b=>b.onclick=async()=>{
+    const id=b.getAttribute("data-cartaz-"+rotulo);
+    const c=cartazes.find(x=>String(x.id)===id);
+    if(confirma&&!confirm(confirma(c||{}))) return;
+    b.disabled=true; b.textContent="Guardando…";
+    try{
+      const j=await falarComNuvem({acao,id:eu.id,pin:eu.pin,cartazId:id},30000);
+      if(!j.ok||!Array.isArray(j.cartazes)) throw new Error(j.erro||"A nuvem não confirmou. Tente de novo.");
+      cartazes=j.cartazes; _carBuscadoEm=Date.now(); desenhar(); aviso(feito(c||{}));
+    }catch(e){ desenhar(); aviso(e.message||"Não consegui agora. Confira a internet."); }
+  });
+  decide("cartaz-aprovar","aprovar",c=>"No ar ✓ “"+(c.titulo||"O cartaz")+"” já está passando na capa.");
+  decide("cartaz-recusar","recusar",()=>"Cartaz recusado. O pastor vê a situação na tela dele.",
+    c=>"Recusar o cartaz “"+(c.titulo||"")+"”, da "+(c.igreja||"igreja")+"? Ele não entra na capa, e o pastor pode mandar outro quando quiser.");
+  decide("cartaz-retirar","retirar",()=>"Pronto, saiu do mural.",
+    c=>"Tirar “"+(c.titulo||"este cartaz")+"” do mural? A imagem não fica guardada — pra voltar, é só mandar de novo.");
+}
+function telaMural(){
+  buscarCartazes();
+  const admin=eu.perfil==="admin";
+  if(nuvemVersao<5){
+    /* A nuvem antiga responde "ok" pra qualquer coisa e joga fora o
+       que não conhece. Formulário aqui, antes da troca, faria o
+       pastor achar que mandou o cartaz da festa quando não mandou. */
+    $("#tela").innerHTML=`${cabecalho("Mural da capa","O cartaz da sua igreja passando na abertura de apemmantena.com.br, onde hoje fica a foto dos pastores.")}
+      <div class="vazio">${icoApp("mural")}<p><b>O mural já está no ar, e a porta de envio está sendo ligada agora.</b><br><br>
+      A capa já roda com as fotos reais da associação. Mandar cartaz por aqui abre quando a diretoria
+      ligar a nuvem nova do sistema — a gente prefere dizer isso com todas as letras a deixar você
+      preencher tudo e o cartaz não chegar em ninguém.<br><br>
+      Quando abrir, vai ser simples: você manda a foto do cartaz, a diretoria aprova com um toque,
+      e ele passa na capa até o dia da festa, saindo sozinho depois.</p></div>`;
+    ligarVoltar(); return;
+  }
+  const por=chave=>cartazes.filter(c=>situacaoDoCartaz(c).chave===chave);
+  const fila=por("pendente").concat(por("vencido-na-fila"));
+  const noAr=por("no-ar").sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const passaram=por("passou").sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const resto=por("recusado").concat(por("retirado"));
+  $("#tela").innerHTML=`${cabecalho("Mural da capa",
+      admin?"Os cartazes que passam na abertura do site, logo depois da foto dos pastores. Quem aprova é você, com um toque."
+           :"A sua igreja vai celebrar? Mande o cartaz daqui. A diretoria aprova, e ele passa na abertura do site até o dia da festa.")}
+    ${admin?`<p class="secao">${ico("mural")} Aguardando você${fila.length?'<span class="selo-fila">'+fila.length+"</span>":""}</p>
+      ${fila.length?fila.map(cartaoCartaz).join("")
+        :`<div class="vazio">${icoApp("mural")}<p>Nenhum cartaz esperando.<br>Quando um pastor mandar o da igreja dele, ele aparece aqui e na tela inicial, com quem mandou e de qual igreja.</p></div>`}`
+    :`<div class="card"><h3 style="font-size:18px">${ico("mural")} Como funciona</h3>
+      <p class="meta" style="color:var(--texto);line-height:1.65">Você manda a foto do cartaz do jeito que ela está no seu celular — do WhatsApp ou do Instagram mesmo.
+      O sistema encolhe a imagem sozinho, <b>sem cortar nada</b>: data e nome da igreja continuam inteiros na capa.
+      A diretoria olha e aprova, e o cartaz passa no site até o dia da festa, saindo sozinho na manhã seguinte.
+      Se a programação mudar ou desmarcar, você mesmo tira o cartaz daqui, na hora.</p></div>
+      ${fila.length?`<p class="secao">${ico("mural")} Aguardando a diretoria</p>${fila.map(cartaoCartaz).join("")}`:""}`}
+    <p class="secao">${ico("check")} ${admin?"No ar na capa":"Os seus no ar"} (${noAr.length})</p>
+    ${noAr.length?noAr.map(cartaoCartaz).join("")
+      :`<div class="vazio">${icoApp("mural")}<p>${admin
+        ?"Nenhum cartaz no ar ainda. A capa não fica vazia por isso: ela já roda com os dez pastores, a Leitura Bíblica na Praça e a cidade, e o primeiro cartaz aprovado entra logo depois da foto dos pastores."
+        :"Nenhum cartaz seu na capa ainda. O primeiro pode ser o da próxima festa da sua igreja."}</p></div>`}
+    ${passaram.length?`<details style="margin-top:14px"><summary style="font-weight:800;color:var(--teal);cursor:pointer;padding:12px 0">Já passaram (${passaram.length})</summary>
+      <p class="dica">Estes saíram da capa sozinhos, na manhã seguinte à festa. Cartaz é convite, não prova de que a festa aconteceu, então ele não vira foto dos Momentos por conta própria — foto da festa de verdade entra pela galeria, com legenda de quem estava lá.</p>
+      ${passaram.map(cartaoCartaz).join("")}</details>`:""}
+    ${resto.length?`<details style="margin-top:6px"><summary style="font-weight:800;color:var(--teal);cursor:pointer;padding:12px 0">Recusados e retirados (${resto.length})</summary>
+      ${resto.map(cartaoCartaz).join("")}</details>`:""}
+    <button class="novo" id="bt-cartaz">＋ Mandar cartaz</button>`;
+  ligarVoltar(); ligarCartazes();
+  $("#bt-cartaz").onclick=()=>formCartaz();
+}
+/* Cartaz que vem do WhatsApp e do Instagram é pesado, e a célula da
+   planilha guarda 50 mil caracteres. A imagem encolhe aqui, no
+   aparelho do pastor, até caber com folga — sempre pela proporção
+   original, nunca por corte. WebP quando o aparelho sabe fazer,
+   porque segura a letra pequena do cartaz com bem menos peso;
+   JPEG quando não sabe. */
+function encolherCartaz(img){
+  const LIMITE=46000;
+  const proporcao=img.width/img.height;
+  for(const lado of [1080,940,820,720,640,560,490,430,380]){
+    const escala=Math.min(1,lado/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(img.width*escala));
+    c.height=Math.max(1,Math.round(img.height*escala));
+    const ctx=c.getContext("2d");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height);
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(img,0,0,c.width,c.height);
+    for(const q of [.84,.78,.7,.62]){
+      let saida=c.toDataURL("image/webp",q);
+      if(!saida.startsWith("data:image/webp")) saida=c.toDataURL("image/jpeg",q);
+      if(saida.length<=LIMITE) return {imagem:saida,proporcao,
+        largura:c.width,altura:c.height,caracteres:saida.length};
+    }
+  }
+  return null;
+}
+function formCartaz(){
+  const igrejas=[...dados.igrejas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
+  const minha=meuPastor();
+  const escolhida=minha?igrejas.find(g=>chaveTexto(g.nome)===chaveTexto(minha.igreja)):null;
+  let pronta=null, pesoOriginal=0;
+  janela(`<h2>${ico("mural")} Cartaz pra capa do site</h2>
+    <p class="dica">${eu.perfil==="admin"
+      ?"Como você é quem aprova a fila, o seu cartaz já entra no ar. Ele passa até o dia da festa e sai sozinho depois."
+      :"Mande e a diretoria aprova. Nada aparece no site antes disso, e você acompanha a situação aqui no mural."}</p>
+    <div id="previa-cartaz"></div>
+    <label>A foto do cartaz</label>
+    <input id="f-cartaz-foto" type="file" accept="image/*">
+    <p class="dica" style="margin-top:6px">Pode ser a arte do Instagram ou a foto que chegou no WhatsApp, vertical mesmo.
+    O sistema encolhe o peso sozinho e <b>não corta nada</b> — a data e o nome da igreja vão inteiros pra capa.</p>
+    <label>Igreja</label>
+    <select id="f-cartaz-igreja">
+      ${igrejas.map(g=>`<option value="${esc(g.id)}" ${escolhida&&String(g.id)===String(escolhida.id)?"selected":""}>${esc(g.nome)}</option>`).join("")}
+      <option value="" ${escolhida?"":"selected"}>Outra igreja, vou escrever o nome</option>
+    </select>
+    <div id="f-cartaz-outra" class="${escolhida?"oculto":""}">
+      <label>Nome da igreja</label>
+      <input id="f-cartaz-igreja-nome" value="${esc(!escolhida&&minha?minha.igreja||"":"")}" placeholder="Ex.: Assembleia de Deus do Bairro">
+    </div>
+    <label>Título curto da programação</label>
+    <input id="f-cartaz-titulo" maxlength="90" placeholder="Ex.: Festa dos Jovens">
+    <p class="dica" style="margin-top:6px">É o título que aparece debaixo do cartaz na capa, em letra grande. Curto funciona melhor.</p>
+    <div class="duas">
+      <div><label>Data do evento</label><input id="f-cartaz-data" type="date" min="${hojeISO()}"></div>
+      <div><label>Cidade ou bairro</label><input id="f-cartaz-local" maxlength="80"
+        value="${esc(escolhida&&escolhida.bairro?escolhida.bairro:"")}" placeholder="Ex.: Alvorada, Mantena"></div>
+    </div>
+    <p class="dica" style="margin-top:6px">Se a festa dura mais de um dia, coloque o <b>último dia</b>: é essa data que tira o cartaz da capa sozinho, na manhã seguinte.</p>
+    <p class="erro" id="f-cartaz-erro" style="text-align:left"></p>
+    <button class="btn" id="j-enviar-cartaz">${eu.perfil==="admin"?"Colocar na capa":"Mandar pra diretoria aprovar"}</button>
+    <button class="btn claro" id="j-cancelar">Cancelar</button>`);
+  $("#j-cancelar").onclick=fecharJanela;
+  const erro=t=>{ const a=$("#f-cartaz-erro"); a.textContent=t;
+    a.scrollIntoView({block:"center",behavior:"smooth"}); };
+  $("#f-cartaz-igreja").onchange=e=>{
+    $("#f-cartaz-outra").classList.toggle("oculto",!!e.target.value);
+    const g=igrejas.find(x=>String(x.id)===e.target.value);
+    const local=$("#f-cartaz-local");
+    if(g&&g.bairro&&!local.value.trim()) local.value=g.bairro;
+  };
+  $("#f-cartaz-foto").onchange=e=>{
+    const arq=e.target.files[0]; if(!arq) return;
+    pesoOriginal=arq.size; pronta=null;
+    $("#previa-cartaz").innerHTML=`<div class="previa-cartaz"><p>Preparando o cartaz, sem cortar nada…</p></div>`;
+    const img=new Image();
+    img.onload=()=>{
+      pronta=encolherCartaz(img);
+      if(!pronta){
+        $("#previa-cartaz").innerHTML="";
+        return erro("Esta imagem não coube na planilha nem encolhida — ela tem detalhe demais atrás do texto. Tente a arte original do cartaz, ou uma foto mais simples.");
+      }
+      const kb=n=>n>=1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.round(n/1024)+" KB";
+      $("#previa-cartaz").innerHTML=`<div class="previa-cartaz">
+        <img src="${pronta.imagem}" alt="O cartaz que vai pra capa">
+        <p>Inteiro, sem corte · ${pronta.largura} × ${pronta.altura} ·
+        de ${kb(pesoOriginal)} pra ${kb(Math.round(pronta.caracteres*3/4))}, pra capa abrir leve no celular de quem visita.</p></div>`;
+      $("#f-cartaz-erro").textContent="";
+    };
+    img.onerror=()=>{ $("#previa-cartaz").innerHTML="";
+      erro("Não consegui abrir esta imagem. Tente a foto do cartaz em JPG ou PNG."); };
+    img.src=URL.createObjectURL(arq);
+  };
+  $("#j-enviar-cartaz").onclick=async()=>{
+    const idIgreja=campo("f-cartaz-igreja");
+    const g=igrejas.find(x=>String(x.id)===idIgreja);
+    const igreja=g?g.nome:campo("f-cartaz-igreja-nome");
+    const titulo=campo("f-cartaz-titulo"), data=campo("f-cartaz-data"), local=campo("f-cartaz-local");
+    if(!pronta) return erro("Escolha a foto do cartaz primeiro. É ela que vai passar na capa.");
+    if(!igreja) return erro("Falta a igreja do cartaz.");
+    if(titulo.length<3) return erro("Dá um título curto pra programação, do jeito que ela vai aparecer debaixo do cartaz.");
+    if(!data) return erro("Falta a data do evento. É ela que tira o cartaz da capa sozinho quando a festa passar.");
+    if(data<hojeISO()) return erro("Esta data já passou, então o cartaz sairia da capa antes de entrar. Confira o dia.");
+    if(local.length<2) return erro("Conta a cidade ou o bairro, pra quem vê a capa saber onde vai ser.");
+    const bt=$("#j-enviar-cartaz"); bt.disabled=true;
+    bt.innerHTML='<span class="girando"></span>Enviando o cartaz…';
+    try{
+      const j=await falarComNuvem({acao:"cartaz-enviar",id:eu.id,pin:eu.pin,
+        titulo,igreja,igrejaId:g?g.id:"",data,local,
+        imagem:pronta.imagem,proporcao:pronta.proporcao},45000);
+      /* Só o marcador da nuvem nova confirma. "ok" sozinho é a nuvem
+         antiga jogando o cartaz fora, e ninguém sai daqui enganado. */
+      if(!j.recebidoCartaz) throw new Error(j.erro||
+        "A nuvem ainda não sabe receber cartaz, então o seu NÃO foi enviado. Avise a diretoria e tente depois que ela ligar.");
+      cartazes=j.cartazes||cartazes; _carBuscadoEm=Date.now();
+      fecharJanela(); desenhar();
+      aviso(j.status==="aprovado"
+        ?"No ar ✓ O cartaz já está passando na capa do site."
+        :"Cartaz recebido ✓ Ele está com a diretoria, e você acompanha aqui.");
+    }catch(e){
+      bt.disabled=false; bt.textContent=eu.perfil==="admin"?"Colocar na capa":"Mandar pra diretoria aprovar";
+      erro(e.message||"Não consegui enviar agora. Confira a internet e tente de novo — o cartaz continua aqui.");
+    }
+  };
+}
+
 /* ---------- navegação e entrada ---------- */
 const TELAS=[
   {id:"inicio",i:"inicio",n:"Início",f:telaInicio,aba:true},
@@ -4641,6 +4968,7 @@ const TELAS=[
   {id:"carteirinha",f:telaCarteirinha},
   {id:"solicitacoes",f:telaSolicitacoes,sóAdmin:true},
   {id:"site",f:telaSite},
+  {id:"mural",f:telaMural},
   {id:"usuarios",f:telaUsuarios,sóAdmin:true}
 ];
 function desenharAbas(){
@@ -4701,8 +5029,8 @@ async function atualizarPorTras(){
     desenhar();
     /* Oração, fila de cadastros e quem chegou viajam juntos, em
        paralelo, depois de a tela já estar de pé. */
-    _oracaoBuscadaEm=0; _solBuscadaEm=0; _visBuscadoEm=0;
-    await Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes()]);
+    _oracaoBuscadaEm=0; _solBuscadaEm=0; _visBuscadoEm=0; _carBuscadoEm=0;
+    await Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes(),buscarCartazes()]);
     enviarFila(); desenhar();
   }catch(e){
     const c=lerCache();
@@ -4777,7 +5105,7 @@ function entrarNoApp(daSessao){
   ir("inicio");
   if(!daSessao){
     salvarCache();
-    Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes()]).then(()=>desenhar());
+    Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes(),buscarCartazes()]).then(()=>desenhar());
     enviarFila();
   }
 }
