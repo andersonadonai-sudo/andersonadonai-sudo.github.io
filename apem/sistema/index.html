@@ -299,6 +299,52 @@ label.check{min-height:44px}.alternar button{min-height:48px}
  box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .previa-cartaz p{color:#a9c4d3;font-size:13.5px;margin:10px 0 0;line-height:1.5}
 @media(max-width:420px){.cartaz .arte{width:104px;height:140px}}
+
+/* Movimento do site: número grande que se lê de relance no celular,
+   e a leitura em português antes de qualquer tabela. */
+.mv-resumo,.mv-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mv-cartao{background:#fff;border-radius:var(--raio);padding:16px 12px;text-align:center;
+ box-shadow:0 2px 10px rgba(11,34,57,.14);min-width:0}
+.mv-cartao span{display:block;font-size:12px;font-weight:800;letter-spacing:.7px;
+ text-transform:uppercase;color:var(--suave)}
+.mv-cartao b{display:block;font-size:34px;line-height:1.1;color:var(--marinho);margin-top:4px}
+.mv-cartao i{display:block;font-style:normal;font-size:13px;font-weight:700;color:var(--suave)}
+.mv-cartao p{margin:9px 0 0;padding-top:9px;border-top:1px solid var(--linha);
+ font-size:13px;font-weight:800;color:#0d6178;line-height:1.35}
+.mv-cartao.hoje{background:linear-gradient(150deg,var(--marinho),#0d4a63)}
+.mv-cartao.hoje span{color:#9fc6d6}.mv-cartao.hoje b{color:#fff}
+.mv-cartao.hoje i{color:#b9d6e2}.mv-cartao.hoje p{color:#e6b356;border-top-color:rgba(255,255,255,.2)}
+.mv-nota{font-size:13.5px;color:var(--suave);line-height:1.6;margin:10px 2px 0}
+.mv-abas{display:flex;gap:6px;background:#dbe6ec;border-radius:14px;padding:5px;margin:20px 0 14px}
+.mv-abas button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;
+ font-size:16px;font-weight:800;color:#33505f}
+.mv-abas button[aria-pressed="true"]{background:#fff;color:var(--marinho);
+ box-shadow:0 2px 8px rgba(11,34,57,.16)}
+.mv-leitura p{line-height:1.65;margin:12px 0 0;color:var(--texto)}
+.mv-leitura p:first-of-type{margin-top:10px}
+.mv-grafico{display:flex;align-items:flex-end;gap:8px;height:168px;padding-top:6px}
+.mv-grafico.muitos{gap:3px}
+.mv-dia{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;
+ justify-content:flex-end;align-items:center;gap:6px}
+.mv-valor{font-size:13px;font-weight:900;color:var(--marinho);min-height:17px}
+.mv-barra{display:block;width:100%;max-width:44px;min-height:3px;border-radius:8px 8px 3px 3px;
+ background:linear-gradient(180deg,var(--teal2),var(--teal))}
+.mv-dia.hoje .mv-barra{background:linear-gradient(180deg,#e6b356,var(--ouro))}
+.mv-dia.antes .mv-barra{background:repeating-linear-gradient(45deg,#dbe6ec 0 4px,#c3d4de 4px 8px);
+ height:14%!important}
+.mv-rotulo{font-size:12px;font-weight:800;color:var(--suave);white-space:nowrap;min-height:16px}
+.mv-dia.hoje .mv-rotulo{color:var(--marinho)}
+.mv-linha{padding:13px 0;border-bottom:1px solid var(--linha)}
+.mv-linha:first-child{padding-top:2px}.mv-linha:last-child{border-bottom:0;padding-bottom:2px}
+.mv-linha .cab{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.mv-linha .cab span{font-weight:800;color:var(--marinho);line-height:1.35;min-width:0}
+.mv-linha .cab b{white-space:nowrap;font-size:19px;color:var(--marinho)}
+.mv-linha .cab b i{font-style:normal;font-size:12px;font-weight:700;color:var(--suave)}
+.mv-linha .trilho{height:11px;background:#e3edf2;border-radius:999px;overflow:hidden;margin-top:7px}
+.mv-linha .cheio{height:100%;min-width:4px;background:linear-gradient(90deg,var(--teal),var(--teal2));
+ border-radius:999px}
+@media(max-width:420px){.mv-cartao{padding:14px 8px}.mv-cartao b{font-size:29px}
+ .mv-linha .cab b i{display:none}}
 </style>
 </head>
 <body>
@@ -2678,7 +2724,8 @@ atualizar:`<path d="M19.6 12a7.6 7.6 0 1 1-2.3-5.5"/><path d="M19.8 3.6v3.8h-3.8
 check:`<circle class="s" cx="12" cy="12" r="8.2"/><path class="o" d="m8.4 12.4 2.5 2.5 4.7-5.2"/>`,
 cadastro:`<circle cx="9.5" cy="8.2" r="3.5"/><path class="s" d="M3.6 19.6c.7-3.2 2.9-4.9 5.9-4.9 1.5 0 2.8.4 3.8 1.3"/><circle class="a" cx="17.6" cy="17.6" r="4.4"/><path class="d" d="m15.7 17.7 1.4 1.4 2.5-2.7"/>`,
 mural:`<rect class="s" x="3.5" y="5.4" width="17" height="15.2" rx="2.4"/><circle class="a" cx="8.6" cy="9.8" r="1.7"/><path d="m3.8 18.4 4.7-4.2 3 2.6 3.4-3 5.3 4.6"/><path class="o" d="M12 2.4v3"/>`,
-escala:`<rect class="s" x="4.5" y="3" width="15" height="18" rx="2.6"/><circle class="a" cx="8.2" cy="8" r="1.5"/><circle class="a" cx="8.2" cy="12.4" r="1.5"/><circle class="a" cx="8.2" cy="16.8" r="1.5"/><path d="M11.6 8h4.8M11.6 12.4h4.8M11.6 16.8h4.8"/>`
+escala:`<rect class="s" x="4.5" y="3" width="15" height="18" rx="2.6"/><circle class="a" cx="8.2" cy="8" r="1.5"/><circle class="a" cx="8.2" cy="12.4" r="1.5"/><circle class="a" cx="8.2" cy="16.8" r="1.5"/><path d="M11.6 8h4.8M11.6 12.4h4.8M11.6 16.8h4.8"/>`,
+movimento:`<path d="M3.6 3.4v17h16.8"/><rect class="s" x="7" y="13.4" width="3.2" height="5.2" rx="1"/><rect class="s" x="11.6" y="9.6" width="3.2" height="9" rx="1"/><rect class="s" x="16.2" y="6.4" width="3.2" height="12.2" rx="1"/><path class="o" d="m7.2 10.6 4.6-3 3.4 1.4 4.4-4.4"/><circle class="a" cx="19.6" cy="4.6" r="1.6"/>`
 };
 function icoApp(n,cls){
   return `<svg class="icone-app ${cls||''}" viewBox="0 0 64 64" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="url(#apem-grad)"/><rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M1.5 18A16.5 16.5 0 0 1 18 1.5h28A16.5 16.5 0 0 1 62.5 18c-10 6.5-20.5 9.5-30.5 9.5S11.5 24.5 1.5 18Z" fill="rgba(255,255,255,.10)"/><g transform="translate(11.8 12.8) scale(1.68)" fill="none" stroke="rgba(4,20,34,.35)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="g-sombra">${ICONES[n]||''}</g><g transform="translate(11.8 11.8) scale(1.68)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#fff" class="g">${ICONES[n]||''}</g></svg>`;
@@ -2723,7 +2770,7 @@ const COLECOES_V4 = ["testemunhos","galeria"];
    com a faixa avisando, e sobe sozinho depois. Pedido de visitante
    não é coleção daqui de propósito: ele tem porta própria, só do
    administrador, e nunca mora no cache do aparelho. */
-const COLECOES_V5 = ["enquetes","materias"];
+const COLECOES_V5 = ["enquetes","materias","presidente"];
 const COLECOES = ["pastores","agenda","financeiro","devocionais","usuarios"].concat(COLECOES_NOVAS, COLECOES_V4, COLECOES_V5);
 function dadosVazios(){ const d={delecoes:[]}; COLECOES.forEach(c=>d[c]=[]); return d; }
 /* A nuvem velha (antes de 17/12) não conhece os módulos novos e
@@ -2744,6 +2791,9 @@ let solicitacoes = [];      // fila de cadastros (só o administrador recebe)
 let codigoCadastro = "";    // código do link, só o administrador recebe
 let visitantes = [];        // quem chegou pelo site (só o administrador, só na memória)
 let cartazes = [];          // mural da capa (admin vê a fila; pastor, só os dele; só na memória)
+let movimentoDados=null;   // {hoje,desde,movimento:[...]} — só na memória
+let _movBuscadoEm=0, _movBuscando=false, _movErro="";
+let movPeriodo=7;          // 1 = hoje, 7, 30
 
 let dados = dadosVazios();
 let eu = null;              // usuário logado {id,nome,pin,perfil}
@@ -2795,7 +2845,7 @@ function dadosProCache(){
   c.oracao=[];                                   // oração não mora em aparelho
   c.usuarios=(dados.usuarios||[]).map(u=>{ const x={...u}; delete x.pin; return x; });
   if(eu.perfil!=="admin"&&eu.perfil!=="secretario"){
-    c.enquetes=[]; c.materias=[]; c.enqueteResultados={};
+    c.enquetes=[]; c.materias=[]; c.presidente=[]; c.enqueteResultados={};
   }
   return c;
 }
@@ -2822,6 +2872,7 @@ function sessaoGuardada(){
 function limparAparelho(){
   ["apem-cache","apem-eu","apem-quem","apem-fila","apem-nomes"].forEach(k=>guarda.apagar(k));
   fila=[]; visitantes=[]; solicitacoes=[]; cartazes=[]; codigoCadastro="";
+  movimentoDados=null; _movBuscadoEm=0; _movErro="";
 }
 let fila = [];
 try{ fila = JSON.parse(guarda.ler("apem-fila")||"[]"); }catch(e){ fila=[]; }
@@ -2847,7 +2898,7 @@ function pode(oque){
      administrador mexia na agenda — ou ele ficava de mãos amarradas,
      ou recebia a chave de tudo, inclusive acessos e oração sigilosa.
      Este perfil cuida da parte dele e não toca em dinheiro nem em acesso. */
-  if(eu.perfil==="secretario") return ["agenda","pastores","igrejas","atas","comunicados","documentos","testemunhos","galeria","enquetes","materias"].includes(oque);
+  if(eu.perfil==="secretario") return ["agenda","pastores","igrejas","atas","comunicados","documentos","testemunhos","galeria","enquetes","materias","presidente"].includes(oque);
   return false;
 }
 function perfilNome(p){ return {admin:"Administrador",secretario:"Secretário",tesoureiro:"Tesoureiro",pastor:"Pastor"}[p]||p; }
@@ -3587,6 +3638,7 @@ function telaMais(){
   if(eu.perfil==="admin"||eu.perfil==="secretario")
     itens.push(["site","comunicados","Site público"+(eu.perfil==="admin"&&visitantes.filter(v=>v.status==="pendente").length?'<span class="selo-fila">'+visitantes.filter(v=>v.status==="pendente").length+"</span>":""),"Quem chegou, enquete, matérias e testemunhos"]);
   if(eu.perfil==="admin"){
+    itens.push(["movimento","movimento","Movimento do site","Visitas e o que a cidade abre — só você vê"]);
     itens.push(["solicitacoes","cadastro","Cadastros"+(solicitacoes.length?'<span class="selo-fila">'+solicitacoes.length+'</span>':""),
       solicitacoes.length?(solicitacoes.length===1?"1 pastor aguardando você":solicitacoes.length+" pastores aguardando você"):"O link pros pastores se cadastrarem"]);
     itens.push(["usuarios","acessos","Acessos","Quem entra no sistema"]);
@@ -4389,7 +4441,7 @@ async function buscarVisitantes(){
     /* Só na memória. Nome, WhatsApp e mensagem de quem pediu oração
        pelo site não moram no cache de aparelho nenhum. */
     visitantes=j.visitantes;
-    if(["site","inicio","mais"].includes(telaAtual)) desenhar();
+    if(["site","inicio","mais","movimento"].includes(telaAtual)) desenhar();
   }catch(e){}
 }
 function htmlVisitantes(){
@@ -4563,6 +4615,112 @@ function formMateria(id){
   },()=>{ apagarRegistro("materias",id); fecharJanela(); desenhar(); aviso("Matéria apagada."); });
 }
 
+/* Link de vídeo, e só link de vídeo — a mesma tranca da nuvem, aqui
+   na tela, pra pessoa saber na hora em vez de descobrir depois que o
+   botão não nasceu. O vídeo mora no YouTube ou no Instagram; o site
+   mostra capa e botão, e o player só carrega no toque. */
+function linkVideoValido(u){
+  u=String(u||"").trim();
+  if(!u||u.length>600||/[\s<>"']/.test(u)) return "";
+  return (/^https:\/\/(www\.|m\.)?youtube\.com\/watch\?[^#]*\bv=[A-Za-z0-9_-]{6,20}([^#]*)?$/.test(u)||
+    /^https:\/\/(www\.|m\.)?youtube\.com\/(shorts|live|embed)\/[A-Za-z0-9_-]{6,20}([?#].*)?$/.test(u)||
+    /^https:\/\/youtu\.be\/[A-Za-z0-9_-]{6,20}([?#].*)?$/.test(u)||
+    /^https:\/\/(www\.)?youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{6,20}([?#].*)?$/.test(u)||
+    /^https:\/\/(www\.)?instagram\.com\/(reel|reels|p|tv)\/[A-Za-z0-9_-]{5,30}\/?([?#].*)?$/.test(u))?u:"";
+}
+function redeDoVideo(u){ return /instagram\.com/.test(u||"")?"Instagram":"YouTube"; }
+/* Célula de planilha guarda no máximo 50 mil caracteres. A imagem
+   encolhe até caber, sem cortar nada, em vez de a gravação falhar
+   depois com o texto já escrito. */
+function encolherFoto(arquivo,pronta){
+  const img=new Image();
+  img.onload=()=>{
+    let L=Math.min(900,img.width), q=.78, saida="";
+    for(let t=0;t<9;t++){
+      const c=document.createElement("canvas");
+      c.width=L; c.height=Math.max(1,Math.round(L*img.height/img.width));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      saida=c.toDataURL("image/jpeg",q);
+      if(saida.length<46000) break;
+      L=Math.round(L*.8); q=Math.max(.48,q-.08);
+    }
+    pronta(saida.length<49000?saida:"");
+  };
+  img.onerror=()=>pronta("");
+  img.src=URL.createObjectURL(arquivo);
+}
+
+/* ---------- Palavra do presidente ---------- */
+function htmlPresidente(){
+  const lista=[...(dados.presidente||[])]
+    .sort((a,b)=>String(b.data||"").localeCompare(String(a.data||""))||
+      String(b.atualizado||"").localeCompare(String(a.atualizado||"")));
+  const noAr=lista.filter(x=>x.publico==="sim"&&String(x.data||"").slice(0,10)<=hojeISO());
+  return `<p class="secao">${ico("devocional")} Palavra do presidente (${lista.length})</p>
+    <p class="dica">O espaço do presidente no site, com retrato, nome e cargo. A palavra mais recente publicada aparece inteira em destaque, e as anteriores ficam guardadas embaixo dela. Sem palavra publicada, a seção simplesmente não existe pro visitante. Você não precisa digitar nada aqui no celular se não quiser: combine o texto com o Muse no chat, que ele grava a linha direto na planilha — aqui você confere, corrige e tira do ar quando quiser.</p>
+    ${nuvemVersao<5?`<div class="card destaque"><p class="meta" style="color:var(--texto);line-height:1.65">A nuvem nova ainda não subiu: a palavra que você lançar aqui fica na fila deste aparelho, com a faixa avisando, e sobe sozinha quando ela entrar. O site não mostra palavra nenhuma até lá.</p></div>`:""}
+    ${lista.length?lista.map(x=>{
+      const atual=noAr.length&&String(noAr[0].id)===String(x.id);
+      return `<div class="card ${atual?"destaque":""}">
+      ${atual?'<span class="selo no-ar">A palavra de agora, no site</span>'
+        :x.publico==="sim"&&String(x.data||"").slice(0,10)>hojeISO()?'<span class="selo esperando">Publicada, entra no dia</span>'
+        :x.publico==="sim"?'<span class="selo passou">Anterior, guardada no site</span>'
+        :'<span class="selo nao">Rascunho, fora do site</span>'}
+      <h3 style="font-size:18.5px;margin-top:8px">${esc(x.titulo||"Palavra do presidente")}</h3>
+      <p class="meta">${esc(x.data?porExtenso(x.data):"")}${x.video?" · ▶ vídeo do "+redeDoVideo(x.video):""}${x.foto?" · foto própria":" · retrato de partida"}</p>
+      ${x.versiculo?`<p class="meta" style="color:var(--texto);font-style:italic;margin-top:8px">${esc(x.versiculo)}</p>`:""}
+      ${x.texto?`<p class="meta" style="color:var(--texto);margin-top:8px;line-height:1.6">${esc(String(x.texto).slice(0,240))}${String(x.texto).length>240?"…":""}</p>`:""}
+      <div class="linha-botoes"><button class="mini" data-editar-presidente="${esc(x.id)}">${ico("lapis")} Editar</button></div></div>`;
+    }).join("")
+      :`<div class="vazio">${icoApp("devocional")}<p>Nenhuma palavra ainda. A primeira pode nascer daqui, ou do texto que você combinar com o Muse no chat — ele grava direto, e ela aparece aqui pra você conferir.</p></div>`}
+    <div class="linha-botoes" style="margin:12px 0 6px"><button class="mini da-escala" id="bt-presidente">＋ Nova palavra</button></div>`;
+}
+function ligarPresidente(){
+  const b=$("#bt-presidente"); if(b) b.onclick=()=>formPresidente(null);
+  document.querySelectorAll("[data-editar-presidente]").forEach(x=>
+    x.onclick=()=>formPresidente(x.dataset.editarPresidente));
+}
+function formPresidente(id){
+  const x=id?(dados.presidente||[]).find(y=>String(y.id)===String(id))
+    :{data:hojeISO(),publico:"sim",nome:"Pastor Anderson Gonçalves Barbosa",cargo:"Presidente da APEM"};
+  if(!x) return; let foto=x.foto||"";
+  janela(`<h2>${id?"Editar a palavra":"Nova palavra do presidente"}</h2>
+    <p class="dica">Texto, vídeo, ou os dois. Colar o texto pronto aqui funciona do mesmo jeito que digitar — e se você combinou com o Muse no chat, ele já gravou e isto é só a conferência.</p>
+    <label>Título</label><input id="f-titulo" value="${esc(x.titulo||"")}" placeholder="Ex.: Mantena vai viver um avivamento">
+    <label>Versículo (se quiser)</label><input id="f-versiculo" value="${esc(x.versiculo||"")}" placeholder="“Oh! Como é bom e agradável viverem unidos os irmãos!” — Salmos 133:1">
+    <label>A palavra</label><textarea id="f-texto" rows="12" placeholder="Separe os parágrafos com uma linha em branco.">${esc(x.texto||"")}</textarea>
+    <label>Vídeo do YouTube ou do Instagram (se tiver)</label>
+    <input id="f-video" value="${esc(x.video||"")}" placeholder="Cole o link que o YouTube ou o Instagram entrega ao compartilhar">
+    <p class="dica" style="margin-top:6px">O vídeo continua morando lá. No site aparece só a capa com o botão de tocar, e o player carrega quando a pessoa toca — página leve e som nenhum sem pedir. Reel do Instagram abre no Instagram, em outra aba.</p>
+    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="max-width:220px;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;margin:0 auto">`:""}</div>
+    <label>Foto desta palavra (se quiser trocar)</label><input id="f-foto" type="file" accept="image/*">
+    <p class="dica" style="margin-top:6px">Sem foto aqui, o site usa o retrato que você já usa nos posts do ministério.</p>
+    <div class="duas">
+      <div><label>Quem assina</label><input id="f-nome" value="${esc(x.nome||"")}"></div>
+      <div><label>Cargo</label><input id="f-cargo" value="${esc(x.cargo||"")}"></div>
+    </div>
+    <label>Data de publicação</label><input id="f-data" type="date" value="${esc(String(x.data||"").slice(0,10))}">
+    ${caixaPublico(x.publico==="sim","a mais recente vira a palavra de agora, e as outras ficam guardadas embaixo. Data futura só entra no dia.")}
+    ${botoesJanela("Salvar a palavra", !!id)}`);
+  $("#f-foto").onchange=e=>{ const a=e.target.files[0]; if(!a) return;
+    encolherFoto(a,pronta=>{
+      if(!pronta){ aviso("Essa imagem não coube na planilha nem reduzida. A palavra vai com o retrato de partida."); return; }
+      foto=pronta;
+      $("#previa-foto").innerHTML=`<img src="${foto}" style="max-width:220px;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;margin:0 auto">`;
+    }); };
+  ligarJanela(()=>{
+    const bruto=campo("f-video"), video=linkVideoValido(bruto);
+    if(bruto&&!video){ aviso("Confira o link do vídeo: precisa ser do YouTube ou do Instagram, do jeito que eles entregam ao compartilhar."); return; }
+    if(!campo("f-texto")&&!video){ aviso("A palavra precisa de texto, de vídeo, ou dos dois."); return; }
+    salvarRegistro("presidente",{id:id||("pres-"+(campo("f-data")||hojeISO())+"-"+uid().slice(0,6)),
+      titulo:campo("f-titulo"),texto:campo("f-texto"),versiculo:campo("f-versiculo"),
+      foto,video,nome:campo("f-nome"),cargo:campo("f-cargo"),
+      data:campo("f-data")||hojeISO(),publico:$("#f-publico").checked?"sim":"nao"});
+    fecharJanela(); desenhar();
+    aviso("Palavra salva ✓");
+  },()=>{ apagarRegistro("presidente",id); fecharJanela(); desenhar(); aviso("Palavra apagada."); });
+}
+
 /* ---------- Site público: testemunhos e cuidado ---------- */
 function telaSite(){
   const lista=dados.testemunhos||[];
@@ -4575,6 +4733,7 @@ function telaSite(){
       <label>DDD e número</label><input id="s-zap" type="tel" value="${esc(zap)}" placeholder="(33) 9 9999-9999">
       <div class="linha-botoes"><button class="mini da-escala" id="s-zap-salvar">Salvar o WhatsApp</button></div></div>`:""}
     ${htmlVisitantes()}
+    ${htmlPresidente()}
     ${htmlEnquetes()}
     ${htmlMaterias()}
     <p class="secao">Testemunhos (${lista.length})</p>
@@ -4586,7 +4745,7 @@ function telaSite(){
       <div class="linha-botoes"><button class="mini" data-editar-tes="${esc(t.id)}">${ico("lapis")} Editar</button></div></div>`).join("")
       :`<div class="vazio">${icoApp("comunicados")}<p>Nenhum testemunho ainda. Quando um pastor autorizar, é aqui que ele entra.</p></div>`}
     <p class="secao">Fotos e vídeos (${(dados.galeria||[]).length})</p>
-    <p class="dica">A galeria de momentos do site. Foto sobe do celular, reduzida sozinha; vídeo entra pelo link do YouTube, leve, e só carrega quando o visitante toca.</p>
+    <p class="dica">A galeria de momentos do site. Foto sobe do celular, reduzida sozinha. Vídeo entra pelo link do YouTube ou do Instagram e continua morando lá: no site aparece a capa com o botão de tocar, e o player só carrega no toque. O vídeo mais recente do YouTube também passa uma vez no mural da capa.</p>
     ${(dados.galeria||[]).length?(dados.galeria||[]).map(x=>`<div class="card">
       ${x.foto?`<img src="${esc(x.foto)}" alt="" style="width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}
       <h3 style="font-size:18px">${x.tipo==="video"?"▶ ":""}${esc(x.titulo)}</h3>
@@ -4595,7 +4754,7 @@ function telaSite(){
       :`<div class="vazio">${icoApp("igrejas")}<p>Nenhuma foto ou vídeo acrescentado ainda. As fotos de partida do site já estão no ar; o acervo novo entra por aqui.</p></div>`}
     <div class="linha-botoes" style="margin:14px 0 90px">
       <button class="mini da-escala" id="bt-foto">＋ Foto</button>
-      <button class="mini da-escala" id="bt-video">＋ Vídeo do YouTube</button></div>
+      <button class="mini da-escala" id="bt-video">＋ Vídeo</button></div>
     <button class="novo" id="bt-novo">＋ Novo testemunho</button>`;
   ligarVoltar();
   const bz=$("#s-zap-salvar"); if(bz) bz.onclick=()=>{
@@ -4604,7 +4763,7 @@ function telaSite(){
     aviso(v?"WhatsApp do cuidado salvo ✓":"WhatsApp apagado. O botão some do site."); desenhar();
   };
   buscarVisitantes();
-  ligarVisitantes(); ligarEnquetes(); ligarMaterias();
+  ligarVisitantes(); ligarPresidente(); ligarEnquetes(); ligarMaterias();
   document.querySelectorAll("[data-editar-tes]").forEach(b=>b.onclick=()=>formTestemunho(b.dataset.editarTes));
   $("#bt-novo").onclick=()=>formTestemunho(null);
   document.querySelectorAll("[data-editar-gal]").forEach(b=>b.onclick=()=>formGaleria(b.dataset.editarGal));
@@ -4618,25 +4777,29 @@ function formGaleria(id,tipoNovo){
     <label>Título</label><input id="f-titulo" value="${esc(x.titulo||"")}" placeholder="Ex.: Aviva Mantena">
     <label>Legenda</label><textarea id="f-legenda" rows="3" placeholder="O que é, onde foi, quem estava.">${esc(x.legenda||"")}</textarea>
     <label>Data</label><input id="f-data" type="date" value="${esc(String(x.data||"").slice(0,10))}">
-    ${video?`<label>Link do YouTube</label><input id="f-video" value="${esc(x.video||"")}" placeholder="https://www.youtube.com/watch?v=…">`
-      :`<div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`:""}</div>
-        <label>Foto</label><input id="f-foto" type="file" accept="image/*">`}
+    ${video?`<label>Link do YouTube ou do Instagram</label><input id="f-video" value="${esc(x.video||"")}" placeholder="Cole o link que eles entregam ao compartilhar">
+        <p class="dica" style="margin-top:6px">Vídeo do YouTube toca dentro do site, depois do toque, e o mais recente passa uma vez no mural da capa. Reel do Instagram abre no Instagram, em outra aba — e ele não entrega capa, então vale mandar uma foto de capa aqui embaixo.</p>`
+      :""}
+    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`:""}</div>
+    <label>${video?"Foto de capa (se quiser)":"Foto"}</label><input id="f-foto" type="file" accept="image/*">
     ${caixaPublico(x.publico==="sim","aparece na galeria de apemmantena.com.br.")}
     ${botoesJanela("Salvar na galeria", !!id)}`);
   const ff=$("#f-foto");
-  if(ff) ff.onchange=e=>{ const a=e.target.files[0]; if(!a) return; const img=new Image();
-    img.onload=()=>{ const L=Math.min(1200,img.width), A=Math.round(L*img.height/img.width);
-      const c=document.createElement("canvas"); c.width=L; c.height=A;
-      c.getContext("2d").drawImage(img,0,0,L,A); foto=c.toDataURL("image/jpeg",.8);
-      $("#previa-foto").innerHTML=`<img src="${foto}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`; };
-    img.src=URL.createObjectURL(a); };
+  if(ff) ff.onchange=e=>{ const a=e.target.files[0]; if(!a) return;
+    /* A célula guarda 50 mil caracteres: foto grande de celular
+       estourava isso calada, e a gravação falhava depois. */
+    encolherFoto(a,pronta=>{
+      if(!pronta){ aviso("Essa imagem não coube na planilha nem reduzida. Tente uma foto mais simples."); return; }
+      foto=pronta;
+      $("#previa-foto").innerHTML=`<img src="${foto}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`;
+    }); };
   ligarJanela(()=>{
     if(!campo("f-titulo")){ aviso("Falta o título."); return; }
-    const link=video?campo("f-video"):"";
-    if(video && !/(youtube\.com|youtu\.be)/.test(link)){ aviso("Confira o link: precisa ser do YouTube."); return; }
+    const link=video?linkVideoValido(campo("f-video")):"";
+    if(video && !link){ aviso("Confira o link: precisa ser do YouTube ou do Instagram, do jeito que eles entregam ao compartilhar."); return; }
     if(!video && !foto){ aviso("Escolha a foto primeiro."); return; }
     salvarRegistro("galeria",{id:id||uid(),tipo:x.tipo,titulo:campo("f-titulo"),
-      legenda:campo("f-legenda"),data:campo("f-data"),foto:video?"":foto,video:link,
+      legenda:campo("f-legenda"),data:campo("f-data"),foto,video:link,
       publico:$("#f-publico").checked?"sim":"nao"});
     fecharJanela(); desenhar(); aviso("Galeria salva ✓");
   },()=>{ apagarRegistro("galeria",id); fecharJanela(); desenhar(); aviso("Item apagado da galeria."); });
@@ -4952,6 +5115,291 @@ function formCartaz(){
 }
 
 /* ---------- navegação e entrada ---------- */
+
+/* ============================================================
+   MOVIMENTO DO SITE (18/12/2026, pedido do Anderson)
+
+   Ele pediu um contador de visitas, e a recomendação que ficou
+   foi não pôr odômetro na capa: número pequeno de site novo
+   trabalha contra uma associação de 1959, e quem precisa do
+   número pra decidir é a diretoria. Então o contador mora aqui,
+   só pro administrador, e o site público não mostra número
+   nenhum — a porta pública nem entrega movimento.
+
+   O que a nuvem guarda é uma linha por dia, evento e alvo, com o
+   total somado. Não há visita, sessão, código de aparelho,
+   endereço de internet nem horário em lugar nenhum, então esta
+   tela não tem como mostrar pessoa — e não finge que tem. Por
+   isso "aparelhos" na semana é média por dia, não gente única:
+   sem código guardado, ninguém liga a terça de alguém à quarta
+   dela, e essa troca é de propósito.
+
+   Movimento vive só na memória, como quem chegou pelo site. É
+   número somado, não é dado de pessoa, mas é o movimento interno
+   da associação, e aparelho compartilhado não precisa ficar com
+   ele guardado depois que o Anderson sai.
+   ============================================================ */
+
+async function buscarMovimento(forcar){
+  if(!eu||eu.perfil!=="admin"||nuvemVersao<5||_movBuscando) return;
+  if(!forcar&&(_movErro||(movimentoDados&&Date.now()-_movBuscadoEm<60000))) return;
+  _movBuscando=true;
+  try{
+    const j=await falarComNuvem({acao:"movimento-ler",id:eu.id,pin:eu.pin},30000);
+    if(!j.ok||!Array.isArray(j.movimento)) throw new Error(j.erro||"A nuvem não entregou o movimento.");
+    movimentoDados=j; _movBuscadoEm=Date.now(); _movErro="";
+  }catch(e){
+    _movErro="Não consegui buscar o movimento agora. Confira a internet e toque em Atualizar — nenhum número velho fica disfarçado de número de hoje.";
+  }
+  _movBuscando=false;
+  if(telaAtual==="movimento") desenhar();
+}
+function movDia(base,desloca){
+  const d=dataDe(base)||new Date();
+  d.setDate(d.getDate()+desloca);
+  return iso(d);
+}
+function movNum(n){ return (Number(n)||0).toLocaleString("pt-BR"); }
+function movPlural(n,um,muitos){ return movNum(n)+" "+(n===1?um:muitos); }
+function movMedia(n){
+  if(!n) return "0";
+  return n<10&&Math.round(n*10)%10?n.toLocaleString("pt-BR",{maximumFractionDigits:1}):movNum(Math.round(n));
+}
+function telaMovimento(){
+  if(eu.perfil!=="admin"){
+    $("#tela").innerHTML=`${cabecalho("Movimento do site","")}<div class="vazio">${icoApp("acessos")}
+      <p>O movimento do site é só do administrador. A nuvem confere isso lá dentro também, então esta tela não é a única tranca.</p></div>`;
+    ligarVoltar(); return;
+  }
+  const cab=cabecalho("Movimento do site",
+    "Quantas visitas o site recebeu e o que a cidade abre nele. Só você vê: não existe contador na capa, e a porta pública não entrega estes números pra ninguém.");
+  if(nuvemVersao<5){
+    $("#tela").innerHTML=`${cab}
+      <div class="card destaque"><h3 style="font-size:18px">A contagem está pronta e fechada</h3>
+      <p class="meta" style="color:var(--texto);line-height:1.65;margin-top:8px">O site só começa a contar quando a nuvem nova subir. Antes disso ele não manda nada nem marca aparelho nenhum, então no dia da colagem o painel nasce zerado de verdade — sem passado inventado e sem passado colhido escondido.<br><br>
+      Quando abrir, aqui aparecem as visitas de hoje, da semana e do mês, quantos aparelhos diferentes passaram por dia, qual ficha de igreja foi a mais aberta, quantos toques o “como chegar” recebeu, o quiz, o formulário de quem chega e os cartazes do mural.</p></div>
+      ${htmlMovPrivacidade()}`;
+    ligarVoltar(); return;
+  }
+  buscarMovimento(); buscarVisitantes();
+  if(!movimentoDados){
+    $("#tela").innerHTML=`${cab}
+      <div class="vazio">${icoApp("movimento")}<p>${_movErro?esc(_movErro)
+        :"Buscando o movimento na nuvem. Ela demora alguns segundos pra partir, como sempre."}</p></div>
+      ${_movErro?'<div class="linha-botoes"><button class="mini da-escala" id="mov-atualizar">Atualizar</button></div>':""}`;
+    ligarVoltar();
+    const b=$("#mov-atualizar"); if(b) b.onclick=()=>{ _movErro=""; desenhar(); buscarMovimento(true); };
+    return;
+  }
+
+  const linhas=movimentoDados.movimento||[];
+  const hoje=movimentoDados.hoje||hojeISO(), desde=movimentoDados.desde||"";
+  const soma=(evento,de,ate)=>linhas
+    .filter(r=>r.evento===evento&&r.data>=de&&r.data<=ate)
+    .reduce((a,r)=>a+(Number(r.total)||0),0);
+  const periodo=dias=>({dias, de:movDia(hoje,-(dias-1)), ate:hoje,
+    deAntes:movDia(hoje,-(2*dias-1)), ateAntes:movDia(hoje,-dias)});
+  /* A média divide pelos dias em que a contagem já existia. Dividir
+     três dias de site por trinta faria o Anderson achar que ninguém
+     entra, quando o que falta é tempo. */
+  const diasContados=p=>{
+    const inicio=desde&&desde>p.de?desde:p.de;
+    return Math.max(1,Math.round((dataDe(hoje)-dataDe(inicio))/86400000)+1);
+  };
+  const aparelhosPorDia=p=>soma("aparelho",p.de,p.ate)/diasContados(p);
+  const pedidos=(de,ate)=>(visitantes||[]).filter(v=>{
+    const d=v.enviado?iso(new Date(v.enviado)):""; return d>=de&&d<=ate; }).length;
+
+  const cartaoResumo=(rotulo,p,hojeMesmo)=>{
+    const visitas=soma("visita",p.de,p.ate);
+    return `<div class="mv-cartao ${hojeMesmo?"hoje":""}">
+      <span>${rotulo}</span><b>${movNum(visitas)}</b>
+      <i>${visitas===1?"visita":"visitas"}</i>
+      <p>${hojeMesmo
+        ?"≈ "+movPlural(soma("aparelho",p.de,p.ate),"aparelho","aparelhos")
+        :"≈ "+movMedia(aparelhosPorDia(p))+" aparelhos por dia"}</p></div>`;
+  };
+  const resumo=`<div class="mv-resumo">
+      ${cartaoResumo("Hoje",periodo(1),true)}
+      ${cartaoResumo("7 dias",periodo(7))}
+      ${cartaoResumo("30 dias",periodo(30))}
+    </div>
+    <p class="mv-nota">Visita é a abertura do site numa aba nova — recarregar a mesma aba não conta de novo, então o seu próprio teste não infla o número. Aparelho é aproximação: cada celular ou computador conta uma vez por dia, sem código guardado, e por isso a semana mostra média por dia em vez de fingir que conhece gente única.${desde?" A contagem começou em "+esc(curta(desde))+".":""}</p>`;
+
+  if(!desde){
+    $("#tela").innerHTML=`${cab}${resumo}
+      <div class="vazio">${icoApp("movimento")}<p><b>Ligada e ainda zerada.</b><br><br>
+      A nuvem nova já está no ar e o site já conta, mas nenhuma visita chegou até aqui ainda. O número sobe sozinho quando alguém abrir apemmantena.com.br e fechar ou esconder a página — é nessa hora que a visita manda o pacote dela, uma chamada só, pra não atrasar site nenhum.<br><br>
+      Nada aqui nasce com número de exemplo.</p></div>
+      <div class="linha-botoes"><button class="mini da-escala" id="mov-atualizar">Atualizar</button></div>
+      ${htmlMovPrivacidade()}`;
+    ligarVoltar();
+    $("#mov-atualizar").onclick=()=>buscarMovimento(true);
+    return;
+  }
+
+  const p=periodo(movPeriodo);
+  const nomeDoPeriodo=movPeriodo===1?"hoje":movPeriodo===7?"nos últimos 7 dias":"nos últimos 30 dias";
+  const porAlvo=(eventos)=>{
+    const mapa={};
+    linhas.filter(r=>eventos.includes(r.evento)&&r.data>=p.de&&r.data<=p.ate&&r.alvo)
+      .forEach(r=>{
+        const x=mapa[r.alvo]=mapa[r.alvo]||{alvo:r.alvo,rotulo:r.rotulo||r.alvo};
+        if(r.rotulo) x.rotulo=r.rotulo;
+        x[r.evento]=(x[r.evento]||0)+(Number(r.total)||0);
+      });
+    return Object.values(mapa);
+  };
+  const igrejas=porAlvo(["ficha","mapa"])
+    .sort((a,b)=>((b.ficha||0)+(b.mapa||0))-((a.ficha||0)+(a.mapa||0)));
+  const cartazesMov=porAlvo(["cartaz-visto","cartaz-ampliado"])
+    .sort((a,b)=>((b["cartaz-visto"]||0)+(b["cartaz-ampliado"]||0))-
+                  ((a["cartaz-visto"]||0)+(a["cartaz-ampliado"]||0)));
+  const visitas=soma("visita",p.de,p.ate);
+  const visitasAntes=soma("visita",p.deAntes,p.ateAntes);
+  const fichas=soma("ficha",p.de,p.ate), mapas=soma("mapa",p.de,p.ate);
+  const quiz=soma("quiz",p.de,p.ate), form=soma("formulario",p.de,p.ate);
+  const chegaram=pedidos(p.de,p.ate);
+  const vistos=soma("cartaz-visto",p.de,p.ate), ampliados=soma("cartaz-ampliado",p.de,p.ate);
+
+  /* A leitura em português é a tela de verdade. Número solto obriga
+     o Anderson a interpretar no meio do dia; frase com o que
+     aconteceu, não. Cada frase só aparece se o número dela existir. */
+  const frases=[];
+  if(visitas){
+    let f="O site recebeu <b>"+movPlural(visitas,"visita","visitas")+"</b> "+nomeDoPeriodo+
+      ", de cerca de <b>"+(movPeriodo===1?movPlural(soma("aparelho",p.de,p.ate),"aparelho","aparelhos")
+        :movMedia(aparelhosPorDia(p))+" aparelhos por dia")+"</b>.";
+    /* Comparação só com o período anterior inteiro dentro da
+       contagem. Comparar semana cheia com três dias de site é
+       número bonito e mentira. */
+    if(movPeriodo>1&&desde<=p.deAntes){
+      if(visitasAntes>0){
+        const dif=Math.round((visitas-visitasAntes)*100/visitasAntes);
+        f+=dif===0?" É o mesmo movimento do período anterior."
+          :" São <b>"+Math.abs(dif)+"% "+(dif>0?"a mais":"a menos")+"</b> que "+(movPeriodo===7?"na semana anterior":"nos 30 dias anteriores")+
+            " ("+movPlural(visitasAntes,"visita","visitas")+").";
+      }else f+=" No período anterior não houve visita nenhuma registrada.";
+    }else if(movPeriodo>1){
+      f+=" Ainda é cedo pra comparar: a contagem começou em "+esc(curta(desde))+".";
+    }
+    frases.push(f);
+  }else{
+    frases.push("Nenhuma visita registrada "+nomeDoPeriodo+". A contagem existe desde "+esc(curta(desde))+", então isto é silêncio de verdade, não painel quebrado.");
+  }
+  const maisAberta=[...igrejas].sort((a,b)=>(b.ficha||0)-(a.ficha||0))[0];
+  if(maisAberta&&(maisAberta.ficha||0)>0)
+    frases.push("A ficha da <b>"+esc(maisAberta.rotulo)+"</b> foi a mais aberta, "+
+      movPlural(maisAberta.ficha,"vez","vezes")+
+      (igrejas.length>1?" — "+movPlural(fichas,"abertura","aberturas")+" de ficha no total, em "+
+        movPlural(igrejas.length,"igreja","igrejas")+".":"."));
+  if(mapas){
+    const maisMapa=[...igrejas].sort((a,b)=>(b.mapa||0)-(a.mapa||0))[0];
+    frases.push("O “como chegar” foi tocado <b>"+movPlural(mapas,"vez","vezes")+"</b>"+
+      (maisMapa&&(maisMapa.mapa||0)>0?", e o caminho mais pedido foi o da <b>"+esc(maisMapa.rotulo)+"</b>":"")+
+      ". Toque no mapa é gente pensando em ir, não só em olhar.");
+  }else if(fichas){
+    frases.push("Ninguém tocou no “como chegar” "+nomeDoPeriodo+", mesmo com ficha sendo aberta. Igreja sem endereço conferido não tem botão de mapa — completar a ficha em Mais → Igrejas é o que destrava este número.");
+  }
+  if(form||chegaram)
+    frases.push("<b>"+movPlural(form,"visita chegou","visitas chegaram")+"</b> ao formulário de quem chega, e <b>"+
+      movPlural(chegaram,"pedido chegou","pedidos chegaram")+"</b> de verdade na sua fila."+
+      (form&&!chegaram?" A porta está sendo achada; o que falta é a pessoa se sentir segura pra escrever.":""));
+  if(vistos||ampliados){
+    const top=cartazesMov[0];
+    frases.push("Os cartazes do mural foram vistos <b>"+movPlural(vistos,"vez","vezes")+"</b> e ampliados <b>"+
+      movPlural(ampliados,"vez","vezes")+"</b> pra ler a data"+
+      (top?". O que mais passou foi “<b>"+esc(top.rotulo)+"</b>”":"")+".");
+  }
+  if(quiz) frases.push("O quiz bíblico foi concluído <b>"+movPlural(quiz,"vez","vezes")+"</b>.");
+
+  /* Gráfico do período; em "hoje" ele mostra a semana, porque uma
+     barra só não diz nada. */
+  const diasDoGrafico=movPeriodo===1?7:movPeriodo;
+  const barras=[];
+  for(let i=diasDoGrafico-1;i>=0;i--){
+    const dia=movDia(hoje,-i);
+    barras.push({dia,visitas:soma("visita",dia,dia),antes:desde&&dia<desde});
+  }
+  const teto=Math.max(1,...barras.map(b=>b.visitas));
+  const grafico=`<p class="secao">${ico("movimento")} Visitas por dia${movPeriodo===1?" — a semana, pra hoje ter contexto":""}</p>
+    <div class="card"><div class="mv-grafico ${diasDoGrafico>7?"muitos":""}">
+      ${barras.map((b,i)=>{
+        const d=dataDe(b.dia);
+        const rotulo=diasDoGrafico<=7?DIAS[d.getDay()].slice(0,3)
+          :(i%5===0||i===barras.length-1?d.getDate()+"/"+(d.getMonth()+1):"");
+        return `<div class="mv-dia ${b.dia===hoje?"hoje":""} ${b.antes?"antes":""}"
+            title="${esc(curta(b.dia))}: ${b.antes?"a contagem ainda não existia":movPlural(b.visitas,"visita","visitas")}">
+          <span class="mv-valor">${diasDoGrafico<=7||b.visitas===teto&&b.visitas?movNum(b.visitas):""}</span>
+          <span class="mv-barra" style="height:${b.visitas?Math.max(6,Math.round(b.visitas*100/teto)):0}%"></span>
+          <span class="mv-rotulo">${esc(rotulo)}</span></div>`;
+      }).join("")}
+    </div>
+    ${barras.some(b=>b.antes)?`<p class="mv-nota" style="margin:12px 0 0">Os dias riscados são de antes da contagem existir (${esc(curta(desde))}). Dia sem visita e dia sem contador não são a mesma coisa.</p>`:""}
+    </div>`;
+
+  const listaDe=(titulo,icone,itens,principal,secundario,rotP,rotS,vazio)=>{
+    const max=Math.max(1,...itens.map(x=>x[principal]||0));
+    return `<p class="secao">${ico(icone)} ${titulo}</p>
+      ${itens.length?`<div class="card">${itens.slice(0,8).map(x=>`
+        <div class="mv-linha">
+          <div class="cab"><span>${esc(x.rotulo)}</span>
+            <b>${movNum(x[principal]||0)}<i> ${rotP}</i></b></div>
+          <div class="trilho"><div class="cheio" style="width:${Math.round((x[principal]||0)*100/max)}%"></div></div>
+          <p class="meta" style="margin-top:5px">${movNum(x[secundario]||0)} ${rotS}</p>
+        </div>`).join("")}
+        ${itens.length>8?`<p class="mv-nota" style="margin:10px 0 0">E mais ${movPlural(itens.length-8,"item","itens")} com movimento menor.</p>`:""}
+      </div>`
+      :`<div class="card"><p class="meta" style="color:var(--texto);line-height:1.65">${vazio}</p></div>`}`;
+  };
+
+  $("#tela").innerHTML=`${cab}${resumo}
+    <div class="mv-abas" role="group" aria-label="Período do movimento">
+      ${[[1,"Hoje"],[7,"7 dias"],[30,"30 dias"]].map(([d,r])=>
+        `<button data-mov-periodo="${d}" aria-pressed="${movPeriodo===d}">${r}</button>`).join("")}
+    </div>
+    <div class="card destaque mv-leitura">
+      <h3 style="font-size:18px">O que os números dizem</h3>
+      ${frases.map(f=>`<p>${f}</p>`).join("")}
+    </div>
+    ${grafico}
+    ${listaDe("Igrejas que a cidade procura","igrejas",igrejas,"ficha","mapa",
+      "fichas abertas","toques em “como chegar”",
+      "Nenhuma ficha de igreja foi aberta "+nomeDoPeriodo+". Quando a cidade começar a procurar igreja, é aqui que aparece qual ela procura — e igreja com endereço e horários completos tem muito mais o que mostrar.")}
+    ${listaDe("Cartazes do mural","mural",cartazesMov,"cartaz-visto","cartaz-ampliado",
+      "vezes na tela","ampliações pra ler a data",
+      "Nenhum cartaz passou na tela de ninguém "+nomeDoPeriodo+". Sem cartaz aprovado a capa roda com o acervo real, e foto do acervo não entra nesta contagem de propósito.")}
+    <p class="secao">${ico("chat")} Quem chega e o quiz</p>
+    <div class="mv-tres">
+      <div class="mv-cartao"><span>Formulário</span><b>${movNum(form)}</b><i>chegaram até ele</i></div>
+      <div class="mv-cartao"><span>Pedidos</span><b>${movNum(chegaram)}</b><i>na sua fila</i></div>
+      <div class="mv-cartao"><span>Quiz</span><b>${movNum(quiz)}</b><i>concluídos</i></div>
+    </div>
+    <p class="mv-nota">Pedido não é contagem nova: é a fila de quem chegou pelo site, que já existia e continua só sua. Ela aparece aqui porque formulário visto sem pedido e pedido sem formulário contam histórias diferentes.</p>
+    <div class="linha-botoes" style="margin-top:16px">
+      <button class="mini da-escala" id="mov-atualizar">${ico("atualizar")} Atualizar</button>
+    </div>
+    <p class="mv-nota">${_movBuscadoEm?"Buscado às "+new Date(_movBuscadoEm).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+". ":""}A visita que está acontecendo agora entra quando a pessoa fecha ou esconde a página, ou depois de um tempo de visita longa. Não é contador ao vivo, e não precisa ser.</p>
+    ${htmlMovPrivacidade()}`;
+  ligarVoltar();
+  document.querySelectorAll("[data-mov-periodo]").forEach(b=>b.onclick=()=>{
+    movPeriodo=Number(b.dataset.movPeriodo); desenhar(); });
+  $("#mov-atualizar").onclick=()=>buscarMovimento(true);
+}
+function htmlMovPrivacidade(){
+  return `<p class="secao">${ico("acessos")} O que isto não sabe, de propósito</p>
+    <div class="card"><p class="meta" style="color:var(--texto);line-height:1.7">
+    Não tem Google Analytics, cookie de publicidade nem serviço de fora. A planilha guarda uma linha
+    por dia e por coisa contada, com o total — <b>sem nome, sem endereço de internet, sem código de
+    aparelho, sem horário, sem cidade e sem de onde a pessoa veio</b>. O aparelho guarda só a data
+    em que contou, e quem pede ao navegador pra não ser acompanhado não entra nem no número.<br><br>
+    Por isso não existe "quem visitou", nem "quantas pessoas diferentes na semana": sem código
+    guardado, ninguém liga a terça de uma pessoa à quarta dela. O que dá pra saber com honestidade
+    é o movimento, e é ele que está aqui. O rodapé do site conta isto pra cidade também.<br><br>
+    Termômetro não é ata: bloqueador, aparelho sem memória e visita que morre antes da nuvem
+    responder deixam o número um pouco menor que a realidade.</p></div>`;
+}
+
 const TELAS=[
   {id:"inicio",i:"inicio",n:"Início",f:telaInicio,aba:true},
   {id:"agenda",i:"agenda",n:"Agenda",f:telaAgenda,aba:true},
@@ -4969,6 +5417,7 @@ const TELAS=[
   {id:"solicitacoes",f:telaSolicitacoes,sóAdmin:true},
   {id:"site",f:telaSite},
   {id:"mural",f:telaMural},
+  {id:"movimento",f:telaMovimento,sóAdmin:true},
   {id:"usuarios",f:telaUsuarios,sóAdmin:true}
 ];
 function desenharAbas(){
