@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- A nuvem do Google demora pra partir e ainda redireciona. Abrir
+     as conexões cedo, em paralelo com a página, tira parte dessa
+     espera do caminho de quem está entrando. -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>APEM — Associação dos Pastores Evangélicos de Mantena</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAGvUlEQVR42sWXa2xU1xHHf3Pu3bfX2IsBg7GBNLwSFYptKJiWkJYoTV9KIW2UlkglSlKljapWCh/6SqpUapVESlSEkEIbUSmKiiIRaGlT9YWAUpwEGwolBYMD2BCHh7322vvee8/0wy6uUUweEm5G98u99+jM//xnzsx/BBBAASJNrevE6LdRbQXilX83whQYQaRDrWzJ9XbsqHwXAQzcZiJNI1vFmA3l5ZYJMTGV7e22XG/8YdhnHUAjTYkXjBvcgPX8q0snBoFasNa4wWY3nm3yUhd3SWRWy91GzE5VzwNxJs752HCoL+K6Vu1XnGDN9OcRaao4Nky8SfkRBJ3hAi2olf/DyceaqeRZiwFifHQWcz80fyIYkXeRqgpqbfk+fwj7wACMMVhryWSzkC+AtdciCLgEohFCwSCqiqqOAxx8qx8cgKpWHPukB5PguMxfOJe2lsXMntlAVTQCjsOVgSSHj75Je+dRRi5fQaIxYtEo1trRPbL5HJrPE4pX44gZzTj3vZw7jkN6ZAQxyrq7P8/3HnmAlUuX4FuPvv5B0sNppFiktq6GqVPq6E+m2L7rVTZtfZG3uroJTaomFAwznBxgScsi7lqzime3bMMiOAgKSHRWs457U7HkBodo/eQSNv3iR6xobWHfax1s++0O9r9+hIsXL5HLF5CGeiLZHHOn1bHuy5/jwfX3MmVyDU8+u4VnNr9Avj/FnAVzOPjqdkayOVrXrCVfsgQcF1W9PgDfL/LIA/fxxGOP0nXmLD/++Sb+tucAeB4SCROwSrB1MW5tDSWvRGZvO2TSxKfU8t1vbeDJjY+y5+AbbN78a375zOOkMkXu+toGLl8eJBSJjObIuABUFVHLH1/eyurly1i99n727fwdwYYmwuEIYPCKJaKrVpDdv5/IyuV4XWdgaJCib8n1nmde21Lad79EIjGZf7z+Bnfc8xC+5xEKh7FWkcpNcgI103/6rowXoeR5vLzrTzQ21vPUD79P1dSpnOg6zeWLlylkspSsjx0YwC95mMaZZM5fIHfxCp71abu9jacf38iUyQlOdHXTOLOBA6910Nv7NsFQ6Jqadx0Gyn3SK5UoFvN8c/09PP2Tx4jH4/xl7352/3Uvhw4fp+d8HyNDQ5hVbTQOpfj0vJu4/751fPZTKzh8/ATf+cHP6Dx0mN9v/xVtS1tY+YV7OXnyzPuHYDQMImCE7OAQtXW1PLT+qzz49bXMnTsL1JAczlDIZXmi/RAbV61gbmISf/9nB1u2vsjO3X9GreKGQgRDLh17XuFKMsXtX/wGkar4+wO4qiIoFQGlJIIHBGZMY9GtC1g0p4lZsSiTHIcd+RLhU910dxzhXH8/1NQQnlaPg8LwMJkLfdzUUE9NIsG//3OaQDD43iEAsL6Peh5MryNwyy04N8/BJGrJKBRzWcjkob8fDrZDYyOc7UEWzie2tIVAPFYOIwKehx0aInvsOKV/HSOcKyKBwGgSjgvAWh9CQcJrVmMWLkB8D9v3Dt6VfmyxCI6LicfQ6fWYRAKbTOKGwkjQxZ7txSaTaKGERXHCYUz9VJyZDThA8cBBCgcPYQJBUB2nEopgCwXCy5oJ3LqA/JGj6KV+bFUMU5fARKeiAmSycOIUimIWzsfr6YULfWiiBjN9GiYcRXwPTQ1T6j1HsasLd2Yj0eVL8U+dwe8fRALuOAyIYIt5wiuWYati2Koq3I/NxgRDSDqNn80jRpBYFI1F8fr6IJXGFgo4s5pwq2LoUArN5hBjkOoqiFdh8wX87tOYTBa6eyj2vI0EA+P3AlVLcWCA2GduQ4fTeJ1HKHSfwU8OocUSBoFYCNM4g3BzK8y7Gd9a3GyW/EvbKV0aAN+W5XbYxa2bTGDBfMKfWAzpDJn2TsR1YNxSLIKXyxL/0p2IGLJ79mNHMljHIK6DEVO+HtZivRISDBH++EK8dBrXGPJvnQMFMQ6gqPpIyS9f68kJqu5YjXfsTfInTiPh0HhJqPiAG49QHBgE4+IGAuUGpWMEhwiOCNb6eMU8Ik75xMEgAS1jHLsWwBYLGAfcaDU2XyjrwusWIs9HAw6KIgqilJOv8q4CooII2LLALBfYSoFRrTitKF1FwYBRUKsVhsp6IDOeLpSAi6gilb5d0bL/E7VjpgejY0cJGXtonNGvwtWNyvOJAmQM0IkYrYC9tiGMpfFGjgWorfjsNIo8VyZS7YT4G38wsYKIIs85Xuqdk271tNnGDTajvr2W3BtuFlTFCbrWL/0m13v4KQcwXmr+H9x4rlGM01wu0hNEhBhBjFHf35brrX4YepCPejz/L8CIHyIQyCOuAAAAAElFTkSuQmCC">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACiUlEQVR42oWTzWtUWRDFf3Xvfa/TrzNJE0liOzKNLvxuMTEEFVEEER0cmMWIuHCnK0H/AVFR0I0bF5KFi9kO8we4HEVcKdKKiuJosE3MZDOTNN2d97r7vVsuOn6OaEEtilOnqOLUEYB8eeyiiDmFahGQ5fxaKKCILKr663Gtes7my2MXjAnOgc9/h8wHXMgbE+x1gyMiUXmsBdL3JdkYgyxX3iuq+v9N0MSBRJ8i1lqyLKPZaEI3BQEJQwqFXpuqIiLivReQyC1PEwARobFYJ+gL2b1rOz+OjuDTlBe1GR49fIoEAbkwJIljokIBQCUqj+t7cjuO2bdnkpPHj7KwWGd6dg7J5Vg7PERfPs+Vazeozcxx+ewZLl2dotlqQ1Qe1x/WTqgZWqdHTpzRZy9f6urKboWisqqi7DioDKzRzTsP6M1bd/Re9aEeOnZS3egm7V8zoTYoli4AWOeYnZtHRfhl/x5WlFZisgw30M+WLRs4OLmddpKQJG3++XeBx0+e48KQz07oxjGdVotdP+/n1yOH+am/n2ptllzaZfrtPH/c/AvbaXP6t8NM/f4nmbXLA0TQNMWURgi3VaiL4L2HICCXxLSbS1AcZHDFEL7dofFmhujvV/BfHfdBWPW4sQq6qsRAo4kBfBDgR4eJvCJJQroUY5xhaHwrXoT23Xv0ZFQVMQbiBP/gEd3p19DpIIUIt3E9PsrTvV9FGy0kyqEb1mHSDBH5KCMiqBV8o4UEDoyBLEO9732mtWAsmmVolmILEXhwoEsgfaiKdL3YQgFUe2ndF1ZSxFqQUElVEU2sK5ZCY4J94AWkR/x+iBgnqv6yTevzt93giBUxFSD3ieu+ZecF1exqXKuefwdmlxTG6N54oAAAAABJRU5ErkJggg==">
@@ -247,6 +252,21 @@ h2.tela,.ano-mes{text-shadow:0 1px 10px rgba(238,243,246,.9)}
 .funcao-caixa{margin-top:20px;border:2px solid var(--teal);background:#f2f8fa;border-radius:18px;padding:16px}
 .funcao-caixa h3{font-size:18px;color:var(--marinho)}
 .funcao-caixa .ajuda{color:var(--suave);font-size:14.5px;line-height:1.55;margin:7px 0 0}
+
+/* entrada rápida: sinal de vida sem travar a tela */
+#atualizando{background:#eaf4f7;color:#0d6178;text-align:center;padding:8px 12px;font-size:13.5px;font-weight:800}
+#atualizando.sem-rede{background:#fdf3e0;color:#7a5a12}
+.girando{display:inline-block;width:17px;height:17px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;
+ border-radius:50%;vertical-align:-3px;margin-right:10px;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.girando{animation:none}}
+.btn:disabled{opacity:.75;cursor:wait}
+.selo-falta{display:block;background:#fdf3e0;border:1.5px solid var(--ouro);color:#6b4d0d;border-radius:12px;
+ padding:11px 14px;font-size:14.5px;font-weight:700;line-height:1.5;margin-top:12px}
+.barra-res{margin-top:12px}
+.barra-res .cab{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:700}
+.barra-res .trilho{height:11px;background:#e3edf2;border-radius:999px;overflow:hidden;margin-top:6px}
+.barra-res .cheio{height:100%;background:var(--teal);border-radius:999px}
 </style>
 </head>
 <body>
@@ -280,6 +300,7 @@ h2.tela,.ano-mes{text-shadow:0 1px 10px rgba(238,243,246,.9)}
     <button class="ic" id="bt-atualizar" title="Atualizar">↻</button>
     <button class="ic" id="bt-sair">Sair</button>
   </header>
+  <div id="atualizando" class="oculto" aria-live="polite"></div>
   <div id="faixa" class="oculto"></div>
   <main id="tela"></main>
   <nav id="abas"></nav>
@@ -2663,7 +2684,14 @@ const COLECOES_NOVAS = ["igrejas","atas","oracao","comunicados","documentos","co
    e joga fora o que não conhece, então testemunho lançado antes da
    troca fica na fila deste aparelho e sobe sozinho depois. */
 const COLECOES_V4 = ["testemunhos","galeria"];
-const COLECOES = ["pastores","agenda","financeiro","devocionais","usuarios"].concat(COLECOES_NOVAS, COLECOES_V4);
+/* Enquete e matéria são da nuvem 5. A 4 não conhece as abas e
+   jogaria fora o lançamento respondendo "ok", então o que a
+   diretoria lançar antes da troca fica na fila deste aparelho,
+   com a faixa avisando, e sobe sozinho depois. Pedido de visitante
+   não é coleção daqui de propósito: ele tem porta própria, só do
+   administrador, e nunca mora no cache do aparelho. */
+const COLECOES_V5 = ["enquetes","materias"];
+const COLECOES = ["pastores","agenda","financeiro","devocionais","usuarios"].concat(COLECOES_NOVAS, COLECOES_V4, COLECOES_V5);
 function dadosVazios(){ const d={delecoes:[]}; COLECOES.forEach(c=>d[c]=[]); return d; }
 /* A nuvem velha (antes de 17/12) não conhece os módulos novos e
    IGNORA o que recebe deles, respondendo "ok" do mesmo jeito. Por
@@ -2681,6 +2709,7 @@ let nuvemV2 = false;
 let nuvemVersao = 0;
 let solicitacoes = [];      // fila de cadastros (só o administrador recebe)
 let codigoCadastro = "";    // código do link, só o administrador recebe
+let visitantes = [];        // quem chegou pelo site (só o administrador, só na memória)
 
 let dados = dadosVazios();
 let eu = null;              // usuário logado {id,nome,pin,perfil}
@@ -2695,8 +2724,71 @@ let diaSel = hojeISO();
 const _mem = {};
 const guarda = {
   ler(k){ try{ const v=localStorage.getItem(k); return v===null?(_mem[k]||null):v; }catch(e){ return _mem[k]||null; } },
-  gravar(k,v){ _mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
+  gravar(k,v){ _mem[k]=v; try{ localStorage.setItem(k,v); }catch(e){} },
+  apagar(k){ delete _mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
 };
+
+/* ============================================================
+   CACHE DO APARELHO, COM DONO (18/12/2026)
+   Medido contra a nuvem real: só a lista de nomes, 193 bytes,
+   levava ~3 s. O gargalo é a partida e o redirecionamento do
+   Apps Script, e código nenhum tira isso do Google. Então o
+   aparelho que já entrou abre na hora com o que guardou, e a
+   nuvem atualiza por trás.
+
+   As trancas, porque rapidez não pode custar sigilo:
+   - o cache tem dono e perfil, e só abre pra aquela pessoa;
+   - pedido de oração NUNCA entra no cache (antes entrava, junto
+     com o resto), nem senha de ninguém, nem quem chegou pelo
+     site, nem rascunho de enquete/matéria de quem não é diretoria;
+   - vale 7 dias sem falar com a nuvem; depois disso, login de novo;
+   - se a nuvem disser que a senha mudou ou o acesso saiu, o
+     aparelho se limpa e volta pra tela de entrada;
+   - perfil que mudou troca os dados inteiros pelos que a nuvem
+     mandou pro perfil novo, oração da sessão velha fora;
+   - sair apaga cache, sessão, fila e nomes deste aparelho.
+   A fila de envio é a única exceção honesta: ela pode guardar por
+   instantes o lançamento que a própria pessoa acabou de fazer
+   sem internet, porque sem isso o lançamento se perderia. Subiu,
+   saiu da fila; saiu do sistema, a fila é apagada com aviso antes.
+   ============================================================ */
+const CACHE_VALIDADE = 7*24*60*60*1000;
+function dadosProCache(){
+  if(!eu) return null;
+  const c={};
+  COLECOES.concat("delecoes").forEach(k=>{ c[k]=dados[k]||[]; });
+  c.enqueteResultados=dados.enqueteResultados||{};
+  c.oracao=[];                                   // oração não mora em aparelho
+  c.usuarios=(dados.usuarios||[]).map(u=>{ const x={...u}; delete x.pin; return x; });
+  if(eu.perfil!=="admin"&&eu.perfil!=="secretario"){
+    c.enquetes=[]; c.materias=[]; c.enqueteResultados={};
+  }
+  return c;
+}
+function salvarCache(){
+  if(!eu) return;
+  const c=dadosProCache(); if(!c) return;
+  guarda.gravar("apem-cache",JSON.stringify(
+    {dono:String(eu.id),perfil:eu.perfil,quando:Date.now(),versao:nuvemVersao,dados:c}));
+}
+function lerCache(){
+  let j=null; try{ j=JSON.parse(guarda.ler("apem-cache")||"null"); }catch(e){}
+  /* Cache da versão velha era dado solto, sem dono e com oração
+     dentro. Ele não é reaproveitado: é apagado na primeira visita. */
+  if(!j||!j.dono||!j.dados){ if(j) guarda.apagar("apem-cache"); return null; }
+  if(Date.now()-(j.quando||0)>CACHE_VALIDADE) return null;
+  return j;
+}
+function sessaoGuardada(){
+  let eu0=null; try{ eu0=JSON.parse(guarda.ler("apem-eu")||"null"); }catch(e){}
+  const c=lerCache();
+  if(!eu0||!eu0.id||!eu0.pin||!c||c.dono!==String(eu0.id)) return null;
+  return {eu:eu0,cache:c};
+}
+function limparAparelho(){
+  ["apem-cache","apem-eu","apem-quem","apem-fila","apem-nomes"].forEach(k=>guarda.apagar(k));
+  fila=[]; visitantes=[]; solicitacoes=[]; codigoCadastro="";
+}
 let fila = [];
 try{ fila = JSON.parse(guarda.ler("apem-fila")||"[]"); }catch(e){ fila=[]; }
 
@@ -2721,7 +2813,7 @@ function pode(oque){
      administrador mexia na agenda — ou ele ficava de mãos amarradas,
      ou recebia a chave de tudo, inclusive acessos e oração sigilosa.
      Este perfil cuida da parte dele e não toca em dinheiro nem em acesso. */
-  if(eu.perfil==="secretario") return ["agenda","pastores","igrejas","atas","comunicados","documentos","testemunhos","galeria"].includes(oque);
+  if(eu.perfil==="secretario") return ["agenda","pastores","igrejas","atas","comunicados","documentos","testemunhos","galeria","enquetes","materias"].includes(oque);
   return false;
 }
 function perfilNome(p){ return {admin:"Administrador",secretario:"Secretário",tesoureiro:"Tesoureiro",pastor:"Pastor"}[p]||p; }
@@ -2777,10 +2869,12 @@ async function carregar(silencioso){
     nuvemVersao = Number(j.versao)||1;
     nuvemV2 = nuvemVersao>=2;
     if(nuvemVersao>=3 && !j.pastores){
-      // Sem senha a nuvem 3 só entrega os nomes. O resto que já
-      // estava salvo neste aparelho continua aqui, e os dados de
-      // verdade vêm quando a pessoa entrar.
+      // Sem senha a nuvem só entrega os nomes. Se a pessoa já entrou
+      // enquanto esta chamada viajava, ela não pode atropelar a
+      // sessão: nome solto apagaria perfil e acesso de todo mundo.
+      if(eu) return true;
       dados.usuarios = j.usuarios||[];
+      guarda.gravar("apem-nomes",JSON.stringify(dados.usuarios));
       if(!silencioso) aviso("Atualizado ✓");
       return true;
     }
@@ -2788,20 +2882,25 @@ async function carregar(silencioso){
     if(!silencioso) aviso("Atualizado ✓");
     return true;
   }catch(e){
-    const c = guarda.ler("apem-cache");
-    if(c){ dados = Object.assign(dadosVazios(), JSON.parse(c)); normalizar(); aplicarFila(); aplicarDelecoes(); }
+    const c = eu ? lerCache() : null;
+    if(c && c.dono===String(eu.id)){ dados = Object.assign(dadosVazios(), c.dados); dados.oracao=[]; normalizar(); aplicarFila(); aplicarDelecoes(); }
     if(!silencioso) aviso("Sem internet agora. Mostrando o que já estava salvo aqui.");
     return false;
   }
 }
 function aplicarDadosDaNuvem(j){
-  const oracaoAntes = dados.oracao||[];   // a oração vem por outra porta, com senha
   const quem = j.eu;
+  /* A oração vem por outra porta e vive só na memória. Ela só
+     continua na tela se for a mesma pessoa com o mesmo perfil:
+     administrador que virou pastor não pode seguir vendo, nem por
+     segundos, o pedido que a nuvem não entregaria mais a ele. */
+  const oracaoAntes = (quem && eu && String(quem.id)===String(eu.id) && quem.perfil===eu.perfil)
+    ? (dados.oracao||[]) : [];
   dados = Object.assign(dadosVazios(), j); dados.oracao = oracaoAntes;
   delete dados.ok; delete dados.versao; delete dados.eu; delete dados.erro;
   if(quem) eu = quem;
   normalizar(); aplicarFila(); aplicarDelecoes();
-  guarda.gravar("apem-cache", JSON.stringify(dados));
+  salvarCache();
 }
 function enfileirar(pacote){
   fila.push(pacote);
@@ -2819,6 +2918,7 @@ async function enviarFila(){
   while(i<fila.length){
     if(!nuvemV2 && Object.keys(fila[i]).some(k=>COLECOES_NOVAS.includes(k))){ i++; continue; }
     if(nuvemVersao<4 && Object.keys(fila[i]).some(k=>COLECOES_V4.includes(k))){ i++; continue; }
+    if(nuvemVersao<5 && Object.keys(fila[i]).some(k=>COLECOES_V5.includes(k))){ i++; continue; }
     try{
       const pacote = nuvemVersao>=3 ? Object.assign({}, fila[i], {auth:{id:eu.id,pin:eu.pin}}) : fila[i];
       const j = await falarComNuvem(pacote, 20000);
@@ -2832,7 +2932,8 @@ function faixa(){
   const f=$("#faixa");
   if(fila.length){
     const preso = (!nuvemV2 && fila.some(pac=>Object.keys(pac).some(k=>COLECOES_NOVAS.includes(k))))
-      || (nuvemVersao<4 && fila.some(pac=>Object.keys(pac).some(k=>COLECOES_V4.includes(k))));
+      || (nuvemVersao<4 && fila.some(pac=>Object.keys(pac).some(k=>COLECOES_V4.includes(k))))
+      || (nuvemVersao<5 && fila.some(pac=>Object.keys(pac).some(k=>COLECOES_V5.includes(k))));
     f.textContent = preso
       ? "⏳ "+fila.length+" lançamento(s) guardados neste aparelho, esperando a atualização da nuvem pra subir"
       : "⏳ "+fila.length+" lançamento(s) aguardando internet pra salvar na nuvem";
@@ -2843,14 +2944,14 @@ function salvarRegistro(colecao, reg){
   reg.atualizado = new Date().toISOString();
   const i = dados[colecao].findIndex(r=>String(r.id)===String(reg.id));
   if(i>=0) dados[colecao][i]=reg; else dados[colecao].push(reg);
-  guarda.gravar("apem-cache", JSON.stringify(dados));
+  salvarCache();
   enfileirar({[colecao]:[reg]});
 }
 function apagarRegistro(colecao, id){
   dados[colecao] = dados[colecao].filter(r=>String(r.id)!==String(id));
   const d = {id:uid(), colecao, alvo:id, quando:new Date().toISOString()};
   dados.delecoes.push(d);
-  guarda.gravar("apem-cache", JSON.stringify(dados));
+  salvarCache();
   enfileirar({delecoes:[d]});
 }
 
@@ -2948,6 +3049,11 @@ function telaInicio(){
       <h3 style="font-size:18px">${ico("cadastro")} ${solicitacoes.length===1?"Um pastor pediu cadastro":solicitacoes.length+" pastores pediram cadastro"}</h3>
       <p class="meta" style="color:var(--texto)">Chegou pelo link e está aguardando você aprovar e dizer a função de cada um.</p>
       <div class="linha-botoes"><button class="mini da-escala" data-ir="solicitacoes">Ver quem pediu</button></div>
+    </div>`:""}
+    ${eu.perfil==="admin"&&visitantes.filter(v=>v.status==="pendente").length?`<div class="card destaque">
+      <h3 style="font-size:18px">${ico("chat")} ${visitantes.filter(v=>v.status==="pendente").length===1?"Uma pessoa chegou pelo site":visitantes.filter(v=>v.status==="pendente").length+" pessoas chegaram pelo site"}</h3>
+      <p class="meta" style="color:var(--texto)">Pedido de oração, visita, conversa ou gente procurando uma igreja em Mantena. Só você vê esta fila.</p>
+      <div class="linha-botoes"><button class="mini da-escala" data-ir="site">Ver quem chegou</button></div>
     </div>`:""}
     <div class="grade">
       <button class="atalho" data-ir="agenda">${icoApp("agenda")}<b>Agenda</b><span>Programações do ano</span></button>
@@ -3438,7 +3544,7 @@ function telaMais(){
     ["carteirinha","carteirinha","Carteirinha","Sua credencial da APEM"]
   ];
   if(eu.perfil==="admin"||eu.perfil==="secretario")
-    itens.push(["site","comunicados","Site público","Testemunhos e cuidado pastoral"]);
+    itens.push(["site","comunicados","Site público"+(eu.perfil==="admin"&&visitantes.filter(v=>v.status==="pendente").length?'<span class="selo-fila">'+visitantes.filter(v=>v.status==="pendente").length+"</span>":""),"Quem chegou, enquete, matérias e testemunhos"]);
   if(eu.perfil==="admin"){
     itens.push(["solicitacoes","cadastro","Cadastros"+(solicitacoes.length?'<span class="selo-fila">'+solicitacoes.length+'</span>':""),
       solicitacoes.length?(solicitacoes.length===1?"1 pastor aguardando você":solicitacoes.length+" pastores aguardando você"):"O link pros pastores se cadastrarem"]);
@@ -3505,22 +3611,45 @@ function formCategorias(voltar){
 }
 
 /* ---------- Igrejas participantes ---------- */
+/* Igreja só com nome e pastor é o estado em que o cadastro aprovado
+   deixava todo mundo (conferido em 18/12/2026: as duas igrejas
+   reais estão assim na planilha). Pro visitante do site, igreja sem
+   endereço e sem horário quase não existe — então a tela diz isso
+   com todas as letras, em vez de esperar o secretário adivinhar. */
+function faltaDaIgreja(g){
+  const semEndereco=!String(g.endereco||"").trim()&&!String(g.bairro||"").trim();
+  const semHorarios=!String(g.horarios||"").trim();
+  if(semEndereco&&semHorarios) return "Faltam endereço e horários — o site mostra esta igreja incompleta";
+  if(semEndereco) return "Falta o endereço — o site mostra esta igreja incompleta";
+  if(semHorarios) return "Faltam os horários de culto — o site mostra esta igreja incompleta";
+  return "";
+}
 function telaIgrejas(){
   const lista=[...dados.igrejas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
-  $("#tela").innerHTML=`${cabecalho("Igrejas participantes",lista.length+" igreja(s) na associação.")}
+  const incompletas=lista.filter(g=>faltaDaIgreja(g));
+  $("#tela").innerHTML=`${cabecalho("Igrejas participantes",lista.length+" igreja(s) na associação. É daqui que o site público monta a lista que a cidade vê.")}
+    ${pode("igrejas")&&incompletas.length?`<div class="card destaque">
+      <h3 style="font-size:18px">${ico("igrejas")} ${incompletas.length===1?"Uma igreja ainda não existe pro visitante":incompletas.length+" igrejas ainda não existem pro visitante"}</h3>
+      <p class="meta" style="color:var(--texto);line-height:1.65"><b>Endereço e horários de culto são o que faz a igreja existir pra quem procura no site.</b>
+      Sem eles, o cartão da igreja aparece com o aviso de que estão por conferir — ninguém acha a rua, ninguém sabe a que horas chegar.
+      O cadastro do pastor traz nome e igreja; completar a ficha é aqui, no botão de cada igreja abaixo.</p>
+      <p class="meta" style="color:var(--texto)">${incompletas.map(g=>esc(g.nome)).join(" · ")}</p>
+    </div>`:""}
     <input class="busca" id="busca" placeholder="Buscar por igreja, bairro ou pastor…">
     <div id="lista-igrejas"></div>
     ${pode("igrejas")?'<button class="novo" id="bt-novo">＋ Nova igreja</button>':""}`;
   ligarVoltar();
   const desenha=q=>{
-    const f=lista.filter(g=>!q||(g.nome+" "+g.bairro+" "+g.pastor).toLowerCase().includes(q.toLowerCase()));
-    $("#lista-igrejas").innerHTML=f.length?f.map(g=>`<div class="card">
+    const chave=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const f=lista.filter(g=>!q||chave(g.nome+" "+g.bairro+" "+g.pastor).includes(chave(q)));
+    $("#lista-igrejas").innerHTML=f.length?f.map(g=>{ const falta=faltaDaIgreja(g); return `<div class="card ${falta?"destaque":""}">
       ${g.foto?`<img src="${esc(g.foto)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}
       <h3 style="font-size:18.5px">${ico("igrejas")} ${esc(g.nome)}</h3>
-      <p class="meta">${g.pastor?ico("pessoa")+" "+esc(g.pastor)+"<br>":""}${g.endereco?ico("local")+" "+esc(g.endereco)+(g.bairro?" · "+esc(g.bairro):"")+"<br>":""}${g.horarios?ico("relogio")+" "+esc(g.horarios).replace(/\n/g,"<br>")+"<br>":""}${g.telefone?ico("telefone")+" "+esc(g.telefone):""}</p>
+      <p class="meta">${g.pastor?ico("pessoa")+" "+esc(g.pastor)+"<br>":""}${g.endereco||g.bairro?ico("local")+" "+esc([g.endereco,g.bairro].filter(Boolean).join(" · "))+"<br>":""}${g.horarios?ico("relogio")+" "+esc(g.horarios).replace(/\n/g,"<br>")+"<br>":""}${g.telefone?ico("telefone")+" "+esc(g.telefone):""}</p>
       ${g.obs?`<p class="meta" style="color:var(--texto)">${esc(g.obs)}</p>`:""}
-      ${pode("igrejas")?`<div class="linha-botoes"><button class="mini" data-editar-igreja="${esc(g.id)}">${ico("lapis")} Editar</button></div>`:""}
-      </div>`).join("")
+      ${falta?`<span class="selo-falta">⚠️ ${esc(falta)}</span>`:""}
+      ${pode("igrejas")?`<div class="linha-botoes"><button class="mini ${falta?"da-escala":""}" data-editar-igreja="${esc(g.id)}">${ico("lapis")} ${falta?"Completar endereço e horários":"Editar"}</button></div>`:""}
+      </div>`;}).join("")
       :`<div class="vazio">${icoApp("igrejas")}<p>${lista.length?"Nenhuma igreja com esse nome.":"Nenhuma igreja cadastrada ainda."}</p></div>`;
     document.querySelectorAll("[data-editar-igreja]").forEach(b=>b.onclick=()=>formIgreja(b.dataset.editarIgreja));
   };
@@ -3533,15 +3662,21 @@ function formIgreja(id){
   if(!g) return;
   let foto=g.foto||"";
   janela(`<h2>${id?"Editar igreja":"Nova igreja"}</h2>
-    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px">`:""}</div>
-    <label>Foto da igreja</label><input id="f-foto" type="file" accept="image/*">
     <label>Nome da igreja</label><input id="f-nome" value="${esc(g.nome||"")}" placeholder="Ex.: Assembleia de Deus Alvorada">
     <label>Pastor responsável</label><input id="f-pastor" value="${esc(g.pastor||"")}" list="lista-pastores-nomes">
     <datalist id="lista-pastores-nomes">${dados.pastores.map(p=>`<option value="${esc(p.nome)}">`).join("")}</datalist>
-    <label>Endereço</label><input id="f-endereco" value="${esc(g.endereco||"")}" placeholder="Rua, número">
-    <label>Bairro</label><input id="f-bairro" value="${esc(g.bairro||"")}">
-    <label>Horários de culto</label><textarea id="f-horarios" rows="3" placeholder="Domingo 19h · Quarta 19h30 · Domingo de manhã 9h (EBD)">${esc(g.horarios||"")}</textarea>
-    <label>Telefone / WhatsApp</label><input id="f-tel" type="tel" value="${esc(g.telefone||"")}">
+    <div class="funcao-caixa">
+      <h3>${ico("local")} O que faz esta igreja existir pro visitante</h3>
+      <p class="ajuda">Quem chega em Mantena e abre o site procura duas coisas: <b>onde fica</b> e <b>a que horas tem culto</b>.
+      Com estes três campos preenchidos, a igreja aparece completa na busca do site, inclusive pelo bairro.
+      Sem eles, ela aparece com o aviso de que estão por conferir. Confira com a própria igreja — endereço chutado manda gente pra rua errada.</p>
+      <label>Endereço (rua e número)</label><input id="f-endereco" value="${esc(g.endereco||"")}" placeholder="Ex.: Rua João Correia, 15">
+      <label>Bairro</label><input id="f-bairro" value="${esc(g.bairro||"")}" placeholder="Ex.: Alvorada">
+      <label>Horários de culto</label><textarea id="f-horarios" rows="3" placeholder="Domingo 19h · Quarta 19h30 · Domingo de manhã 9h (EBD)">${esc(g.horarios||"")}</textarea>
+    </div>
+    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px">`:""}</div>
+    <label>Foto da igreja (aparece no site)</label><input id="f-foto" type="file" accept="image/*">
+    <label>Telefone / WhatsApp (só aqui dentro, nunca no site)</label><input id="f-tel" type="tel" value="${esc(g.telefone||"")}">
     <label>Observações</label><textarea id="f-obs" rows="2">${esc(g.obs||"")}</textarea>
     <label>História da igreja (aparece no site)</label><textarea id="f-historia" rows="6" placeholder="Quando nasceu, quem fundou, o caminho até aqui. Pode ficar pra depois — a igreja aparece no site mesmo sem a história.">${esc(g.historia||"")}</textarea>
     ${botoesJanela("Salvar igreja", !!id)}`);
@@ -3559,10 +3694,13 @@ function formIgreja(id){
   };
   ligarJanela(()=>{
     if(!campo("f-nome")){ aviso("Falta o nome da igreja."); return; }
-    salvarRegistro("igrejas",{id:id||uid(),nome:campo("f-nome"),pastor:campo("f-pastor"),
+    const reg={id:id||uid(),nome:campo("f-nome"),pastor:campo("f-pastor"),
       endereco:campo("f-endereco"),bairro:campo("f-bairro"),horarios:campo("f-horarios"),
-      telefone:campo("f-tel"),obs:campo("f-obs"),historia:campo("f-historia"),foto});
-    fecharJanela(); desenhar(); aviso("Igreja salva ✓");
+      telefone:campo("f-tel"),obs:campo("f-obs"),historia:campo("f-historia"),foto};
+    salvarRegistro("igrejas",reg);
+    fecharJanela(); desenhar();
+    aviso(faltaDaIgreja(reg)?"Igreja salva. Ainda falta endereço ou horário pra ela aparecer completa no site."
+                            :"Igreja salva ✓ Ela já aparece completa no site.");
   },()=>{ apagarRegistro("igrejas",id); fecharJanela(); desenhar(); aviso("Igreja apagada."); });
 }
 
@@ -3624,7 +3762,8 @@ async function buscarOracao(){
     const j=await r.json();
     if(!j.ok) return;
     dados.oracao=j.oracao||[]; normalizar(); aplicarFila(); aplicarDelecoes();
-    guarda.gravar("apem-cache",JSON.stringify(dados));
+    /* Sem salvarCache aqui de propósito: pedido de oração vive só
+       na memória desta sessão e morre quando a página fecha. */
     if(telaAtual==="oracao") desenhar();
   }catch(e){}
 }
@@ -3992,6 +4131,13 @@ function formAprovar(id){
       ${ico("telefone")} ${esc(s.telefone||"—")}${s.aniversario?"<br>"+ico("bolo")+" Aniversário "+curta(s.aniversario):""}<br>
       Pediu em ${esc(curta(String(s.enviado||"").slice(0,10)))}</p></div></div>
     ${s.alerta?`<p class="alerta-cad">⚠️ ${esc(s.alerta)} Se for a mesma pessoa, recuse este e troque a senha do cadastro que já existe, na aba Acessos.</p>`:""}
+    ${(s.igrejaEndereco||s.igrejaBairro||s.igrejaHorarios)?`<div class="funcao-caixa" style="margin-top:14px">
+      <h3>${ico("local")} A igreja, nas palavras dele</h3>
+      <p class="ajuda">${[s.igrejaEndereco,s.igrejaBairro].filter(Boolean).map(esc).join(" · ")}
+      ${s.igrejaHorarios?"<br>"+ico("relogio")+" "+esc(s.igrejaHorarios).replace(/\n/g,"<br>"):""}</p>
+      <p class="ajuda">Aprovando, a igreja já nasce com isso no site. Se ela já existir no cadastro,
+      só o que estava vazio é preenchido — endereço conferido pelo secretário não é sobrescrito.</p>
+    </div>`:`<p class="alerta-cad">Ele não mandou endereço nem horários da igreja. A igreja vai nascer só com nome e pastor, e o secretário completa em Mais → Igrejas — a tela avisa quais estão incompletas.</p>`}
 
     <div class="funcao-caixa">
       <h3>${ico("acessos")} A função quem coloca é você</h3>
@@ -4010,7 +4156,7 @@ function formAprovar(id){
     <label>Igreja dele</label>
     <select id="f-igrejaid">
       ${igual?`<option value="${esc(igual.id)}" selected>Já está cadastrada: ${esc(igual.nome)}</option>`
-             :`<option value="" selected>Criar “${esc(s.igreja)}” agora — o endereço se completa depois</option>`}
+             :`<option value="" selected>Criar “${esc(s.igreja)}” agora${s.igrejaEndereco||s.igrejaHorarios?" — já com o endereço e os horários que ele mandou":" — o endereço se completa depois, em Igrejas"}</option>`}
       ${igrejas.filter(g=>!igual||String(g.id)!==String(igual.id))
         .map(g=>`<option value="${esc(g.id)}">Usar a igreja já cadastrada: ${esc(g.nome)}</option>`).join("")}
     </select>
@@ -4031,8 +4177,12 @@ function formAprovar(id){
       [[ "pastores",j.pastor],["usuarios",j.usuario],["igrejas",j.igrejaNova]].forEach(([c,r])=>{
         if(r && !dados[c].some(x=>String(x.id)===String(r.id))) dados[c].push(r);
       });
+      if(j.igrejaAtualizada){
+        const k=dados.igrejas.findIndex(x=>String(x.id)===String(j.igrejaAtualizada.id));
+        if(k>=0) dados.igrejas[k]={...dados.igrejas[k],...j.igrejaAtualizada};
+      }
       solicitacoes=j.solicitacoes||[];
-      guarda.gravar("apem-cache",JSON.stringify(dados));
+      salvarCache();
       fecharJanela(); desenhar();
       aviso(String(s.nome).split(" ")[0]+" entrou na APEM ✓ Ele já pode acessar com a senha que escolheu.");
     }catch(e){
@@ -4081,6 +4231,20 @@ function montarCadastro(codigo){
       <label>Repita a senha</label>
       <input id="c-pin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="A mesma senha">
       <p class="ajuda">Guarde essa senha: é com ela e com o seu nome que você entra no sistema depois que a diretoria aprovar.</p>
+      <div id="c-igreja-dados" class="oculto">
+        <div class="funcao-caixa" style="margin-top:22px">
+          <h3>Onde a sua igreja fica? (se quiser adiantar)</h3>
+          <p class="ajuda">Quem chega em Mantena e abre o site da APEM procura endereço e horário de culto.
+          Ninguém sabe isso melhor que você — preenchendo agora, a sua igreja já nasce completa no site.
+          Pode deixar em branco também: o secretário completa depois.</p>
+          <label>Endereço da igreja</label>
+          <input id="c-endereco" placeholder="Rua e número">
+          <label>Bairro</label>
+          <input id="c-bairro" placeholder="Ex.: Alvorada">
+          <label>Horários de culto</label>
+          <textarea id="c-horarios" rows="3" placeholder="Domingo 19h · Quarta 19h30 · Domingo 9h (EBD)"></textarea>
+        </div>
+      </div>
       <button class="btn" id="c-enviar">Enviar meu cadastro</button>
       <p class="erro" id="c-erro"></p>
     </div>
@@ -4098,6 +4262,19 @@ function montarCadastro(codigo){
     img.src=URL.createObjectURL(arq);
   };
   const erro=t=>{ const a=$("#c-erro"); a.textContent=t; a.scrollIntoView({block:"center",behavior:"smooth"}); };
+  /* Os campos da igreja só aparecem quando a nuvem nova se
+     apresenta. A velha receberia o cadastro, jogaria fora endereço
+     e horários sem avisar, e o pastor acharia que já tinha mandado.
+     A pergunta vai pela porta pública — o que qualquer visitante do
+     site já vê —, então o link continua sem enxergar dado interno. */
+  let nuvemAceitaIgreja=false;
+  buscarComPrazo(SCRIPT_URL+"?publico=1",{cache:"no-store"},20000)
+    .then(r=>r.json())
+    .then(j=>{ if(j&&Number(j.versao)>=5&&j.recursos&&j.recursos.cadastroIgreja){
+        nuvemAceitaIgreja=true;
+        const caixa=$("#c-igreja-dados"); if(caixa) caixa.classList.remove("oculto");
+      } })
+    .catch(()=>{});
   $("#c-enviar").onclick=async()=>{
     const nome=campo("c-nome"), igreja=campo("c-igreja"), telefone=campo("c-tel");
     const pin=campo("c-pin"), pin2=campo("c-pin2");
@@ -4108,8 +4285,14 @@ function montarCadastro(codigo){
     if(pin!==pin2) return erro("As duas senhas não estão iguais. Confira e tente de novo.");
     const bt=$("#c-enviar"); bt.disabled=true; bt.textContent="Enviando…"; $("#c-erro").textContent="";
     try{
-      const j=await falarComNuvem({acao:"solicitacao-enviar",codigo,nome,igreja,telefone,
-        aniversario:campo("c-aniv"),foto,pin},30000);
+      const pacote={acao:"solicitacao-enviar",codigo,nome,igreja,telefone,
+        aniversario:campo("c-aniv"),foto,pin};
+      if(nuvemAceitaIgreja){
+        pacote.igrejaEndereco=campo("c-endereco");
+        pacote.igrejaBairro=campo("c-bairro");
+        pacote.igrejaHorarios=campo("c-horarios");
+      }
+      const j=await falarComNuvem(pacote,30000);
       if(j && j.recebido){
         $("#cad-caixa").innerHTML=`<div style="text-align:center;padding:10px 2px">
           ${icoApp("cadastro")}
@@ -4135,6 +4318,194 @@ function montarCadastro(codigo){
 }
 
 
+/* ---------- Site público: quem chegou, enquete e matérias ---------- */
+let _visBuscadoEm=0;
+const PROCURA_NOME={oracao:"Quer que orem por ela",visita:"Gostaria de uma visita",
+  conversa:"Quer conversar com alguém",igreja:"Procura uma igreja"};
+async function buscarVisitantes(){
+  if(!eu||eu.perfil!=="admin"||nuvemVersao<5) return;
+  if(Date.now()-_visBuscadoEm<8000) return;
+  _visBuscadoEm=Date.now();
+  try{
+    const j=await falarComNuvem({acao:"visitantes-ler",id:eu.id,pin:eu.pin},25000);
+    if(!j.ok||!Array.isArray(j.visitantes)) return;
+    /* Só na memória. Nome, WhatsApp e mensagem de quem pediu oração
+       pelo site não moram no cache de aparelho nenhum. */
+    visitantes=j.visitantes;
+    if(["site","inicio","mais"].includes(telaAtual)) desenhar();
+  }catch(e){}
+}
+function htmlVisitantes(){
+  if(eu.perfil!=="admin") return "";
+  if(nuvemVersao<5) return `<p class="secao">${ico("chat")} Quem chegou pelo site</p>
+    <div class="card destaque"><p class="meta" style="color:var(--texto);line-height:1.65">
+    O formulário “para quem chega” já está desenhado no site, mas ele só abre quando a nuvem nova
+    subir. Até lá o site diz isso com todas as letras pra quem passa por lá, em vez de deixar a
+    pessoa escrever um pedido que não chegaria em ninguém. Quando abrir, os pedidos caem aqui —
+    só você vê, nunca aparecem no site.</p></div>`;
+  const pend=visitantes.filter(v=>v.status==="pendente");
+  const resto=visitantes.filter(v=>v.status!=="pendente");
+  const cartao=v=>{
+    const zap=String(v.telefone||"").replace(/\D/g,"");
+    return `<div class="card ${v.status==="pendente"?"destaque":""}">
+      <span class="selo">${esc(PROCURA_NOME[v.procura]||v.procura||"Pedido")}</span>
+      ${v.status!=="pendente"?`<span class="selo" style="background:#e3edf2;color:#33505f">${v.status==="atendido"?"Atendido":"Arquivado"}</span>`:""}
+      <h3 style="font-size:18.5px;margin-top:8px">${esc(v.nome)}</h3>
+      <p class="meta">${ico("telefone")} ${esc(v.telefone||"—")} · chegou em ${esc(curta(String(v.enviado||"").slice(0,10)))}</p>
+      ${v.mensagem?`<p style="line-height:1.65;white-space:pre-wrap;margin:10px 0 0">${esc(v.mensagem)}</p>`:""}
+      <p class="meta" style="margin-top:8px">Ela autorizou a diretoria a chamar no WhatsApp, só pra responder a este pedido.</p>
+      <div class="linha-botoes">
+        ${zap.length>=10?`<a class="mini zap" style="text-decoration:none" target="_blank" rel="noopener"
+          href="https://wa.me/${zap.length<=11?"55"+zap:zap}?text=${encodeURIComponent("A paz do Senhor, "+String(v.nome||"").split(" ")[0]+"! Aqui é da diretoria da APEM, a associação dos pastores de Mantena. Recebemos o seu pedido pelo nosso site e queríamos conversar com você.")}">${ico("chat")} Chamar no WhatsApp</a>`:""}
+        ${v.status==="pendente"
+          ?`<button class="mini da-escala" data-vis-status="${esc(v.id)}|atendido">Marcar atendido</button>
+            <button class="mini" data-vis-status="${esc(v.id)}|arquivado">Arquivar</button>`
+          :`<button class="mini" data-vis-status="${esc(v.id)}|pendente">Voltar pra fila</button>`}
+      </div></div>`;
+  };
+  return `<p class="secao">${ico("chat")} Quem chegou pelo site${pend.length?'<span class="selo-fila">'+pend.length+'</span>':""}</p>
+    <p class="dica">Só você vê esta fila. Ela não aparece no site, não vai pra outro pastor e não fica guardada no aparelho.</p>
+    ${pend.length?pend.map(cartao).join("")
+      :`<div class="vazio">${icoApp("comunicados")}<p>Nenhum pedido esperando. Quando alguém escrever no site, aparece aqui e na tela inicial.</p></div>`}
+    ${resto.length?`<details style="margin-top:10px"><summary style="font-weight:800;color:var(--teal);cursor:pointer;padding:10px 0">Já atendidos e arquivados (${resto.length})</summary>${resto.map(cartao).join("")}</details>`:""}`;
+}
+function ligarVisitantes(){
+  document.querySelectorAll("[data-vis-status]").forEach(b=>b.onclick=async()=>{
+    const [id,status]=b.dataset.visStatus.split("|");
+    b.disabled=true; b.textContent="Guardando…";
+    try{
+      const j=await falarComNuvem({acao:"visitante-status",id:eu.id,pin:eu.pin,visitanteId:id,status},25000);
+      if(!j.ok) throw new Error(j.erro||"");
+      visitantes=j.visitantes||[]; desenhar();
+      aviso(status==="atendido"?"Atendido ✓ Que Deus abençoe essa conversa.":status==="arquivado"?"Arquivado.":"Voltou pra fila.");
+    }catch(e){ b.disabled=false; aviso(e.message||"Não consegui agora. Confira a internet."); desenhar(); }
+  });
+}
+function opcoesEnquete(e){ const l=jsonDe(e&&e.opcoes,[]); return Array.isArray(l)?l:[]; }
+function htmlEnquetes(){
+  const lista=[...(dados.enquetes||[])].sort((a,b)=>(b.ativa==="sim")-(a.ativa==="sim")||String(b.atualizado||"").localeCompare(String(a.atualizado||"")));
+  return `<p class="secao">${ico("comunicados")} Enquete do site</p>
+    <p class="dica">Uma enquete por vez no ar. A cidade vota sem precisar dizer quem é, um voto por aparelho, e o resultado aparece pra pessoa depois de votar. Sem enquete ativa, a seção simplesmente não aparece no site.</p>
+    ${nuvemVersao<5?`<div class="card destaque"><p class="meta" style="color:var(--texto)">A nuvem nova ainda não subiu: a enquete que você lançar fica guardada neste aparelho, com a faixa avisando, e sobe sozinha quando ela entrar. O site não mostra enquete nenhuma até lá.</p></div>`:""}
+    ${lista.length?lista.map(e=>{
+      const ops=opcoesEnquete(e), res=(dados.enqueteResultados||{})[String(e.id)]||{votos:[],total:0};
+      return `<div class="card ${e.ativa==="sim"?"destaque":""}">
+        ${e.ativa==="sim"?'<span class="selo">No ar no site</span>':'<span class="selo" style="background:#e3edf2;color:#33505f">Fora do ar</span>'}
+        <h3 style="font-size:18.5px;margin-top:8px">${esc(e.pergunta)}</h3>
+        ${ops.map((o,i)=>{ const pct=res.total?Math.round((res.votos[i]||0)*100/res.total):0;
+          return `<div class="barra-res"><div class="cab"><span>${esc(o)}</span><span>${res.votos[i]||0} · ${pct}%</span></div>
+            <div class="trilho"><div class="cheio" style="width:${pct}%"></div></div></div>`;}).join("")}
+        <p class="meta" style="margin-top:10px">${res.total===1?"1 voto":res.total+" votos"} até agora</p>
+        <div class="linha-botoes">
+          <button class="mini ${e.ativa==="sim"?"":"da-escala"}" data-enquete-ar="${esc(e.id)}">${e.ativa==="sim"?"Tirar do ar":"Colocar no ar"}</button>
+          <button class="mini" data-editar-enquete="${esc(e.id)}">${ico("lapis")} Editar</button>
+        </div></div>`;
+    }).join(""):`<div class="vazio">${icoApp("comunicados")}<p>Nenhuma enquete ainda. Uma pergunta boa pra começar: o que a cidade quer ver as igrejas fazendo juntas?</p></div>`}
+    <div class="linha-botoes" style="margin:12px 0 6px"><button class="mini da-escala" id="bt-enquete">＋ Nova enquete</button></div>`;
+}
+function ligarEnquetes(){
+  const b=$("#bt-enquete"); if(b) b.onclick=()=>formEnquete(null);
+  document.querySelectorAll("[data-editar-enquete]").forEach(x=>x.onclick=()=>formEnquete(x.dataset.editarEnquete));
+  document.querySelectorAll("[data-enquete-ar]").forEach(x=>x.onclick=()=>{
+    const e=(dados.enquetes||[]).find(y=>String(y.id)===x.dataset.enqueteAr); if(!e) return;
+    const ligar=e.ativa!=="sim";
+    if(ligar) (dados.enquetes||[]).filter(y=>String(y.id)!==String(e.id)&&y.ativa==="sim")
+      .forEach(y=>salvarRegistro("enquetes",{...y,ativa:"nao"}));
+    salvarRegistro("enquetes",{...e,ativa:ligar?"sim":"nao"});
+    desenhar(); aviso(ligar?"Enquete no ar ✓ A cidade já pode votar.":"Enquete fora do ar. O resultado fica aqui.");
+  });
+}
+function formEnquete(id){
+  const e=id?(dados.enquetes||[]).find(x=>String(x.id)===String(id)):{ativa:"sim"};
+  if(!e) return;
+  janela(`<h2>${id?"Editar enquete":"Nova enquete"}</h2>
+    <p class="dica">Pergunta curta, do jeito que a cidade entende. Quem vota não diz quem é.</p>
+    <label>A pergunta</label><input id="f-pergunta" value="${esc(e.pergunta||"")}" placeholder="Ex.: O que você quer ver as igrejas de Mantena fazendo juntas?">
+    <label>As opções, uma por linha (de 2 a 8)</label>
+    <textarea id="f-opcoes" rows="6" placeholder="Oração nas praças&#10;Vigília aberta pra cidade&#10;Ação social nos bairros&#10;Aviva Mantena maior">${esc(opcoesEnquete(e).join("\n"))}</textarea>
+    <label class="check" style="text-transform:none;font-size:16px;color:var(--texto);background:#eaf4f7;border:1.5px solid #c6e2ea;border-radius:12px;padding:12px 14px">
+      <input type="checkbox" id="f-ativa" ${e.ativa==="sim"?"checked":""}> <b>No ar no site</b> — a enquete que estiver no ar sai, porque é uma por vez.</label>
+    ${id?'<p class="dica">Mudar as opções de uma enquete que já tem voto embaralha o resultado. Se a pergunta mudou de verdade, melhor tirar esta do ar e lançar outra.</p>':""}
+    ${botoesJanela("Salvar enquete", !!id)}`);
+  ligarJanela(()=>{
+    const pergunta=campo("f-pergunta");
+    const opcoes=campo("f-opcoes").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8);
+    if(!pergunta){ aviso("Falta a pergunta."); return; }
+    if(opcoes.length<2){ aviso("A enquete precisa de pelo menos duas opções, uma por linha."); return; }
+    const ativa=$("#f-ativa").checked;
+    if(ativa) (dados.enquetes||[]).filter(y=>String(y.id)!==String(id)&&y.ativa==="sim")
+      .forEach(y=>salvarRegistro("enquetes",{...y,ativa:"nao"}));
+    salvarRegistro("enquetes",{id:id||uid(),pergunta,opcoes:JSON.stringify(opcoes),ativa:ativa?"sim":"nao"});
+    fecharJanela(); desenhar(); aviso(ativa?"Enquete no ar ✓":"Enquete salva, fora do ar.");
+  },()=>{ apagarRegistro("enquetes",id); fecharJanela(); desenhar(); aviso("Enquete apagada."); });
+}
+function htmlMaterias(){
+  const lista=[...(dados.materias||[])].sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
+  return `<p class="secao">${ico("devocional")} Matérias da semana (${lista.length})</p>
+    <p class="dica">O quadro que faz a pessoa voltar: uma matéria nova por semana, escrita por nós, com a fonte linkada. A mais recente marcada como pública vira o destaque do site; matéria com data futura fica guardada e só aparece no dia.</p>
+    ${nuvemVersao<5?`<div class="card destaque"><p class="meta" style="color:var(--texto)">A nuvem nova ainda não subiu: matéria lançada aqui fica na fila deste aparelho e sobe sozinha depois.</p></div>`:""}
+    ${lista.length?lista.map(m=>`<div class="card">
+      ${m.foto?`<img src="${esc(m.foto)}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}
+      <p class="meta">${esc(m.data?porExtenso(m.data):"")} · ${m.publico==="sim"?(String(m.data)>hojeISO()?"pública, entra no dia":"no site"):"rascunho, fora do site"}</p>
+      <h3 style="font-size:18.5px;margin-top:4px">${esc(m.titulo)}</h3>
+      ${m.resumo?`<p class="meta" style="color:var(--texto)">${esc(m.resumo)}</p>`:""}
+      ${m.fonte?`<p class="meta">Fonte: ${esc(m.fonte)}</p>`:""}
+      <div class="linha-botoes"><button class="mini" data-editar-materia="${esc(m.id)}">${ico("lapis")} Editar</button></div></div>`).join("")
+      :`<div class="vazio">${icoApp("devocional")}<p>Nenhuma matéria ainda. A primeira pode sair daqui, ou do agendamento semanal que escreve direto na planilha.</p></div>`}
+    <div class="linha-botoes" style="margin:12px 0 6px"><button class="mini da-escala" id="bt-materia">＋ Nova matéria</button></div>`;
+}
+function ligarMaterias(){
+  const b=$("#bt-materia"); if(b) b.onclick=()=>formMateria(null);
+  document.querySelectorAll("[data-editar-materia]").forEach(x=>x.onclick=()=>formMateria(x.dataset.editarMateria));
+}
+function formMateria(id){
+  const m=id?(dados.materias||[]).find(x=>String(x.id)===String(id)):{data:hojeISO(),publico:"sim"};
+  if(!m) return; let foto=m.foto||"";
+  janela(`<h2>${id?"Editar matéria":"Nova matéria"}</h2>
+    <p class="dica">Texto nosso, nunca cópia de jornal ou portal. Fato conferido na fonte, e a fonte linkada no fim. Assina “Redação do site da APEM”.</p>
+    <label>Título</label><input id="f-titulo" value="${esc(m.titulo||"")}">
+    <label>Resumo (o que aparece antes de abrir)</label><textarea id="f-resumo" rows="3">${esc(m.resumo||"")}</textarea>
+    <label>A matéria</label><textarea id="f-texto" rows="12" placeholder="Separe os parágrafos com uma linha em branco.">${esc(m.texto||"")}</textarea>
+    <div id="previa-foto" style="text-align:center;margin:10px 0">${foto?`<img src="${esc(foto)}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`:""}</div>
+    <label>Imagem (opcional, nossa ou livre)</label><input id="f-foto" type="file" accept="image/*">
+    <label>Fonte</label><input id="f-fonte" value="${esc(m.fonte||"")}" placeholder="Ex.: Lei municipal nº 202/1959, Câmara de Mantena">
+    <label>Link da fonte</label><input id="f-fontelink" value="${esc(m.fonteLink||"")}" placeholder="https://…">
+    <label>Data de publicação</label><input id="f-data" type="date" value="${esc(String(m.data||"").slice(0,10))}">
+    ${caixaPublico(m.publico==="sim","a mais recente vira a matéria da semana; data futura só entra no dia.")}
+    ${botoesJanela("Salvar matéria", !!id)}`);
+  $("#f-foto").onchange=e=>{
+    const a=e.target.files[0]; if(!a) return; const img=new Image();
+    img.onload=()=>{
+      /* Célula de planilha guarda no máximo 50 mil caracteres.
+         A imagem encolhe até caber, em vez de a gravação falhar
+         depois com a matéria já escrita. */
+      let L=Math.min(900,img.width), q=.78, saida="";
+      for(let t=0;t<8;t++){
+        const c=document.createElement("canvas");
+        c.width=L; c.height=Math.round(L*img.height/img.width);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        saida=c.toDataURL("image/jpeg",q);
+        if(saida.length<46000) break;
+        L=Math.round(L*.8); q=Math.max(.5,q-.08);
+      }
+      foto=saida.length<49000?saida:"";
+      if(!foto) aviso("Essa imagem não coube na planilha nem reduzida. A matéria vai sem ela.");
+      $("#previa-foto").innerHTML=foto?`<img src="${foto}" style="width:100%;height:170px;object-fit:cover;border-radius:12px">`:"";
+    };
+    img.src=URL.createObjectURL(a);
+  };
+  ligarJanela(()=>{
+    if(!campo("f-titulo")){ aviso("Falta o título."); return; }
+    const link=campo("f-fontelink");
+    if(link&&!/^https?:\/\//.test(link)){ aviso("Confira o link da fonte: ele começa com https://"); return; }
+    salvarRegistro("materias",{id:id||("mat-"+(campo("f-data")||hojeISO())+"-"+uid().slice(0,6)),
+      titulo:campo("f-titulo"),resumo:campo("f-resumo"),texto:campo("f-texto"),foto,
+      fonte:campo("f-fonte"),fonteLink:link,data:campo("f-data")||hojeISO(),
+      publico:$("#f-publico").checked?"sim":"nao"});
+    fecharJanela(); desenhar(); aviso("Matéria salva ✓");
+  },()=>{ apagarRegistro("materias",id); fecharJanela(); desenhar(); aviso("Matéria apagada."); });
+}
+
 /* ---------- Site público: testemunhos e cuidado ---------- */
 function telaSite(){
   const lista=dados.testemunhos||[];
@@ -4146,6 +4517,9 @@ function telaSite(){
       <p class="meta">É o número do botão de conversa no site. Sem número aqui, o botão simplesmente não aparece — número inventado, nunca.</p>
       <label>DDD e número</label><input id="s-zap" type="tel" value="${esc(zap)}" placeholder="(33) 9 9999-9999">
       <div class="linha-botoes"><button class="mini da-escala" id="s-zap-salvar">Salvar o WhatsApp</button></div></div>`:""}
+    ${htmlVisitantes()}
+    ${htmlEnquetes()}
+    ${htmlMaterias()}
     <p class="secao">Testemunhos (${lista.length})</p>
     <p class="dica">Só aparece no site o testemunho autorizado pela pessoa e marcado como público. Enquanto não houver nenhum, a seção não aparece pro visitante.</p>
     ${lista.length?lista.map(t=>`<div class="card">
@@ -4172,6 +4546,8 @@ function telaSite(){
     salvarRegistro("config",{id:velho?velho.id:uid(),chave:"whatsappCuidado",valor:v});
     aviso(v?"WhatsApp do cuidado salvo ✓":"WhatsApp apagado. O botão some do site."); desenhar();
   };
+  buscarVisitantes();
+  ligarVisitantes(); ligarEnquetes(); ligarMaterias();
   document.querySelectorAll("[data-editar-tes]").forEach(b=>b.onclick=()=>formTestemunho(b.dataset.editarTes));
   $("#bt-novo").onclick=()=>formTestemunho(null);
   document.querySelectorAll("[data-editar-gal]").forEach(b=>b.onclick=()=>formGaleria(b.dataset.editarGal));
@@ -4182,7 +4558,7 @@ function formGaleria(id,tipoNovo){
   const x=id?(dados.galeria||[]).find(y=>String(y.id)===String(id)):{tipo:tipoNovo||"foto",data:hojeISO(),publico:"sim"};
   if(!x) return; let foto=x.foto||""; const video=x.tipo==="video";
   janela(`<h2>${id?"Editar":video?"Novo vídeo":"Nova foto"} da galeria</h2>
-    <label>Título</label><input id="f-titulo" value="${esc(x.titulo||"")}" placeholder="Ex.: Festa da Paz">
+    <label>Título</label><input id="f-titulo" value="${esc(x.titulo||"")}" placeholder="Ex.: Aviva Mantena">
     <label>Legenda</label><textarea id="f-legenda" rows="3" placeholder="O que é, onde foi, quem estava.">${esc(x.legenda||"")}</textarea>
     <label>Data</label><input id="f-data" type="date" value="${esc(String(x.data||"").slice(0,10))}">
     ${video?`<label>Link do YouTube</label><input id="f-video" value="${esc(x.video||"")}" placeholder="https://www.youtube.com/watch?v=…">`
@@ -4277,26 +4653,100 @@ function montarNomes(){
   return true;
 }
 let carregandoNomes=false;
+function sinalAtualizando(texto,semRede){
+  const a=$("#atualizando");
+  if(!texto){ a.classList.add("oculto"); a.textContent=""; return; }
+  a.textContent=texto; a.classList.toggle("sem-rede",!!semRede); a.classList.remove("oculto");
+}
+/* A nuvem atualiza por trás, sem a pessoa olhar pra uma tela de
+   espera. Se a senha mudou ou o acesso saiu, o aparelho se limpa
+   na hora — cache não é porta dos fundos pra quem não entra mais. */
+let _atualizandoAgora=false;
+async function atualizarPorTras(){
+  if(!eu||_atualizandoAgora) return;
+  _atualizandoAgora=true;
+  sinalAtualizando("Atualizando com a nuvem… você já pode usar o sistema.");
+  try{
+    const j=await falarComNuvem({acao:"dados-ler",id:eu.id,pin:eu.pin},30000);
+    if(j&&j.motivo==="senha"){
+      _atualizandoAgora=false;
+      encerrarSessao("O seu acesso mudou na nuvem — senha nova ou acesso retirado. Apaguei o que estava guardado neste aparelho. Entre de novo com a senha atual.");
+      return;
+    }
+    if(!j||!j.ok) throw new Error((j&&j.erro)||"resposta ruim");
+    if(!j.eu||!Array.isArray(j.pastores)){
+      /* Nuvem antiga responde "ok" pra qualquer coisa. Aceitar isso
+         como dados novos apagaria a tela de quem só reabriu o sistema. */
+      sinalAtualizando("A nuvem ainda é a antiga e não sabe atualizar por trás. Mostrando o que este aparelho guardou.",true);
+      _atualizandoAgora=false; return;
+    }
+    nuvemVersao=Number(j.versao)||nuvemVersao; nuvemV2=nuvemVersao>=2;
+    aplicarDadosDaNuvem(j);
+    guarda.gravar("apem-nomes",JSON.stringify(dados.usuarios.map(u=>({id:String(u.id),nome:String(u.nome)}))));
+    guarda.gravar("apem-eu",JSON.stringify({id:eu.id,nome:eu.nome,pin:eu.pin,perfil:eu.perfil,pastorId:eu.pastorId||""}));
+    $("#quem").textContent=eu.nome+" · "+perfilNome(eu.perfil);
+    sinalAtualizando("");
+    desenhar();
+    /* Oração, fila de cadastros e quem chegou viajam juntos, em
+       paralelo, depois de a tela já estar de pé. */
+    _oracaoBuscadaEm=0; _solBuscadaEm=0; _visBuscadoEm=0;
+    await Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes()]);
+    enviarFila(); desenhar();
+  }catch(e){
+    const c=lerCache();
+    sinalAtualizando("Sem internet agora. Mostrando o que este aparelho guardou"+
+      (c?" em "+new Date(c.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"")+
+      ". Toque em ↻ quando a internet voltar.",true);
+  }
+  _atualizandoAgora=false;
+}
+function encerrarSessao(mensagem){
+  limparAparelho();
+  eu=null; dados=dadosVazios(); sinalAtualizando("");
+  $("#lg-pin").value="";
+  $("#app").classList.add("oculto"); $("#login").classList.remove("oculto");
+  $("#lg-nome").innerHTML="<option value=''>Buscando os nomes…</option>";
+  iniciar().then(()=>{ if(mensagem){ $("#lg-erro").style.color=""; $("#lg-erro").textContent=mensagem; } });
+}
 async function iniciar(){
   $("#logo-login").src=LOGO; $("#logo-topo").src=LOGO;
+  if(eu) return;
+  /* Aparelho que já entrou abre NA HORA, sem lista de nomes, sem
+     login e sem esperar a partida do Apps Script. A conferência de
+     verdade acontece logo em seguida, por trás. */
+  const sessao=sessaoGuardada();
+  if(sessao){
+    eu=sessao.eu;
+    nuvemVersao=Number(sessao.cache.versao)||3; nuvemV2=nuvemVersao>=2;
+    dados=Object.assign(dadosVazios(),sessao.cache.dados);
+    dados.oracao=[]; normalizar(); aplicarFila(); aplicarDelecoes();
+    entrarNoApp(true);
+    atualizarPorTras();
+    return;
+  }
   if(carregandoNomes) return;
   carregandoNomes=true;
-  // Se ja ha nomes salvos neste aparelho, o login funciona na hora,
-  // sem esperar a nuvem. A nuvem atualiza por tras.
-  try{ const c=guarda.ler("apem-cache"); if(c && !dados.usuarios.length){ dados=Object.assign(dadosVazios(),JSON.parse(c)); normalizar(); aplicarFila(); aplicarDelecoes(); } }catch(e){}
-  const jaTinha = montarNomes();
+  /* Sem sessão, os nomes guardados (só id e nome, o que a tela de
+     entrada mostra pra qualquer um) deixam digitar a senha já,
+     enquanto a lista nova viaja em paralelo. Clicar em Entrar não
+     espera essa chamada terminar. */
+  try{ const n=JSON.parse(guarda.ler("apem-nomes")||"null");
+    if(Array.isArray(n)&&n.length&&!dados.usuarios.length) dados.usuarios=n; }catch(e){}
+  const jaTinha=montarNomes();
   if(!jaTinha){
-    $("#lg-entrar").textContent="Aguarde um instante…";
+    $("#lg-entrar").innerHTML='<span class="girando"></span>Buscando os nomes…';
     $("#lg-erro").style.color="var(--suave)";
-    $("#lg-erro").textContent="Buscando os nomes na nuvem. Isso pode levar alguns segundos.";
+    $("#lg-erro").textContent="Na primeira vez neste aparelho a nuvem do Google demora alguns segundos pra partir. Depois, o sistema abre direto.";
   }
   let ok=false;
   for(let tentativa=1; tentativa<=2 && !ok; tentativa++){
     ok = await carregar(true);
+    if(eu){ carregandoNomes=false; return; }   // entrou enquanto os nomes viajavam
     if(!ok && tentativa===1 && !jaTinha) $("#lg-erro").textContent="A nuvem demorou. Tentando de novo…";
   }
   carregandoNomes=false;
-  if(montarNomes()){ enviarFila(); return; }
+  if(eu) return;
+  if(montarNomes()) return;
   $("#lg-nome").innerHTML="<option value=''>Não consegui carregar os nomes</option>";
   $("#lg-entrar").textContent="Entrar";
   $("#lg-erro").style.color="";
@@ -4304,44 +4754,68 @@ async function iniciar(){
   $("#lg-tentar").classList.remove("oculto");
 }
 $("#lg-tentar").onclick=()=>iniciar();
-function entrarNoApp(){
+function entrarNoApp(daSessao){
   guarda.gravar("apem-quem",String(eu.id));
   // Só o acesso da própria pessoa fica guardado neste aparelho, pra
-  // ela conseguir entrar num dia sem internet. Senha de outro pastor
-  // não mora aqui.
+  // ele abrir direto da próxima vez e conferir por trás. Senha de
+  // outro pastor não mora aqui, nem no cache.
   guarda.gravar("apem-eu",JSON.stringify({id:eu.id,nome:eu.nome,pin:eu.pin,perfil:eu.perfil,pastorId:eu.pastorId||""}));
   $("#login").classList.add("oculto"); $("#app").classList.remove("oculto");
   $("#quem").textContent=eu.nome+" · "+perfilNome(eu.perfil);
-  ir("inicio"); buscarOracao(); buscarSolicitacoes(); enviarFila();
+  ir("inicio");
+  if(!daSessao){
+    salvarCache();
+    Promise.allSettled([buscarOracao(),buscarSolicitacoes(),buscarVisitantes()]).then(()=>desenhar());
+    enviarFila();
+  }
 }
+let _entrando=false;
 $("#lg-entrar").onclick=async()=>{
+  if(_entrando) return;                       // clique duplo não vira duas entradas
   const u=dados.usuarios.find(x=>String(x.id)===$("#lg-nome").value);
   const erro=t=>{ $("#lg-erro").style.color=""; $("#lg-erro").textContent=t; };
   if(!u){ erro(carregandoNomes?"Ainda estou buscando os nomes na nuvem. Só um instante.":"Os nomes não carregaram. Toque em Tentar de novo."); if(!carregandoNomes) $("#lg-tentar").classList.remove("oculto"); return; }
   const pin=$("#lg-pin").value.trim();
   if(!pin){ erro("Digite a sua senha de números."); return; }
+  const bt=$("#lg-entrar");
+  const trava=ligado=>{
+    _entrando=ligado; bt.disabled=ligado;
+    $("#lg-nome").disabled=ligado; $("#lg-pin").disabled=ligado;
+    bt.innerHTML=ligado?'<span class="girando"></span>Entrando…':"Entrar";
+  };
   if(nuvemVersao>=3 || !u.pin){
     // A senha é conferida lá na nuvem, e os dados só vêm depois dela.
-    const bt=$("#lg-entrar"); bt.textContent="Entrando…"; bt.disabled=true; erro("");
+    trava(true);
+    $("#lg-erro").style.color="var(--suave)";
+    $("#lg-erro").textContent="Conferindo a sua senha na nuvem do Google. Na primeira vez ela demora alguns segundos pra partir; da próxima, este aparelho abre direto.";
     try{
-      const j=await falarComNuvem({acao:"entrar",id:u.id,pin},25000);
+      const j=await falarComNuvem({acao:"entrar",id:u.id,pin},30000);
       if(j.ok && j.eu){
         nuvemVersao=Number(j.versao)||3; nuvemV2=true;
+        /* Troca de pessoa neste aparelho: o que era de quem entrou
+           antes sai antes de os dados novos chegarem na tela. */
+        const c=lerCache();
+        if(c&&c.dono!==String(j.eu.id)){ guarda.apagar("apem-cache"); fila=[]; guarda.apagar("apem-fila"); }
+        dados.oracao=[];
         aplicarDadosDaNuvem(j);
-        bt.textContent="Entrar"; bt.disabled=false;
+        guarda.gravar("apem-nomes",JSON.stringify(dados.usuarios.map(x=>({id:String(x.id),nome:String(x.nome)}))));
+        trava(false); $("#lg-erro").textContent="";
         entrarNoApp(); return;
       }
-      bt.textContent="Entrar"; bt.disabled=false;
+      trava(false);
       if(j && j.motivo==="senha"){ erro("Senha incorreta. Tente de novo."); return; }
       throw new Error((j&&j.erro)||"resposta ruim");
     }catch(e){
-      bt.textContent="Entrar"; bt.disabled=false;
-      // Sem internet, quem já entrou neste aparelho entra com o que
-      // ficou salvo aqui, conferindo a senha dela mesma.
-      let salvo=null; try{ salvo=JSON.parse(guarda.ler("apem-eu")||"null"); }catch(e2){}
-      if(salvo && String(salvo.id)===String(u.id) && String(salvo.pin)===pin){
-        eu=salvo; entrarNoApp();
-        aviso("Sem internet agora. Você entrou com o que já estava salvo aqui.");
+      trava(false);
+      // Sem internet, quem já entrou neste aparelho entra com o cache
+      // DELA, conferindo a própria senha. Cache de outra pessoa não abre.
+      const sessao=sessaoGuardada();
+      if(sessao && String(sessao.eu.id)===String(u.id) && String(sessao.eu.pin)===pin){
+        eu=sessao.eu; nuvemVersao=Number(sessao.cache.versao)||3; nuvemV2=true;
+        dados=Object.assign(dadosVazios(),sessao.cache.dados); dados.oracao=[];
+        normalizar(); aplicarFila(); aplicarDelecoes();
+        entrarNoApp(true);
+        sinalAtualizando("Sem internet agora. Você entrou com o que já estava salvo aqui.",true);
         return;
       }
       erro("Não consegui falar com a nuvem agora. Confira a internet do celular e tente de novo.");
@@ -4352,15 +4826,20 @@ $("#lg-entrar").onclick=async()=>{
   eu=u; entrarNoApp();
 };
 $("#lg-pin").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#lg-entrar").click(); });
-$("#bt-sair").onclick=()=>{ eu=null; solicitacoes=[]; codigoCadastro=""; $("#lg-pin").value=""; $("#lg-erro").textContent="";
-  $("#app").classList.add("oculto"); $("#login").classList.remove("oculto"); montarNomes(); };
-$("#bt-atualizar").onclick=async()=>{ await carregar(false); _oracaoBuscadaEm=0; _solBuscadaEm=0;
-  await buscarOracao(); await buscarSolicitacoes(); desenhar(); };
+$("#bt-sair").onclick=()=>{
+  /* Sair limpa o aparelho de verdade — e avisa antes se houver
+     lançamento que ainda não subiu, pra ninguém perder trabalho
+     achando que só fechou a tela. */
+  if(fila.length && !confirm("Há "+fila.length+" lançamento(s) neste aparelho que ainda não subiram pra nuvem. Sair agora apaga tudo daqui, inclusive eles. Quer sair mesmo assim?")) return;
+  encerrarSessao("");
+};
+$("#bt-atualizar").onclick=async()=>{ await atualizarPorTras(); };
 window.addEventListener("online",enviarFila);
 /* O link de cadastro cai direto no formulário, sem carregar o
-   sistema e sem consultar a nuvem. Quem abre o link só escreve a
-   própria solicitação — não vê pastor, oferta, oração nem nome de
-   ninguém, nem por baixo dos panos. */
+   sistema. A única consulta é à porta pública, pra saber se a
+   nuvem já aceita os campos da igreja — o mesmo que qualquer
+   visitante do site vê. Quem abre o link só escreve a própria
+   solicitação: não vê oferta, oração nem cadastro de ninguém. */
 const _params = new URLSearchParams(location.search);
 if(_params.has("cadastro")) montarCadastro(_params.get("cadastro")||"");
 else iniciar();
