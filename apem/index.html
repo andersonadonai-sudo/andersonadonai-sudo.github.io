@@ -403,6 +403,75 @@ footer .fim{border-top:1px solid rgba(255,255,255,.12);margin-top:52px;padding-t
  linear-gradient(150deg,var(--marinho),#0d4a63)}
 .video-capa-local .ic{width:110px;height:110px;color:rgba(255,255,255,.2)}
 
+/* ===== PALAVRA DA SEMANA EM VÍDEO (18/12/2026, pedido do Anderson) =====
+   Um pastor por semana, gravado no celular em pé e mandado pelo
+   WhatsApp. O vídeo mora comprimido na própria publicação do site
+   (pasta palavra/), fora do HTML e fora da nuvem: a página só baixa
+   o arquivo quando a pessoa toca pra assistir, e a data de entrada
+   e de saída de cada vídeo decide sozinha o que está na capa.
+   Ninguém precisa lembrar de tirar o vídeo da semana passada. */
+#palavra-semana{background:
+ radial-gradient(760px 420px at 88% -6%,rgba(30,163,192,.34),transparent 64%),
+ radial-gradient(560px 360px at 2% 108%,rgba(201,146,46,.18),transparent 66%),
+ linear-gradient(165deg,#071a2c,#0b2239 58%,#0d3049);color:#dbe9f1;overflow:hidden}
+#palavra-semana h2{color:#fff}
+#palavra-semana .rotulo{color:var(--ouro2)}
+#palavra-semana .entrada{color:#a9c4d3}
+.pal-caixa{display:grid;grid-template-columns:auto 1fr;gap:52px;align-items:center;margin-top:48px}
+.pal-caixa.larga{grid-template-columns:1fr;gap:34px}
+.pal-palco{justify-self:center;position:relative}
+/* o cartão respeita a proporção de verdade do vídeo: celular em pé
+   entra inteiro, sem corte na cabeça de ninguém, e a altura nunca
+   passa da tela */
+.pal-video{position:relative;display:block;border:0;padding:0;cursor:pointer;font:inherit;
+ width:min(340px,calc(100vw - 44px),calc(76svh * var(--prop,.5625)));aspect-ratio:var(--prop,.5625);
+ border-radius:28px;overflow:hidden;background:#081627;color:#fff;text-align:left;
+ box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(219,233,241,.18),inset 0 1px 0 rgba(255,255,255,.16)}
+.pal-caixa.larga .pal-video{width:min(760px,100%)}
+.pal-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video.pal-video{object-fit:contain;background:#000;cursor:default}
+.pal-video .veu-v{position:absolute;inset:0;
+ background:linear-gradient(180deg,rgba(7,26,44,.28),transparent 34%,transparent 58%,rgba(7,26,44,.86))}
+.pal-video .tocar{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:82px;height:82px;border-radius:50%;display:grid;place-items:center;
+ background:linear-gradient(145deg,#eec26e,var(--ouro));color:#241703;font-size:29px;
+ padding-left:6px;box-shadow:0 16px 40px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.55);
+ transition:transform .18s ease}
+.pal-video:hover .tocar,.pal-video:focus-visible .tocar{transform:translate(-50%,-50%) scale(1.08)}
+.pal-selo{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:8px;
+ justify-content:space-between;align-items:flex-start;pointer-events:none}
+.pal-selo span{font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+ color:#fff;background:rgba(7,26,44,.72);border:1px solid rgba(219,233,241,.28);
+ padding:7px 12px;border-radius:999px;backdrop-filter:blur(5px)}
+.pal-selo .tempo{color:var(--ouro2)}
+.pal-pe{position:absolute;left:20px;right:20px;bottom:17px;pointer-events:none}
+.pal-pe b{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.2;color:#fff;display:block}
+.pal-pe span{font-size:13px;font-weight:700;color:#c6dbe6;display:block;margin-top:3px}
+.pal-progresso{position:absolute;left:20px;right:20px;bottom:20px;display:none}
+.pal-video.carregando .pal-progresso{display:block}
+.pal-video.carregando .tocar,.pal-video.carregando .pal-pe{display:none}
+.pal-progresso p{font-size:13.5px;font-weight:800;color:#fff;margin-bottom:9px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.pal-trilho{height:7px;border-radius:99px;background:rgba(255,255,255,.24);overflow:hidden}
+.pal-trilho i{display:block;height:100%;width:0;border-radius:99px;
+ background:linear-gradient(90deg,var(--ouro),#eec26e);transition:width .2s ease}
+.pal-corpo{min-width:0;max-width:620px}
+.pal-quando{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ouro2)}
+.pal-corpo h3{font-size:clamp(29px,4vw,44px);color:#fff;margin-top:13px;line-height:1.14}
+.pal-quem{margin-top:20px;font-size:18px;color:#c6dbe6;line-height:1.6}
+.pal-quem b{color:#fff}
+.pal-versiculo{margin-top:24px;border-left:4px solid var(--ouro);padding:4px 0 4px 18px;
+ font-family:Fraunces,Georgia,serif;font-size:20px;font-style:italic;color:#dbe9f1;line-height:1.55}
+.pal-nota{margin-top:26px;padding-top:20px;border-top:1px solid rgba(219,233,241,.18);
+ font-size:14.5px;color:#93b1c2;line-height:1.7}
+.pal-nota b{color:#dbe9f1}
+.pal-erro{margin-top:18px;color:#f2c879;font-size:14.5px;font-weight:700;line-height:1.6}
+#palavra-semana .espera{margin-top:44px}
+@media(max-width:920px){
+ .pal-caixa{grid-template-columns:1fr;gap:32px;margin-top:38px}
+ .pal-video{width:min(330px,calc(100vw - 36px),calc(72svh * var(--prop,.5625)))}
+ .pal-corpo{max-width:none}
+}
+
 /* ===== palavra do presidente =====
    Espaço de presidente, não cartão de notícia: retrato, nome e cargo,
    a palavra atual inteira em destaque e as anteriores guardadas
@@ -999,6 +1068,134 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
 .hub-card.destaque .vai,.hub-card.teal .vai{color:#fff}
 .hub-card.convite .vai{color:#ffe0a3}
 .ic-tile .ic{stroke-width:1.75}
+
+/* ===== CARTÃO QUE ABRE (Anderson, 18/12/2026) =====
+   "Cartãozinhos, a pessoa clica e abre": a página mostra assuntos,
+   não parágrafos. Todo texto longo continua inteiro no documento,
+   dentro de .abre-corpo, e abre na MESMA folha da ficha da igreja
+   (#ficha) — um mecanismo só pra página inteira. */
+.abre-corpo{display:none}
+[data-abre]{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+[data-abre]:active{transform:scale(.99)}
+[data-abre]:focus-within{outline:2px solid var(--teal2);outline-offset:3px}
+.abre-apoio{font-size:14.5px!important;line-height:1.55;margin-top:7px!important}
+.abre-botao{display:inline-flex;align-items:center;gap:9px;min-height:46px;margin-top:16px;
+ padding:8px 8px 8px 17px;border-radius:999px;border:1.5px solid var(--linha);background:var(--claro);
+ color:var(--marinho);font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;position:relative;z-index:2}
+.abre-botao .vai{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--marinho);color:#fff;font-size:17px;flex:none}
+.abre-botao:active{transform:scale(.97)}
+/* cartãozinho de verdade: menos respiro interno, mais assunto por tela */
+#programacao .cartao[data-abre],#jovens .cartao[data-abre]{padding:22px;display:flex;flex-direction:column;align-items:flex-start}
+#programacao .cartao[data-abre] h3,#jovens .cartao[data-abre] h3{font-size:20px;line-height:1.25}
+.cartao[data-abre] .abre-botao{margin-top:auto;padding-top:8px}
+.cartao[data-abre] .abre-apoio{margin-bottom:16px}
+#programacao .cartao.mensal .abre-apoio{color:#c8dfea}
+#programacao .cartao.mensal .abre-botao,#jovens .cartao .abre-botao{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:#fff}
+#programacao .cartao.mensal .abre-botao .vai,#jovens .cartao .abre-botao .vai{background:linear-gradient(150deg,#f0c97a,#c9922e);color:#2b1a02}
+#vem-2027[data-abre]{padding:28px 34px}
+#vem-2027 .abre-apoio{color:#dbe9f1;max-width:640px}
+#vem-2027 .abre-botao{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+#vem-2027 .abre-botao .vai{background:linear-gradient(150deg,#f0c97a,#c9922e);color:#2b1a02}
+/* pilares viram cartãozinhos em linha, em vez de lista de parágrafos */
+.pilares{gap:12px}
+.pilar[data-abre]{border:1px solid var(--linha);border-radius:20px;background:#fff;
+ padding:18px 20px;grid-template-columns:48px 1fr;gap:15px;align-items:center;
+ box-shadow:0 3px 8px rgba(11,34,57,.05),0 12px 28px rgba(11,34,57,.06)}
+.pilar[data-abre] h3{font-size:19px;line-height:1.3}
+.pilar[data-abre] .abre-apoio{margin-top:3px!important}
+.pilar[data-abre] .abre-botao{margin-top:10px;min-height:42px;padding:5px 5px 5px 15px;font-size:13.5px}
+.pilar[data-abre] .abre-botao .vai{width:28px;height:28px}
+#chegando .pilar[data-abre]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+#chegando .pilar .abre-botao{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+#chegando .pilar .abre-botao .vai{background:linear-gradient(150deg,#f0c97a,#c9922e);color:#2b1a02}
+.pilar .n:not(:has(svg)){background:rgba(23,137,163,.12)}
+.passo[data-abre]{padding:24px 22px;display:flex;flex-direction:column;align-items:flex-start}
+.passo[data-abre] .abre-botao{margin-top:auto}
+.passo[data-abre] .abre-apoio{margin-bottom:16px;position:relative}
+/* história: marcos como cartãozinhos, texto inteiro atrás do toque */
+.historia-cartoes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:42px}
+.marco-cartao{background:rgba(255,255,255,.07);border:1px solid rgba(143,176,194,.3);border-radius:20px;
+ padding:20px;display:flex;flex-direction:column;align-items:flex-start;transition:.2s}
+.marco-cartao:hover{background:rgba(255,255,255,.11);transform:translateY(-3px)}
+.marco-cartao .ano{font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:800;color:var(--ouro2);line-height:1}
+.marco-cartao h3{color:#fff;font-size:19px;line-height:1.3;margin-top:10px}
+.marco-cartao .abre-apoio{color:#a9c4d3;margin-bottom:15px}
+.marco-cartao .abre-botao,.hospital .abre-botao{margin-top:auto;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.marco-cartao .abre-botao .vai,.hospital .abre-botao .vai{background:linear-gradient(150deg,#f0c97a,#c9922e);color:#2b1a02}
+.hospital[data-abre]{margin-top:16px;padding:28px 32px}
+.hospital .abre-apoio{color:#a9c4d3;max-width:720px;margin-bottom:18px}
+/* folha de texto: capa menor que a da igreja, leitura confortável */
+.ficha-capa.simples{height:150px}
+.ficha-capa.simples .marca-igreja .ic{width:72px;height:72px}
+.ficha-capa .ano-folha{position:absolute;inset:0;display:grid;place-items:center;
+ font-family:Fraunces,Georgia,serif;font-size:58px;font-weight:800;color:var(--ouro2)}
+.folha-texto{margin-top:16px}
+.folha-texto p{color:var(--suave);font-size:17px;line-height:1.78;margin-top:14px}
+.folha-texto p b{color:var(--texto)}
+.folha-texto .fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.folha-texto .fato{border-top:2px solid var(--ouro);padding-top:12px}
+.folha-texto .fato b{font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--marinho);display:block}
+.folha-texto .fato span{font-size:13.5px;color:var(--suave);display:block;margin-top:4px;line-height:1.55}
+.folha-texto .versiculo-f{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:21px;color:var(--teal);line-height:1.5}
+/* ===== LUGAR ESPERANDO CONTEÚDO, SEM CARA DE BURACO =====
+   Cartão com corpo, ícone e convite — não caixa tracejada vazia.
+   Ele diz o que vai morar ali e quem pode mandar, sem prometer data. */
+.espera{margin-top:38px;border-radius:26px;padding:30px;display:grid;grid-template-columns:64px 1fr;gap:20px;
+ background:linear-gradient(150deg,#fff,#eef5f8);border:1px solid var(--linha);
+ box-shadow:0 3px 8px rgba(11,34,57,.05),0 16px 38px rgba(11,34,57,.08);align-items:start}
+.espera .ic-tile{width:64px;height:64px;border-radius:19px}
+.espera .ic-tile .ic{width:35px;height:35px}
+.espera h3{font-size:23px;color:var(--marinho);line-height:1.3}
+.espera p{color:var(--suave);font-size:15.5px;line-height:1.7;margin-top:8px;max-width:720px}
+.espera p b{color:var(--texto)}
+.espera .temas{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.espera .tema{font-size:13.5px;font-weight:800;color:var(--teal);background:rgba(23,137,163,.1);
+ border:1px solid rgba(23,137,163,.22);padding:8px 14px;border-radius:999px}
+.espera .convite{margin-top:19px;padding-top:17px;border-top:1px solid var(--linha);font-size:14.5px}
+.espera .convite a{color:var(--teal);font-weight:800}
+.espera.escura{background:rgba(255,255,255,.08);border-color:rgba(143,176,194,.32)}
+.espera.escura h3{color:#fff}.espera.escura p{color:#b9d2de}.espera.escura p b{color:#fff}
+.espera.escura .tema{color:var(--ouro2);background:rgba(227,179,92,.12);border-color:rgba(227,179,92,.32)}
+.espera.escura .convite{border-top-color:rgba(255,255,255,.16)}
+.espera.escura .convite a{color:var(--ouro2)}
+.jogo.esperando{background:linear-gradient(160deg,#0b2239,#0e3a55 120%);border-color:transparent;color:#dbe9f1}
+.jogo.esperando .selo-jogo{color:var(--ouro2)}
+.jogo.esperando h3{color:#fff}
+.jogo.esperando p{color:#b9d2de;font-size:15.5px;line-height:1.7;margin-top:10px}
+.jogo.esperando .temas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jogo.esperando .tema{font-size:13px;font-weight:800;color:var(--ouro2);background:rgba(227,179,92,.13);
+ border:1px solid rgba(227,179,92,.34);padding:8px 13px;border-radius:999px}
+/* devocional: versículo na cara, texto atrás do toque */
+#dev-texto,#dev-autor{display:none}
+#dev-abrir{margin-top:8px;background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32);color:#fff;position:relative;z-index:2}
+#dev-abrir .vai{background:linear-gradient(150deg,#f0c97a,#c9922e);color:#2b1a02}
+.peca[data-foto]{cursor:pointer}
+#jovens .grade{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){#jovens .grade{grid-template-columns:1fr 1fr}}
+@media(max-width:920px){.historia-cartoes{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+ /* no celular, cartãozinho é dois por linha: assunto, não parágrafo */
+ #programacao .grade,#jovens .grade{grid-template-columns:1fr 1fr;gap:12px}
+ #programacao .cartao[data-abre],#jovens .cartao[data-abre]{padding:17px 15px;border-radius:19px}
+ #programacao .cartao[data-abre] h3,#jovens .cartao[data-abre] h3{font-size:17px}
+ .cartao[data-abre] .icone{width:46px;height:46px;border-radius:14px;margin-bottom:12px}
+ .cartao[data-abre] .icone .ic{width:26px;height:26px}
+ .abre-apoio{font-size:13.5px!important}
+ .abre-botao{min-height:44px;font-size:13.5px;padding:6px 6px 6px 14px}
+ .abre-botao .vai{width:28px;height:28px}
+ .historia-cartoes{grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+ .marco-cartao{padding:16px 15px;border-radius:18px}
+ .marco-cartao .ano{font-size:22px}.marco-cartao h3{font-size:16.5px}
+ .hospital[data-abre]{padding:22px 20px}
+ #vem-2027[data-abre]{padding:24px 20px}
+ .pilar[data-abre]{padding:15px 16px;grid-template-columns:44px 1fr;gap:12px}
+ .pilar .n{width:44px;height:44px}
+ .espera{grid-template-columns:1fr;padding:24px 20px;gap:14px;margin-top:28px}
+ .espera .ic-tile{width:56px;height:56px}
+ .folha-texto .fatos{grid-template-columns:1fr}
+ .ficha-capa.simples{height:128px}
+ .passos{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1141,6 +1338,24 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
   </div>
 </section>
 
+
+<!-- Palavra da semana: um pastor por semana, em vídeo gravado no
+     celular e mandado pelo WhatsApp ao Anderson. O arquivo mora na
+     pasta palavra/ da publicação, com a fila e as datas no
+     manifest.json — a nuvem não entra nisto, e ninguém publica em
+     YouTube ou Instagram pra depois linkar. Passado o fim da semana,
+     o vídeo deixa a capa sozinho. -->
+<section id="palavra-semana">
+  <div class="dentro">
+    <p class="rotulo">Palavra da semana</p>
+    <h2>Um pastor da cidade, <em style="color:var(--ouro2)">a cada semana</em></h2>
+    <p class="entrada">Uma palavra curta em vídeo, gravada por um dos pastores de Mantena pra
+      cidade inteira. Na semana seguinte, outro pastor assume — do mesmo jeito que a associação
+      vive: igrejas diferentes, uma só igreja do Senhor na cidade.</p>
+    <div id="palavra-atual"></div>
+  </div>
+</section>
+
 <!-- Palavra do presidente: a seção só nasce quando existe palavra
      publicada na nuvem. Espaço de presidente vazio, com "em breve",
      trabalha contra a associação do mesmo jeito que contador pequeno. -->
@@ -1160,10 +1375,21 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
     <p class="entrada">Toda semana, uma matéria nova: o mundo gospel, as igrejas de Mantena e de
       Minas, curiosidades bíblicas e o que de importante está acontecendo — sem briga e sem ataque,
       com a fonte no fim de cada texto.</p>
-    <div class="vazio" id="materias-vazio"><b>A primeira matéria está sendo preparada.</b><br>
-      Este quadro acabou de nascer e vai ganhar uma matéria nova por semana, escrita e conferida
-      pela redação do site. A gente não vai encher este espaço com manchete de enfeite: quando a
-      primeira sair, ela aparece aqui em destaque. Enquanto isso, o quiz e os momentos já estão no ar.</div>
+    <div class="espera" id="materias-vazio">
+      <span class="ic-tile ouro"><svg class="ic" aria-hidden="true"><use href="#i-jornal"></use></svg></span>
+      <div>
+        <h3>A primeira matéria está sendo preparada.</h3>
+        <p>Este quadro acabou de nascer e vai ganhar <b>uma matéria nova por semana</b>, escrita e
+          conferida pela redação do site, com a fonte no fim de cada texto. A gente não vai encher
+          este espaço com manchete de enfeite: quando a primeira sair, ela aparece aqui em destaque,
+          e as anteriores ficam guardadas logo abaixo, em cartãozinhos.</p>
+        <div class="temas"><span class="tema">Mantena e Minas</span><span class="tema">O mundo gospel</span><span class="tema">Curiosidades bíblicas</span><span class="tema">O que importa pra cidade</span></div>
+        <p class="convite"><b>Pastor, a sua igreja tem uma história pra contar?</b> Um aniversário de igreja,
+          um trabalho no bairro, uma memória antiga de Mantena — fale com a diretoria, que a redação
+          transforma em matéria. Enquanto isso, o <a href="#participar">quiz bíblico</a> e os
+          <a href="#momentos">momentos</a> já estão no ar.</p>
+      </div>
+    </div>
     <div id="materia-destaque"></div>
     <div class="anteriores" id="materias-anteriores"></div>
     <p class="assinatura">Redação do site da APEM</p>
@@ -1174,10 +1400,19 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
   <div class="dentro">
     <p class="rotulo">Agenda pública</p>
     <h2>Próximos encontros</h2>
-    <div id="proximas"><div class="vazio"><b>As próximas datas públicas aparecem aqui</b>, lançadas
-      pela diretoria no sistema da associação. O ritmo regular — reunião semanal dos pastores,
-      vigílias, Aviva Mantena e a reunião mensal das igrejas — está em
-      <a href="#programacao">como a associação vive o ano</a>.</div></div>
+    <div id="proximas"><div class="espera">
+      <span class="ic-tile"><svg class="ic" aria-hidden="true"><use href="#i-agenda"></use></svg></span>
+      <div>
+        <h3>As próximas datas públicas aparecem aqui.</h3>
+        <p>Conforme a diretoria lança a programação no sistema da associação e marca o que é público,
+          <b>cada data entra nesta página sozinha</b> — vigília, Aviva Mantena, a reunião mensal das
+          igrejas e a Leitura Bíblica na Praça, com dia, hora e lugar. Sem data lançada, a gente prefere
+          dizer isso a inventar compromisso.</p>
+        <div class="temas"><span class="tema">Reunião mensal das igrejas</span><span class="tema">Vigílias</span><span class="tema">Aviva Mantena</span><span class="tema">Leitura na Praça</span></div>
+        <p class="convite">O ritmo regular da associação já está contado em
+          <a href="#programacao">como a associação vive o ano</a> — toque em cada cartão pra conhecer.</p>
+      </div>
+    </div></div>
   </div>
 </section>
 
@@ -1188,10 +1423,20 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
     <p class="entrada">De tempos em tempos a diretoria abre uma enquete pra ouvir a cidade.
       E o quiz bíblico fica sempre aqui: cinco perguntas, resposta na hora, pra fazer sozinho
       ou disputar com alguém do lado.</p>
-    <div class="participar-grade sozinho" id="participar-grade">
+    <div class="participar-grade" id="participar-grade">
       <article class="jogo oculto" id="enquete-caixa">
         <span class="selo-jogo">Enquete da APEM</span>
         <div id="enquete-corpo"></div>
+      </article>
+      <article class="jogo esperando" id="enquete-vazia">
+        <span class="selo-jogo">Enquete da APEM</span>
+        <h3>A próxima pergunta ainda não abriu.</h3>
+        <p>De tempos em tempos a diretoria abre uma enquete pra ouvir a cidade antes de decidir —
+          e o resultado aparece na hora, pra todo mundo ver, sem precisar dizer quem você é.
+          Quando a próxima abrir, ela mora exatamente neste cartão.</p>
+        <div class="temas"><span class="tema">A agenda da cidade</span><span class="tema">O Aviva Mantena</span><span class="tema">Os jovens</span></div>
+        <p style="margin-top:18px;font-size:14.5px">Tem uma pergunta que a cidade devia responder?
+          Conta pra diretoria pelo <a href="#chegando" style="color:var(--ouro2);font-weight:800">formulário de quem chega</a>.</p>
       </article>
       <article class="jogo" id="quiz-caixa">
         <span class="selo-jogo">Quiz bíblico · 5 perguntas</span>
@@ -1208,6 +1453,19 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
     <p class="entrada">O acervo está só começando a chegar aqui: fotos dos encontros, trechos do Aviva Mantena e
       das reuniões mensais das igrejas, e os históricos das igrejas de Mantena entram por esta mesma galeria.</p>
     <div class="galeria" id="galeria"></div>
+    <div class="espera escura">
+      <span class="ic-tile ouro"><svg class="ic" aria-hidden="true"><use href="#i-momentos"></use></svg></span>
+      <div>
+        <h3>O acervo está só começando — e a sua igreja pode estar nele.</h3>
+        <p>As fotos daqui são verdadeiras, com legenda de quem sabe o que elas mostram. Faltam muitas:
+          <b>os encontros, o Aviva Mantena, as reuniões mensais e os históricos das igrejas de Mantena</b>,
+          inclusive foto antiga guardada em álbum de família. Toque numa foto pra ver ela grande.</p>
+        <p class="convite"><b>Pastor, mande a foto ou o vídeo pra diretoria</b>, com o que é e quando foi,
+          que ele entra na galeria com a legenda certa. E o cartaz da festa que ainda vai acontecer tem
+          lugar próprio: em <a href="sistema/">Mais → Mural da capa</a>, na área dos pastores, ele passa
+          na abertura deste site.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1295,10 +1553,19 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
       conta pra gente logo abaixo, que a diretoria te ajuda a achar.
       <div style="margin-top:18px"><button class="limpar" id="sem-resultado-limpar" type="button">Limpar a busca e ver todas</button></div>
     </div>
-    <div class="vazio" id="igrejas-vazio"><b>As igrejas estão se cadastrando agora.</b><br>
-      O link de cadastro acabou de chegar aos pastores, então esta lista vai se encher nos próximos dias,
-      com endereço e horários conferidos por cada igreja. Volte em breve — ou, se você é pastor em Mantena,
-      fale com a diretoria pra sua igreja entrar também.</div>
+    <div class="espera" id="igrejas-vazio">
+      <span class="ic-tile"><svg class="ic" aria-hidden="true"><use href="#i-igreja"></use></svg></span>
+      <div><h3>As igrejas estão se cadastrando agora.</h3>
+      <p>O link de cadastro acabou de chegar aos pastores, então esta lista vai se encher conforme
+        cada igreja confirma <b>o endereço e os horários dela</b> — endereço errado manda visita pro
+        lugar errado, e a gente não chuta. Se você é pastor em Mantena, fale com a diretoria pra sua
+        igreja entrar também.</p></div>
+    </div>
+    <p id="igrejas-convite" class="oculto" style="margin-top:26px;color:var(--suave);font-size:15px;line-height:1.7;max-width:760px">
+      <b style="color:var(--texto)">A sua igreja ainda não está aqui, ou a ficha dela está incompleta?</b>
+      Pastor, endereço, horários, foto e a história da igreja entram na
+      <a href="sistema/" style="color:var(--teal);font-weight:800">área dos pastores</a>, em Mais → Igrejas —
+      e o site acompanha sozinho. Quem ainda não tem cadastro fala com a diretoria, que o link chega.</p>
   </div>
 </section>
 
@@ -1310,6 +1577,7 @@ nav a.area{box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 #fff}
     <p id="dev-texto">Foi assim que a APEM começou em 1959 e é assim que ela continua: pastores diferentes,
 igrejas diferentes, um só corpo. O devocional da associação aparece aqui conforme é publicado no sistema dos pastores.</p>
     <p id="dev-autor"></p>
+    <button class="abre-botao" id="dev-abrir" type="button"><span>Ler o devocional</span><span class="vai" aria-hidden="true">›</span></button>
   </div></div>
 </section>
 
@@ -1319,11 +1587,15 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
     <h2>Geração que Busca: <em>a juventude da cidade celebrando junta</em></h2>
     <p class="entrada">O Geração que Busca é o movimento dos jovens de Mantena: uma atividade que reúne
       a juventude da cidade e da região pra momentos de celebração, com jovens e pastores de ministérios
+      novos caminhando juntos. Toque num cartão pra conhecer o movimento por dentro.</p>
+    <div class="grade">
+      <div class="cartao"><div class="icone"><svg class="ic" aria-hidden="true"><use href="#i-sol"></use></svg></div><h3>O que é o Geração que Busca</h3>
+        <p>O Geração que Busca é o movimento dos jovens de Mantena: uma atividade que reúne
+      a juventude da cidade e da região pra momentos de celebração, com jovens e pastores de ministérios
       novos caminhando juntos. Quem fundou a APEM em 1959 também era jovem no ministério — e hoje essa
       geração serve nas vigílias, canta no Aviva Mantena, lê a Bíblia na praça e, uma vez por mês, se
       junta a todas as igrejas da cidade pra proclamar que Deus avive Mantena. Este espaço é deles, e vai
-      crescer com as fotos, os vídeos e os encontros do movimento.</p>
-    <div class="grade">
+      crescer com as fotos, os vídeos e os encontros do movimento.</p></div>
       <div class="cartao"><div class="icone"><svg class="ic" aria-hidden="true"><use href="#i-gente"></use></svg></div><h3>Nos encontros do movimento</h3>
         <p>Jovens de Mantena e da região no mesmo lugar, celebrando juntos. As próximas datas aparecem aqui embaixo, lançadas no sistema da associação.</p></div>
       <div class="cartao"><div class="icone"><svg class="ic" aria-hidden="true"><use href="#i-chama"></use></svg></div><h3>No Aviva Mantena</h3>
@@ -1407,15 +1679,8 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
     <p class="entrada">A APEM nasceu em 1959, fundada por pastores de Mantena — homens que dedicaram a vida,
       durante todos esses anos, para influenciar a cidade onde vivem. De lá pra cá, gerações de pastores
       se reuniram, oraram e trabalharam juntos, e é essa história que a gente continua escrevendo.</p>
-    <div class="marcos-resumo">
-      <div><b>1959</b><span>Os pastores se juntam</span></div>
-      <div><b>1991</b><span>Lugar no Conselho de Saúde</span></div>
-      <div><b>2019</b><span>90 horas de Bíblia na praça</span></div>
-      <div><b>2026</b><span>Estatuto e diretoria novos</span></div>
-    </div>
-    <details class="historia-inteira" id="historia-inteira">
-      <summary>Ler a história completa, desde 1959</summary>
-    <div class="linha-tempo" id="linha-tempo"></div>
+    <p style="margin-top:18px;color:#8fb0c2;font-size:15px">Cada marco é um cartão: toque pra ler a história inteira daquele tempo, desde 1959.</p>
+    <div class="historia-cartoes" id="linha-tempo"></div>
     <div class="hospital">
       <p class="rotulo-h">Pastores e igrejas servindo a cidade</p>
       <h3>O terreno do Hospital Evangélico, no mesmo ano em que a APEM nasceu</h3>
@@ -1437,7 +1702,6 @@ igrejas diferentes, um só corpo. O devocional da associação aparece aqui conf
         <div class="fato"><b>Até hoje</b><span>Igrejas da cidade ligadas ao hospital e à capelania</span></div>
       </div>
     </div>
-    </details>
     <div class="visao">
       <p>Mantena não será só conhecida como terra boa, mas como <em>terra do avivamento.</em></p>
       <span>A visão que nos move</span>
@@ -1739,9 +2003,8 @@ const MARCOS=[
  {ano:"Hoje",titulo:"Aviva Mantena e conselhos da cidade",
   texto:"Hoje a APEM vive das reuniões semanais, da reunião mensal em que as igrejas se juntam como uma só igreja do Senhor na cidade, das vigílias, do Aviva Mantena e da Leitura Bíblica na Praça. A associação também indica representantes ao Conselho Municipal de Saúde — o mesmo conselho em que ela tem lugar desde 1991."}
 ];
-$("#linha-tempo").innerHTML=MARCOS.map(m=>`<div class="marco">
-  <span class="ano">${esc(m.ano)}</span><span class="ponto"></span>
-  <div><h3>${esc(m.titulo)}</h3><p>${esc(m.texto)}</p></div></div>`).join("");
+$("#linha-tempo").innerHTML=MARCOS.map(m=>`<article class="marco-cartao">
+  <span class="ano">${esc(m.ano)}</span><h3>${esc(m.titulo)}</h3><p>${esc(m.texto)}</p></article>`).join("");
 
 /* Fotos de partida: material real da associação, com legenda só do que a
    gente sabe de verdade. O acervo novo vem da galeria do sistema. */
@@ -1837,8 +2100,10 @@ function desenharGaleria(extras){
             data-video-titulo="${esc(x.titulo)}" aria-label="Tocar ${esc(x.titulo)}">${dentro}</button>`;
     }
     if(!x.foto) return "";
-    return `<div class="peca">
-      <img src="${esc(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">${legenda}</div>`;
+    return `<button class="peca" type="button" data-foto="${esc(x.foto)}" data-titulo-foto="${esc(x.titulo)}"
+      data-legenda-foto="${esc([x.legenda,quando].filter(Boolean).join(" · "))}"
+      aria-label="Ver grande: ${esc(x.titulo)}">
+      <img src="${esc(x.foto)}" alt="${esc(x.titulo)}" loading="lazy">${legenda}</button>`;
   }).join("");
 }
 desenharGaleria([]);
@@ -2220,7 +2485,7 @@ function abrirFicha(id,empurrar=true){
   $("#ficha").scrollTop=0;
   /* Link direto não tem pra onde voltar dentro do site: ali o voltar
      fecha a folha, em vez de mandar a pessoa embora. */
-  window._fichaEmpurrou=empurrar;
+  window._fichaEmpurrou=empurrar; window._folhaGenerica=false;
   $("#ficha-voltar").onclick=()=>voltarDaFicha();
   if(empurrar)history.pushState({ficha:id},"","#igreja-"+encodeURIComponent(id));
   $("#ficha-voltar").focus({preventScroll:true});
@@ -2228,6 +2493,9 @@ function abrirFicha(id,empurrar=true){
   return true;
 }
 function voltarDaFicha(){
+  if(window._folhaGenerica){ window._folhaGenerica=false; fecharFicha();
+    const g=window._folhaGatilho; window._folhaGatilho=null;
+    if(g&&document.contains(g)) g.focus({preventScroll:true}); return; }
   if(window._fichaEmpurrou){history.back();return;}
   fecharFicha();
   history.replaceState(null,"",location.pathname+location.search+"#igrejas");
@@ -2348,7 +2616,7 @@ function pintarPublico(j,doCache){
     $("#dev-texto").textContent=dev.texto||"";
     $("#dev-autor").textContent=[dev.autor,porExtenso(dev.data)].filter(Boolean).join(" · "); }
   IGREJAS=(j.igrejas||[]).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),"pt-BR"));
-  if(IGREJAS.length){ $("#igrejas-vazio").classList.add("oculto");
+  if(IGREJAS.length){ $("#igrejas-vazio").classList.add("oculto"); $("#igrejas-convite").classList.remove("oculto");
     $("#busca-caixa").classList.remove("oculto"); ligarBusca(); }
   else { $("#igrejas-vazio").classList.remove("oculto"); $("#busca-caixa").classList.add("oculto");
     $("#lista-igrejas").innerHTML=""; }
@@ -2380,6 +2648,153 @@ function pintarPublico(j,doCache){
 }
 
 
+
+/* ================= palavra da semana em vídeo =================
+   O pastor grava no celular, manda pro Anderson no WhatsApp, o
+   Anderson manda no chat e o Muse prepara o resto (o roteiro
+   inteiro está no LEIA-ME). Por isso o vídeo mora na pasta palavra/
+   da publicação, e não na nuvem nem em serviço de fora: pedir código
+   novo na planilha ou uma postagem no YouTube a cada semana é
+   exatamente o passo a mais que mata a constância.
+
+   A fila é o manifest.json da pasta. Cada vídeo traz quando entra e
+   quando sai, com o fuso escrito na própria data, e esta página
+   compara com o relógio do aparelho: o que venceu não aparece, o
+   que ainda não chegou também não, e a fila pode ter mais de um
+   pastor lançado pra semana seguinte não depender de corrida. Se
+   duas janelas se sobrepuserem por engano, vale a que entrou por
+   último — a página nunca mostra dois vídeos nem fica sem nenhum
+   por causa de uma data digitada torta.
+
+   O arquivo do vídeo é texto (base64) porque o conector que publica
+   o site só sobe texto, e ele só é baixado no toque, com barra de
+   progresso de verdade. Quem só passa pela página não paga os
+   megabytes do vídeo de ninguém. */
+const PALAVRA_DIR="palavra/";
+const palavraData=s=>{const d=new Date(s||"");return isNaN(d)?null:d};
+const palavraDia=d=>DIAS[d.getDay()]+", "+d.getDate()+" de "+MESES[d.getMonth()];
+const palavraTempo=n=>{n=Math.round(Number(n)||0);if(!n)return"";
+  return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")};
+function palavraVazia(futura,jaTeve){
+  const quando=futura?palavraData(futura.entra):null;
+  const titulo=futura?"A próxima palavra já tem dia pra entrar."
+    :jaTeve?"A palavra desta semana está a caminho."
+    :"Este espaço acabou de nascer.";
+  const texto=futura
+    ?`O vídeo de <b>${esc(futura.pastor)}</b>${futura.igreja?", da "+esc(futura.igreja)+",":""} entra aqui ${esc(quando?palavraDia(quando):"na virada da semana")} e fica a semana inteira. A gente não deixa o vídeo da semana passada fingindo que é o de agora: quando a semana vira, ele sai sozinho.`
+    :jaTeve
+    ?`O vídeo da semana passada saiu na virada, como combinado, e o pastor desta semana ainda está gravando. Assim que ele mandar, a palavra aparece aqui — <b>sem vídeo velho fazendo papel de novo</b>.`
+    :`Toda semana, um pastor de Mantena vai gravar uma palavra curta em vídeo pra cidade, e ela vai morar aqui. A primeira está sendo combinada com os pastores — quando chegar, este cartão vira o vídeo.`;
+  return `<div class="espera escura">
+    <span class="ic-tile ouro">${ICO("livro")}</span>
+    <div><h3>${titulo}</h3><p>${texto}</p>
+      <div class="temas"><span class="tema">Um pastor por semana</span>
+        <span class="tema">Até dois minutos</span><span class="tema">Gravado no celular</span></div>
+      <p class="convite">Enquanto isso, o <a href="#devocional">devocional</a> e as
+        <a href="#igrejas">igrejas da cidade</a> já estão aqui.
+        <span id="pal-link-presidente" class="oculto">E a <a href="#presidente">palavra do presidente</a> também.</span>
+        <b>Pastor, quer entrar na escala?</b> Fale com a diretoria.</p>
+    </div></div>`;
+}
+function desenharPalavraSemana(fila,agora){
+  agora=agora||new Date();
+  const caixa=$("#palavra-atual"); if(!caixa) return;
+  const validas=(fila||[]).filter(x=>x&&x.pastor&&x.video&&palavraData(x.entra)&&palavraData(x.sai)
+      &&palavraData(x.sai)>palavraData(x.entra))
+    .sort((a,b)=>palavraData(a.entra)-palavraData(b.entra));
+  const atual=validas.filter(x=>palavraData(x.entra)<=agora&&agora<palavraData(x.sai)).pop();
+  const futura=validas.find(x=>palavraData(x.entra)>agora);
+  if(!atual){ caixa.innerHTML=palavraVazia(futura,validas.some(x=>palavraData(x.sai)<=agora));
+    if(!$("#presidente").classList.contains("oculto")){
+      const l=$("#pal-link-presidente"); if(l)l.classList.remove("oculto"); }
+    return; }
+  const prop=Math.min(2.4,Math.max(.4,Number(atual.proporcao)||.5625));
+  const larga=prop>1.05;
+  const sai=palavraData(atual.sai);
+  caixa.innerHTML=`<div class="pal-caixa${larga?" larga":""}">
+    <div class="pal-palco">
+      <button class="pal-video" type="button" id="pal-tocar" style="--prop:${prop}"
+        aria-label="Assistir à palavra da semana, com ${esc(atual.pastor)}">
+        ${atual.capa?`<img id="pal-capa" alt="" decoding="async">`:""}
+        <span class="veu-v"></span>
+        <span class="pal-selo"><span>Palavra da semana</span>
+          ${atual.duracao?`<span class="tempo">${esc(palavraTempo(atual.duracao))}</span>`:""}</span>
+        <span class="tocar" aria-hidden="true">▶</span>
+        <span class="pal-pe"><b>${esc(atual.pastor)}</b>
+          ${atual.igreja?`<span>${esc(atual.igreja)}</span>`:""}</span>
+        <span class="pal-progresso" aria-live="polite"><p id="pal-progresso-texto">Baixando o vídeo…</p>
+          <span class="pal-trilho"><i id="pal-progresso-barra"></i></span></span>
+      </button>
+    </div>
+    <div class="pal-corpo">
+      <p class="pal-quando">Nesta semana · até ${esc(palavraDia(new Date(sai-12*3600*1000)))}</p>
+      <h3>${esc(atual.titulo||"Uma palavra pra Mantena")}</h3>
+      <p class="pal-quem">Com <b>${esc(atual.pastor)}</b>${atual.igreja?", da "+esc(atual.igreja):""}.</p>
+      ${atual.versiculo?`<p class="pal-versiculo">${esc(atual.versiculo)}</p>`:""}
+      <p class="pal-nota">Toque pra assistir aqui mesmo, sem sair da página e sem
+        aplicativo nenhum. O vídeo só é baixado nesse toque.
+        ${futura?`<br><b>Na semana que vem:</b> ${esc(futura.pastor)}${futura.igreja?", da "+esc(futura.igreja):""}.`:""}</p>
+      <p class="pal-erro oculto" id="pal-erro" role="alert"></p>
+    </div></div>`;
+  /* a capa é um arquivo pequeno ao lado do vídeo; ela entra assim que
+     chega, sem segurar o resto da página */
+  if(atual.capa) fetch(PALAVRA_DIR+atual.capa).then(r=>r.ok?r.text():"")
+    .then(t=>{const i=$("#pal-capa");
+      if(i&&t.trim()) i.src=t.trim().startsWith("data:")?t.trim():"data:image/jpeg;base64,"+t.trim();})
+    .catch(()=>{});
+  $("#pal-tocar").onclick=()=>tocarPalavra(atual);
+}
+async function tocarPalavra(atual){
+  const botao=$("#pal-tocar"),erro=$("#pal-erro");
+  if(!botao||botao.classList.contains("carregando")) return;
+  erro.classList.add("oculto");
+  const mostrar=src=>{
+    const v=document.createElement("video");
+    v.controls=true; v.playsInline=true; v.preload="auto"; v.src=src;
+    const capa=$("#pal-capa"); if(capa&&capa.src) v.poster=capa.src;
+    v.setAttribute("aria-label","Palavra da semana, com "+atual.pastor);
+    botao.replaceWith(v);
+    v.style.cssText=botao.style.cssText; v.className="pal-video";
+    v.play().catch(()=>{});   /* se o aparelho barrar, o controle fica na tela */
+  };
+  if(!/\.b64$/i.test(atual.video)){ mostrar(PALAVRA_DIR+atual.video); return; }
+  botao.classList.add("carregando");
+  const barra=$("#pal-progresso-barra"),rotulo=$("#pal-progresso-texto");
+  try{
+    const r=await fetch(PALAVRA_DIR+atual.video);
+    if(!r.ok) throw new Error("arquivo");
+    const total=Number(r.headers.get("content-length"))||0;
+    let texto="";
+    if(r.body&&r.body.getReader){
+      const leitor=r.body.getReader(),dec=new TextDecoder(); let lidos=0;
+      for(;;){ const {done,value}=await leitor.read(); if(done)break;
+        lidos+=value.length; texto+=dec.decode(value,{stream:true});
+        if(total){ const pc=Math.min(100,Math.round(lidos/total*100));
+          barra.style.width=pc+"%"; rotulo.textContent="Baixando o vídeo… "+pc+"%"; } }
+      texto+=dec.decode();
+    } else texto=await r.text();
+    texto=texto.replace(/\s+/g,"");
+    const bin=atob(texto),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    mostrar(URL.createObjectURL(new Blob([bytes],{type:"video/mp4"})));
+  }catch(e){
+    botao.classList.remove("carregando"); barra.style.width="0";
+    erro.textContent="O vídeo não baixou agora — pode ser a internet do aparelho. Toque de novo pra tentar outra vez.";
+    erro.classList.remove("oculto");
+  }
+}
+async function carregarPalavraSemana(){
+  try{
+    const r=await fetch(PALAVRA_DIR+"manifest.json",{cache:"no-cache"});
+    if(!r.ok) throw new Error("sem fila");
+    const j=await r.json();
+    desenharPalavraSemana(Array.isArray(j)?j:(j.palavras||[]));
+  }catch(e){
+    /* sem fila publicada, a seção diz a verdade em vez de sumir */
+    desenharPalavraSemana([]);
+  }
+}
+
 /* ================= palavra do presidente =================
    Dado da planilha, nunca texto fixo daqui: o Anderson lança em
    Mais → Site público, e na prática o Muse prepara o texto com ele
@@ -2399,6 +2814,7 @@ function desenharPresidente(lista){
     .sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
   if(!ps.length){ $("#presidente").classList.add("oculto"); return; }
   $("#presidente").classList.remove("oculto");
+  { const l=$("#pal-link-presidente"); if(l)l.classList.remove("oculto"); }
   const atual=ps[0];
   const quem={nome:atual.nome||PRESIDENTE_PADRAO.nome,
     cargo:atual.cargo||PRESIDENTE_PADRAO.cargo,
@@ -2460,24 +2876,21 @@ function desenharMaterias(lista){
   if(!ms.length) return;
   $("#materias").classList.remove("oculto"); const mv=$("#materias-vazio"); if(mv)mv.classList.add("oculto");
   const d=ms[0];
-  $("#materia-destaque").innerHTML=`<article class="destaque-materia ${d.foto?"":"sem-foto"}">
+  $("#materia-destaque").innerHTML=`<article class="destaque-materia ${d.foto?"":"sem-foto"}" ${d.texto?`data-abre="Matéria da semana" data-rotulo="Ler a matéria inteira" data-icone="jornal" ${d.foto?`data-foto-folha="${esc(d.foto)}"`:""}`:""}>
     ${d.foto?`<img src="${esc(d.foto)}" alt="" loading="lazy">`:""}
     <div class="corpo-materia">
       <p class="quando-m">Matéria da semana${d.data?" · "+esc(porExtenso(d.data)):""}</p>
       <h3>${esc(d.titulo)}</h3>
       ${d.resumo?`<p class="resumo">${esc(d.resumo)}</p>`:""}
-      ${d.texto?`<details><summary>Ler a matéria inteira</summary>
-        <div class="texto-materia">${paragrafos(d.texto)}</div>${fonteHTML(d)}</details>`
-        :fonteHTML(d)}
+      ${d.texto?`<div class="abre-corpo"><div class="texto-materia">${paragrafos(d.texto)}</div>${fonteHTML(d)}</div>`:fonteHTML(d)}
     </div></article>`;
-  $("#materias-anteriores").innerHTML=ms.slice(1,7).map(m=>`<article class="cartao anterior">
+  $("#materias-anteriores").innerHTML=ms.slice(1,7).map(m=>`<article class="cartao anterior" ${m.texto?`data-abre="Da redação da APEM" data-rotulo="Ler" data-icone="jornal"`:""}>
       <p class="quando-m">${esc(m.data?porExtenso(m.data):"")}</p>
       <h3>${esc(m.titulo)}</h3>
       ${m.resumo?`<p class="resumo">${esc(m.resumo)}</p>`:""}
-      ${m.texto?`<details><summary>Ler</summary>
-        <div class="texto-materia">${paragrafos(m.texto)}</div>${fonteHTML(m)}</details>`
-        :fonteHTML(m)}
+      ${m.texto?`<div class="abre-corpo"><div class="texto-materia">${paragrafos(m.texto)}</div>${fonteHTML(m)}</div>`:fonteHTML(m)}
     </article>`).join("");
+  ligarCartoes($("#materias"));
 }
 
 /* ================= para quem chega ================= */
@@ -2558,6 +2971,7 @@ function aparelhoId(){
 function ligarEnquete(enq){
   if(!enq||!Array.isArray(enq.opcoes)||enq.opcoes.length<2) return;
   $("#enquete-caixa").classList.remove("oculto");
+  const ev=$("#enquete-vazia"); if(ev) ev.classList.add("oculto");
   $("#participar-grade").classList.remove("sozinho");
   const corpo=$("#enquete-corpo");
   let meuVoto=null;
@@ -2690,6 +3104,137 @@ const FRASES=["Avivamento em Mantena","Desde 1959","Igrejas juntas","Uma só igr
 $("#trilho").innerHTML=[...FRASES,...FRASES].map(f=>`<span>${f} ✦</span>`).join("");
 const olhos=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("veio");olhos.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll("section .dentro,.cidade .dentro").forEach(el=>{el.classList.add("surge");olhos.observe(el)});
+/* ===== CARTÃO QUE ABRE (Anderson, 18/12/2026) =====
+   Ele olhou o site e pediu "cartãozinhos, a pessoa clica e abre", em
+   vez de informação toda exposta. A folha é a MESMA da ficha da
+   igreja (#ficha): sobe no celular, é painel no computador, fecha no
+   botão, no Esc e no toque fora, e devolve o foco pro cartão que
+   abriu. Texto factual nenhum muda aqui — os parágrafos que já
+   estavam na página só mudam de lugar, pra dentro de .abre-corpo, e
+   voltam inteiros na folha. A linha de apoio de cada cartão sai do
+   próprio texto aprovado, sem fato novo e sem número novo. */
+function abrirFolha({kicker="",titulo="",icone="",ano="",foto="",html="",gatilho=null}={}){
+  $("#ficha").innerHTML=`
+   <div class="ficha-capa ${foto?"":"simples"}">
+     <button class="ficha-voltar" type="button" id="ficha-voltar">‹ Voltar</button>
+     ${foto?`<img src="${esc(foto)}" alt=""><span class="veu"></span>`
+       :ano?`<span class="ano-folha">${esc(ano)}</span>`
+       :icone?`${ICO(icone).replace('class="ic"','class="ic fantasma"')}<span class="marca-igreja">${ICO(icone)}</span>`:""}
+   </div>
+   <div class="ficha-corpo">
+     ${kicker?`<p class="kicker">${esc(kicker)}</p>`:""}
+     <h2>${esc(titulo)}</h2>
+     <div class="folha-texto">${html}</div>
+   </div>`;
+  $("#ficha-fundo").classList.remove("oculto");
+  $("#ficha-fundo").setAttribute("aria-label",titulo||"Detalhes");
+  document.body.style.overflow="hidden"; $("#ficha").scrollTop=0;
+  window._folhaGenerica=true; window._folhaGatilho=gatilho;
+  $("#ficha-voltar").onclick=()=>voltarDaFicha();
+  $("#ficha-voltar").focus({preventScroll:true});
+}
+/* assunto -> [onde ele mora, linha de apoio tirada do próprio texto] */
+const CARTOES={
+ "Oração por você ou pela sua família":["Para quem chega","Os pastores da cidade oram toda semana."],
+ "Uma visita ou uma conversa":["Para quem chega","Às vezes o que ajuda é alguém presente."],
+ "Achar uma igreja pra chamar de casa":["Para quem chega","A gente te apresenta a uma igreja perto de você."],
+ "O que é o Geração que Busca":["Juventude · Geração que Busca","A juventude da cidade e da região, celebrando junta."],
+ "Nos encontros do movimento":["Juventude · Geração que Busca","Jovens de Mantena e da região no mesmo lugar."],
+ "No Aviva Mantena":["Juventude · Geração que Busca","Louvor, mídia, recepção, rua."],
+ "Na praça e nos cultos":["Juventude · Geração que Busca","Jovem de igreja em Mantena não assiste: ele serve."],
+ "Reuniões ministeriais":["Como a associação vive o ano","Toda semana, os pastores se encontram."],
+ "Vigílias":["Como a associação vive o ano","Noites de busca e intercessão pela cidade."],
+ "Café de pastores":["Como a associação vive o ano","Mesa posta e conversa sem pressa."],
+ "Reunião mensal das igrejas":["Como a associação vive o ano","Uma vez por mês, as igrejas como uma só igreja na cidade."],
+ "Aviva Mantena":["Como a associação vive o ano","A festa da associação hoje, o clamor público por avivamento."],
+ "Leitura Bíblica na Praça":["Como a associação vive o ano","A Palavra lida em praça pública, com escala de pastores."],
+ "Orar nas praças e nas entradas da cidade":["O que vem · 2027","A oração nas praças de Mantena e nas entradas e saídas da cidade."],
+ "Comunhão que sustenta":["Quem somos","A unidade aqui não é discurso: é agenda."],
+ "Cuidado com o pastor":["Quem somos","Cada igreja que entra sente que chegou em casa."],
+ "A cidade alcançada":["Quem somos","As igrejas juntas servindo a cidade."],
+ "Os pastores da cidade se juntam":["Nossa história","Homens decididos a influenciar a própria cidade, juntos."],
+ "A reunião que nunca parou":["Nossa história","Palavra, oração e comunhão, semana após semana."],
+ "Assento no Conselho de Saúde desde a criação":["Nossa história","A Lei nº 656 já reservava um assento pro presidente."],
+ "O Dia dos Evangélicos Mantenenses":["Nossa história","Instituído em lei, no calendário oficial da cidade."],
+ "A casa em ordem":["Nossa história","A comunhão continuou a mesma; a instituição ganhou papel."],
+ "90 horas de Bíblia lida na praça":["Nossa história","Tenda na Praça Fernandes Filho e 90 horas ininterruptas."],
+ "A pandemia não parou a reunião nem a Palavra":["Nossa história","Máscara, tenda e escala impressa, em plena pandemia."],
+ "Ao lado da cidade, também na segurança":["Nossa história","A cidade conta com os pastores quando pensa o bem comum."],
+ "A Festa da Paz":["Nossa história","Um tempo de igrejas servindo a cidade juntas, em praça pública."],
+ "Estatuto novo, diretoria nova, casa digital":["Nossa história","67 anos depois do primeiro encontro."],
+ "Aviva Mantena e conselhos da cidade":["Nossa história","O que a associação vive hoje."],
+ "O terreno do Hospital Evangélico, no mesmo ano em que a APEM nasceu":["Pastores e igrejas servindo a cidade","A Lei nº 202, de 1959, e o que essa história mostra — contada do jeito honesto."],
+ "Pedido de oração sigiloso":["Cuidado pastoral","Vai só pra diretoria. Nem os outros pastores veem."],
+ "Conversa e aconselhamento":["Cuidado pastoral","Um pastor mais experiente pra ouvir e orar junto."],
+ "Presença nas horas difíceis":["Cuidado pastoral","A associação aparece. Segurança é isso."],
+ "Converse com a diretoria":["Faça parte · primeiro passo","Conheça a associação por dentro, sem compromisso."],
+ "Receba o link de cadastro":["Faça parte · segundo passo","Você preenche os seus dados e escolhe a sua senha."],
+ "Caminhe com a gente":["Faça parte · terceiro passo","A sua igreja neste site e você na área dos pastores."]
+};
+function ligarCartoes(raiz){
+  const ambito=raiz||document;
+  /* cartões fixos da página entram pela tabela de assuntos; os que
+     vêm da nuvem (matérias) já chegam com data-abre no próprio HTML */
+  if(!raiz) document.querySelectorAll(
+    "#programacao .cartao,#vem-2027,#jovens .cartao,.pilar,.passo,.hospital,.marco-cartao")
+    .forEach(el=>{
+      const h=el.querySelector("h3"); if(!h) return;
+      const c=CARTOES[h.textContent.trim()]; if(!c) return;
+      el.dataset.abre=c[0]; el.dataset.apoio=c[1];
+    });
+  ambito.querySelectorAll("[data-abre]:not(.abre-ligado)").forEach(el=>{
+    el.classList.add("abre-ligado");
+    const h=el.querySelector("h3"); if(!h) return;
+    let corpo=el.querySelector(".abre-corpo");
+    if(!corpo){
+      corpo=document.createElement("div"); corpo.className="abre-corpo";
+      /* os parágrafos de verdade mudam de lugar sem mudar de texto;
+         o rótulo pequeno do hospital e o ano ficam no cartão */
+      [...el.querySelectorAll("p,.fatos")].filter(x=>!x.classList.contains("rotulo-h"))
+        .forEach(x=>corpo.appendChild(x));
+      el.appendChild(corpo);
+    }
+    if(el.dataset.apoio){
+      const a=document.createElement("p"); a.className="abre-apoio";
+      a.textContent=el.dataset.apoio; h.after(a);
+    }
+    const b=document.createElement("button");
+    b.className="abre-botao"; b.type="button";
+    b.setAttribute("aria-haspopup","dialog");
+    b.innerHTML=`<span>${esc(el.dataset.rotulo||"Abrir")}</span><span class="vai" aria-hidden="true">›</span>`;
+    b.setAttribute("aria-label",(el.dataset.rotulo||"Abrir")+": "+h.textContent.trim());
+    (el.classList.contains("pilar")||el.id==="vem-2027" ? h.parentElement : el).appendChild(b);
+    const abrir=()=>{
+      const use=el.querySelector("svg use");
+      abrirFolha({kicker:el.dataset.abre,titulo:h.textContent.trim(),
+        ano:el.classList.contains("marco-cartao")?(el.querySelector(".ano")||{}).textContent||"":"",
+        icone:el.dataset.icone||(use?String(use.getAttribute("href")||"").replace("#i-",""):""),
+        foto:el.dataset.fotoFolha||"",html:corpo.innerHTML,gatilho:b});
+    };
+    el.addEventListener("click",e=>{
+      if(e.target.closest("a")) return;      /* link continua link */
+      if(e.target.closest("button")&&!e.target.closest(".abre-botao")) return;
+      abrir();
+    });
+  });
+}
+ligarCartoes();
+/* foto dos Momentos abre grande na mesma folha */
+document.addEventListener("click",e=>{
+  const f=e.target.closest&&e.target.closest("[data-foto]"); if(!f) return;
+  abrirFolha({kicker:"Momentos",titulo:f.dataset.tituloFoto,foto:f.dataset.foto,
+    html:f.dataset.legendaFoto?`<p>${esc(f.dataset.legendaFoto)}</p>`:"",gatilho:f});
+});
+/* devocional: o versículo fica na cara, o texto abre no toque — e
+   lê o que está na página na hora, porque a nuvem troca o conteúdo */
+$("#dev-abrir").onclick=e=>abrirFolha({kicker:"Devocional",icone:"livro",
+  titulo:$("#dev-titulo").textContent,gatilho:e.currentTarget,
+  html:`${$("#dev-versiculo").textContent?`<p class="versiculo-f">${esc($("#dev-versiculo").textContent)}</p>`:""}
+        <p>${esc($("#dev-texto").textContent).replace(/\n/g,"<br>")}</p>
+        ${$("#dev-autor").textContent?`<p style="font-size:13.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase">${esc($("#dev-autor").textContent)}</p>`:""}`});
+
+
+carregarPalavraSemana();
 carregarPublico();
 </script>
 </body>
