@@ -1270,10 +1270,23 @@ function formItem(item) {
     </div>
     <div class="linha"><div><label>Observação</label><textarea id="fi-obs" rows="2" placeholder="Detalhe que ajuda quem for comprar">${esc(item.note)}</textarea></div></div>
     <div class="linha"><div><label>Responsável pela compra</label><input id="fi-resp" value="${esc(item.responsible || "")}" placeholder="Quem ficou de comprar (ex.: Sandra)"></div></div>
+    <div class="linha"><div><label>Situação</label><select id="fi-status">
+      <option value="falta" ${item.status !== "comprado" ? "selected" : ""}>Falta comprar</option>
+      <option value="comprado" ${item.status === "comprado" ? "selected" : ""}>Já foi comprado</option>
+    </select></div></div>
+    <div id="fi-compra" style="${item.status === "comprado" ? "" : "display:none"}">
+      <p class="ajuda">Lance a compra aqui pra ela entrar no total de gastos: o preço pago por ${esc(item.unit || "un")} e quantos comprou — ou só o valor total pago.</p>
+      <div class="linha tripla">
+        <div><label>Preço pago (por ${esc(item.unit || "un")})</label><input id="fi-preco" inputmode="decimal" placeholder="ex.: 15,90" value="${item.purchaseCents != null ? reaisTxt(item.purchaseCents) : ""}"></div>
+        <div><label>Quantidade comprada</label><input id="fi-qtdcompra" inputmode="decimal" placeholder="ex.: ${fmtQtd(item.qty)}" value="${item.guaranteedQty != null ? fmtQtd(item.guaranteedQty) : ""}"></div>
+        <div><label>Valor total pago (opcional)</label><input id="fi-total" inputmode="decimal" placeholder="ex.: 150,00" value="${item.paidTotalCents != null ? reaisTxt(item.paidTotalCents) : ""}"></div>
+      </div>
+    </div>
     <div class="botoes">
       <button class="btn verde" id="fi-salvar">${novo ? "Adicionar" : "Salvar"}</button>
       <button class="btn fantasma" id="fi-cancelar">Cancelar</button>
     </div></div>`;
+  $("#fi-status").onchange = () => { $("#fi-compra").style.display = $("#fi-status").value === "comprado" ? "" : "none"; };
   $("#fi-cancelar").onclick = () => fecharFormItem();
   $("#fi-salvar").onclick = async ev => {
     const nome = $("#fi-nome").value.trim();
@@ -1285,8 +1298,10 @@ function formItem(item) {
         name: nome, section: $("#fi-secao").value.trim() || "GERAL",
         qty: parseQtd($("#fi-qtd").value), unit: $("#fi-unidade").value.trim(),
         estimatedCents: parseReais($("#fi-estimado").value), note: $("#fi-obs").value.trim(), responsible: $("#fi-resp").value.trim(),
-        status: novo ? "falta" : item.status, sortOrder: novo ? null : item.sortOrder,
-        purchaseCents: novo ? null : item.purchaseCents, guaranteedQty: novo ? null : item.guaranteedQty, paidTotalCents: novo ? null : item.paidTotalCents
+        status: $("#fi-status").value, sortOrder: novo ? null : item.sortOrder,
+        purchaseCents: $("#fi-status").value === "comprado" ? parseReais($("#fi-preco").value) : null,
+        guaranteedQty: $("#fi-status").value === "comprado" ? parseQtd($("#fi-qtdcompra").value) : null,
+        paidTotalCents: $("#fi-status").value === "comprado" ? parseReais($("#fi-total").value) : null
       } });
       fecharFormItem(); desenhar();
     } catch (e) { mostrarErro(e.message); ev.target.disabled = false; }
