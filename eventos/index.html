@@ -1555,15 +1555,15 @@ $("#imp2-vai").addEventListener("click", () => {
   const itens = ESTADO.items || [], cs = ESTADO.contributions || [];
   const pago = cs.filter(c => c.status === "pago").reduce((a, c) => a + (c.amountCents || 0), 0);
   const conf = cs.filter(c => c.status === "confirmado").reduce((a, c) => a + (c.amountCents || 0), 0);
-  const gasto = itens.reduce((a, i) => a + (i.paidCents || 0), 0);
+  const gasto = itens.reduce((a, i) => a + gastoItem(i), 0);
   const estimado = itens.reduce((a, i) => a + (i.estimatedCents || 0), 0);
-  const faltaMeta = Math.max(0, (ev.goalCents || 0) - pago - conf);
+  const faltaMeta = Math.max(0, (ev.metaCents || 0) - pago - conf);
   const LBLI = { falta: "Falta comprar", parcial: "Parcial", comprado: "Comprado" };
   const LBLC = { pendente: "Pendente", confirmado: "Confirmado", pago: "Pago" };
   let h = `<h2>${esc(ev.name)}</h2><p>Sistema de Eventos AD Alvorada · Mantena/MG</p>`;
   if ($("#imp2-dinheiro").checked && tipo !== "compras") {
     h += `<h3>Dinheiro</h3><table>
-      <tr><td>Meta</td><td class="num">${fmtR$(ev.goalCents || 0)}</td></tr>
+      <tr><td>Meta</td><td class="num">${fmtR$(ev.metaCents || 0)}</td></tr>
       <tr><td>Arrecadado (pago)</td><td class="num">${fmtR$(pago)}</td></tr>
       <tr><td>Confirmado (a receber)</td><td class="num">${fmtR$(conf)}</td></tr>
       <tr><td>Falta pra meta</td><td class="num">${fmtR$(faltaMeta)}</td></tr>
