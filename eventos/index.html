@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de Eventos AD Alvorada</title>
+<meta name="description" content="Sistema de Eventos da Assembleia de Deus Alvorada — Mantena/MG. Compras e contribuições de cada evento, com arquivo dos eventos passados.">
+<style>
+  :root{
+    --fundo:#f6f3ec; --cartao:#ffffff; --tinta:#241b12; --suave:#6f6151;
+    --roxo:#17102a; --roxo2:#241842; --dourado:#e8b93c; --dourado2:#c9962a;
+    --verde:#1f9d66; --verde-bg:#e3f5ec; --vermelho:#d64541; --vermelho-bg:#fdecea;
+    --amarelo-bg:#fdf3d7; --borda:#e5ddcb; --sombra:0 2px 10px rgba(23,16,42,.08);
+    --raio:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 320px at 50% -80px,rgba(232,185,60,.20),transparent 70%),var(--fundo);color:var(--tinta)}
+  @keyframes surgir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes brilho{0%,100%{opacity:.55}50%{opacity:1}}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit}
+
+  /* ---------- Cabeçalho ---------- */
+  header{position:relative;overflow:hidden;background:linear-gradient(120deg,#120b24 0%,var(--roxo2) 55%,#3a2470 100%);color:#fff;padding:30px 16px 24px;text-align:center}
+  header::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 85% -40px,rgba(232,185,60,.35),transparent 70%),radial-gradient(300px 150px at 8% 110%,rgba(232,185,60,.18),transparent 70%);animation:brilho 5s ease-in-out infinite;pointer-events:none}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--dourado),transparent)}
+  header .kicker{position:relative;letter-spacing:.22em;font-size:.72rem;font-weight:700;color:var(--dourado);text-transform:uppercase}
+  header h1{position:relative;margin:.3em 0 .15em;font-size:2.15rem;line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+  header .menu{position:relative}
+  header .menu{color:#cfc6ea;font-size:.92rem;line-height:1.45;max-width:640px;margin:0 auto}
+  header .menu b{color:#fff}
+
+  main{max-width:1200px;margin:0 auto;padding:16px 12px 60px}
+
+  /* ---------- Totais ---------- */
+  .totais{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 14px}
+  .total{position:relative;overflow:hidden;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:13px 14px 12px;box-shadow:var(--sombra);animation:surgir .4s both}
+  .total::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--dourado)}
+  .total .rot{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+  .total .val{font-size:1.45rem;font-weight:800;margin-top:2px}
+  .total.destaque{background:linear-gradient(135deg,var(--roxo) 0%,#3a2470 100%);color:#fff;border-color:var(--roxo);box-shadow:0 8px 22px rgba(23,16,42,.28)}
+  .total.destaque .rot{color:var(--dourado)}
+  .total.bom .val{color:var(--verde)}
+  .progresso{font-size:.9rem;color:var(--suave);margin:0 2px 16px}
+  .progresso b{color:var(--tinta)}
+
+  /* ---------- Ferramentas ---------- */
+  .ferramentas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .ferramentas input[type=search]{flex:1 1 200px;padding:11px 14px;border:1px solid var(--borda);border-radius:999px;background:#fff;font-size:1rem}
+  .ferramentas select{padding:11px 12px;border:1px solid var(--borda);border-radius:999px;background:#fff;max-width:100%}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--borda);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;color:var(--suave)}
+  .chip{transition:all .15s ease}
+  .chip.ativo{background:linear-gradient(135deg,var(--roxo),#3a2470);color:#fff;border-color:var(--roxo);box-shadow:0 4px 12px rgba(23,16,42,.25)}
+  .btn{border:0;border-radius:999px;padding:10px 16px;font-weight:700;background:linear-gradient(135deg,var(--roxo),#3a2470);color:#fff;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+  .btn:hover{filter:brightness(1.12)}
+  .btn:active{transform:scale(.97)}
+  .btn.dourado{background:var(--dourado);color:#241b12}
+  .btn.fantasma{background:#fff;color:var(--tinta);border:1px solid var(--borda)}
+  .btn.verde{background:var(--verde);color:#fff}
+  .btn.perigo{background:#fff;color:var(--vermelho);border:1px solid #f0c4c2}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn.pequeno{padding:7px 12px;font-size:.86rem}
+
+  /* ---------- Seções e itens ---------- */
+  h2.secao{font-size:1.05rem;letter-spacing:.04em;margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
+  h2.secao .qtd{font-size:.8rem;color:var(--suave);font-weight:600}
+  .grade{display:grid;grid-template-columns:1fr;gap:10px}
+  .item{position:relative;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:13px 14px 13px 17px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:7px;animation:surgir .35s both;transition:transform .15s ease,box-shadow .15s ease}
+  .item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:5px 0 0 5px;background:var(--dourado)}
+  .item.comprado{border-color:#bfe6d2;background:#fbfffc}
+  .item.comprado::before{background:var(--verde)}
+  @media (hover:hover){.item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,16,42,.13)}}
+  .item .topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .item .nome{font-weight:700;line-height:1.3}
+  .item .detalhe{color:var(--suave);font-size:.9rem;line-height:1.45}
+  .item .obs{color:var(--suave);font-size:.83rem;line-height:1.45;background:#faf7ef;border-radius:8px;padding:7px 9px}
+  .item .precos{display:flex;flex-direction:column;gap:3px;font-size:.95rem}
+  .item .precos b{font-size:1.1rem}
+  .item .precos .comprado-v{color:var(--verde);font-weight:700}
+  .abas{display:flex;gap:8px;margin:18px 0 4px}
+  .abas{gap:0;background:#e9e2cf;border:1px solid var(--borda);border-radius:999px;padding:5px}
+  .abas button{flex:1;padding:11px 10px;border-radius:999px;border:0;background:transparent;font-weight:800;font-size:1rem;cursor:pointer;color:var(--suave);transition:all .18s ease}
+  .abas button.ativa{background:linear-gradient(135deg,var(--roxo),#3a2470);color:#fff;box-shadow:0 5px 14px rgba(23,16,42,.30)}
+  .busca-nome{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:10px;background:#fff;margin-top:10px}
+  .linha-imprimir{display:flex;justify-content:flex-end;margin-top:12px}
+  #relatorio-cab{display:none}
+  @media print{
+    .abas,.ferramentas,.acoes,.btn,#form-item,#form-contrib,#busca-nome,#caixa-erro,#aviso-ligacao,footer,.linha-imprimir,#chips-contrib,.barra-evento,#painel-importar,#painel-arquivo,#painel-usuarios,#aviso-arquivado,#form-evento{display:none !important}
+    #visao-compras,#contribuicoes{display:block !important}
+    #relatorio-cab{display:block;margin-bottom:10px}
+    #relatorio-cab h2{margin:0 0 2px}
+    #relatorio-cab p{margin:0;color:#444}
+    body{background:#fff}
+    .item,.painel-contrib{box-shadow:none;break-inside:avoid}
+    .painel-contrib{margin-top:18px}
+    .grade{grid-template-columns:repeat(2,1fr)}
+    header{padding:10px 16px 4px}
+  }
+  .selo{flex:none;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
+  .selo.falta{background:var(--amarelo-bg);color:#8a6d1a}
+  .selo.comprado{background:var(--verde-bg);color:var(--verde)}
+  .selo.parcial{background:#fde8d7;color:#a35a12}
+  .item .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+
+  /* ---------- Formulários inline ---------- */
+  .form{background:#fffdf6;border:1px dashed var(--dourado2);border-radius:var(--raio);padding:12px 14px;margin-top:8px}
+  .form h3{margin:0 0 10px;font-size:.95rem}
+  .form .linha{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+  .form label{font-size:.8rem;font-weight:700;color:var(--suave);display:block;margin-bottom:3px}
+  .form input,.form select,.form textarea{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:10px;background:#fff}
+  .form .botoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .form .ajuda{font-size:.8rem;color:var(--suave);margin:0 0 8px}
+
+  /* ---------- Contribuições ---------- */
+  .painel-contrib{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:0 10px 28px rgba(23,16,42,.10);padding:18px;margin-top:22px;animation:surgir .4s both}
+  .contrib{transition:background .15s ease}
+  .contrib:hover{background:#fdfaf2}
+  .painel-contrib h2{margin:0 0 4px;font-size:1.2rem}
+  .barra{height:12px;background:#eee5cf;border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--dourado),var(--dourado2))}
+  .contrib-totais{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem;margin-bottom:8px}
+  .contrib-totais b{font-size:1.05rem}
+  .lista-contrib{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .contrib{display:flex;align-items:center;gap:10px;border:1px solid var(--borda);border-radius:10px;padding:9px 12px}
+  .contrib .quem{flex:1;font-weight:600;line-height:1.3}
+  .contrib .valor{font-weight:800;white-space:nowrap}
+  .selo.pago{background:var(--verde-bg);color:var(--verde)}
+  .selo.confirmado{background:var(--amarelo-bg);color:#8a6d1a}
+  .selo.pendente{background:#eee;color:#777}
+
+  .aviso{background:var(--amarelo-bg);border:1px solid var(--dourado2);color:#6b5310;border-radius:var(--raio);padding:12px 14px;margin-bottom:14px;font-size:.92rem;line-height:1.5}
+  .erro{background:var(--vermelho-bg);border:1px solid #f0c4c2;color:#8c2b28;border-radius:var(--raio);padding:12px 14px;margin-bottom:14px;font-size:.92rem}
+  .carregando{text-align:center;color:var(--suave);padding:34px 0}
+  .vazio{text-align:center;color:var(--suave);padding:22px 0}
+  footer{text-align:center;color:var(--suave);font-size:.82rem;padding:0 16px 30px;line-height:1.6}
+
+  @media (min-width:640px){
+    .grade{grid-template-columns:repeat(2,1fr)}
+    .lista-contrib{grid-template-columns:repeat(2,1fr)}
+    .totais{grid-template-columns:repeat(3,1fr)}
+    .form .linha.dupla{grid-template-columns:1fr 1fr}
+    .form .linha.tripla{grid-template-columns:1fr 1fr 1fr}
+    header h1{font-size:2.4rem}
+  }
+  @media (min-width:1024px){
+    .grade{grid-template-columns:repeat(3,1fr)}
+    .lista-contrib{grid-template-columns:repeat(3,1fr)}
+    .totais{grid-template-columns:repeat(6,1fr)}
+  }
+
+  /* ---------- Login ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .login-card{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;box-shadow:0 18px 44px rgba(23,16,42,.18);max-width:400px;width:100%;padding:26px 24px;animation:surgir .4s both}
+  .login-card h1{font-size:1.45rem;margin:.2em 0 .1em;text-align:center}
+  .login-card .sub{text-align:center;color:var(--suave);font-size:.9rem;margin:0 0 16px}
+  .login-card label{font-size:.82rem;font-weight:700;color:var(--suave);display:block;margin:10px 0 4px}
+  .login-card input{width:100%;padding:12px;border:1px solid var(--borda);border-radius:12px;background:#fff}
+  .login-card .btn{width:100%;margin-top:16px;padding:13px;font-size:1rem}
+  .marca{text-align:center;font-size:2rem}
+  /* ---------- Barra do evento ---------- */
+  .barra-evento{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:12px 14px;margin-bottom:12px}
+  .barra-evento select{flex:1 1 220px;padding:11px 12px;border:1px solid var(--borda);border-radius:999px;background:#fff;font-weight:700}
+  .barra-evento .quem{font-size:.85rem;color:var(--suave);margin-left:auto}
+  /* ---------- Paineis (importar, usuarios, arquivo) ---------- */
+  .painel{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra);padding:16px;margin:14px 0;animation:surgir .3s both}
+  .painel h2{margin:0 0 8px;font-size:1.15rem}
+  .painel textarea{width:100%;padding:11px;border:1px solid var(--borda);border-radius:12px;min-height:110px}
+  .rev-tab{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  .rev-tab th,.rev-tab td{border-bottom:1px solid var(--borda);padding:6px 4px;text-align:left}
+  .rev-tab input{width:100%;padding:7px 8px;border:1px solid var(--borda);border-radius:8px}
+  .rev-tab .num{max-width:84px}
+  .arq-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin-top:8px}
+  .arq-item .nome{flex:1;font-weight:700}
+  .somente-leitura .acoes,.somente-leitura #btn-novo-item,.somente-leitura #btn-nova-contrib,.somente-leitura .contrib .btn,.somente-leitura #btn-importar{display:none !important}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="tela-login" class="login-wrap" hidden>
+  <div class="login-card">
+    <div class="marca">🎉</div>
+    <h1>Sistema de Eventos</h1>
+    <p class="sub">AD Alvorada · Mantena/MG</p>
+    <div id="erro-login" class="erro" hidden></div>
+    <div id="form-login">
+      <label for="li-login">Login</label><input id="li-login" autocomplete="username">
+      <label for="li-senha">Senha</label><input id="li-senha" type="password" autocomplete="current-password">
+      <button class="btn" id="btn-entrar" type="button">Entrar</button>
+    </div>
+    <div id="form-setup" hidden>
+      <p class="ajuda">Primeiro acesso: crie o login do administrador do sistema.</p>
+      <label for="su-nome">Seu nome</label><input id="su-nome" autocomplete="name">
+      <label for="su-login">Login</label><input id="su-login" autocomplete="username">
+      <label for="su-senha">Senha</label><input id="su-senha" type="password" autocomplete="new-password">
+      <button class="btn" id="btn-criar-admin" type="button">Criar meu acesso</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APLICATIVO ==================== -->
+<div id="tela-app" hidden>
+<header>
+  <div class="kicker">Assembleia de Deus Alvorada · Mantena/MG</div>
+  <h1>Sistema de Eventos</h1>
+  <p class="menu" id="contagem" style="color:var(--dourado);font-weight:800;font-size:1rem;margin-bottom:6px"></p>
+  <p class="menu">Compras e contribuições de cada evento da igreja — com arquivo dos eventos passados pra consultar quando precisar.</p>
+</header>
+
+<main id="principal">
+  <div id="caixa-erro" class="erro" hidden></div>
+
+  <div class="barra-evento">
+    <select id="sel-evento" aria-label="Evento atual"></select>
+    <button class="btn dourado pequeno" id="btn-novo-evento" type="button">+ Novo evento</button>
+    <button class="btn fantasma pequeno" id="btn-editar-evento" type="button">Editar evento</button>
+    <button class="btn fantasma pequeno" id="btn-arquivo" type="button">📁 Arquivo</button>
+    <button class="btn fantasma pequeno" id="btn-usuarios" type="button" hidden>👥 Usuários</button>
+    <span class="quem" id="quem"></span>
+    <button class="btn fantasma pequeno" id="btn-sair" type="button">Sair</button>
+  </div>
+  <div id="aviso-arquivado" class="aviso" hidden>Este evento está <b>arquivado</b> — só leitura. Pra mexer nele de novo, toque em "Editar evento" e reabra.</div>
+  <div id="form-evento"></div>
+
+  <section class="totais" id="totais" aria-label="Totais do evento"></section>
+  <p class="progresso" id="progresso"></p>
+
+  <div id="relatorio-cab"><h2 id="relatorio-titulo">Relatório — Sistema de Eventos AD Alvorada</h2><p id="relatorio-data"></p></div>
+  <div class="linha-imprimir" style="gap:8px;flex-wrap:wrap">
+    <button class="btn verde" id="btn-resumo" type="button">📲 Resumo p/ WhatsApp</button>
+    <button class="btn fantasma" id="btn-imprimir" type="button">🖨 Imprimir relatório</button>
+  </div>
+
+  <nav class="abas" aria-label="Abas do painel">
+    <button type="button" data-aba="compras" class="ativa">🛒 Compras</button>
+    <button type="button" data-aba="contrib">🤝 Contribuições</button>
+  </nav>
+
+  <div id="visao-compras">
+    <div class="ferramentas">
+      <input type="search" id="busca" placeholder="Buscar item… (ex.: arroz, prato, frango)" autocomplete="off">
+      <div class="chips" id="chips-situacao">
+        <button class="chip ativo" data-sit="todas">Todas</button>
+        <button class="chip" data-sit="falta">Falta</button>
+        <button class="chip" data-sit="comprado">Comprado</button>
+      </div>
+      <select id="filtro-secao" aria-label="Filtrar por seção"><option value="">Todas as seções</option></select>
+      <button class="btn fantasma" id="btn-atualizar" type="button">↻ Atualizar</button>
+      <button class="btn fantasma" id="btn-importar" type="button">📥 Importar lista</button>
+      <button class="btn dourado" id="btn-novo-item" type="button">+ Novo item</button>
+    </div>
+    <div id="form-item"></div>
+    <div id="lista"><div class="carregando">Carregando…</div></div>
+  </div>
+
+  <section class="painel-contrib" id="contribuicoes" hidden>
+    <h2>Contribuições</h2>
+    <div class="contrib-totais" id="contrib-totais"></div>
+    <div class="barra"><i id="contrib-barra" style="width:0%"></i></div>
+    <p class="progresso" id="contrib-progresso"></p>
+    <button class="btn dourado pequeno" id="btn-nova-contrib" type="button">+ Nova contribuição</button>
+    <div class="chips" id="chips-contrib" style="margin-top:10px">
+      <button class="chip ativo" data-csit="todas">Todas</button>
+      <button class="chip" data-csit="pago">Pagos</button>
+      <button class="chip" data-csit="confirmado">Confirmados</button>
+      <button class="chip" data-csit="pendente">Pendentes</button>
+    </div>
+    <input type="search" id="busca-nome" class="busca-nome" placeholder="Buscar nome…" autocomplete="off">
+    <div id="form-contrib"></div>
+    <div class="lista-contrib" id="lista-contrib"></div>
+  </section>
+
+  <section class="painel" id="painel-importar" hidden>
+    <h2>📥 Importar lista de compras</h2>
+    <p class="ajuda">Cole o texto da lista <b>ou</b> anexe uma foto, PDF ou documento — o sistema lê e monta os itens pra você revisar antes de salvar. Linha toda em MAIÚSCULAS vira o nome da seção.</p>
+    <textarea id="imp-texto" placeholder="Ex.:&#10;FAROFA NATALINA&#10;10 kg de arroz&#10;3 kg de cebola&#10;2 bandejas de morango"></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn verde" id="btn-imp-texto" type="button">Ler o texto</button>
+      <label class="btn fantasma" for="imp-arquivo" style="cursor:pointer">📎 Anexar foto/PDF/DOC</label>
+      <input type="file" id="imp-arquivo" accept="image/*,.pdf,.doc,.docx" hidden>
+      <button class="btn fantasma" id="btn-imp-fechar" type="button">Fechar</button>
+    </div>
+    <p class="ajuda" id="imp-status"></p>
+    <div id="imp-revisao"></div>
+  </section>
+
+  <section class="painel" id="painel-arquivo" hidden>
+    <h2>📁 Arquivo de eventos</h2>
+    <p class="ajuda">Eventos encerrados ficam guardados aqui. Abra um pra consultar as compras e contribuições dele.</p>
+    <div id="lista-arquivo"></div>
+    <div style="margin-top:10px"><button class="btn fantasma" id="btn-arq-fechar" type="button">Fechar</button></div>
+  </section>
+
+  <section class="painel" id="painel-usuarios" hidden>
+    <h2>👥 Usuários do sistema</h2>
+    <p class="ajuda">Cada líder que for usar o sistema entra com o próprio login. A senha fica guardada protegida — pra trocar, edite o usuário e defina uma nova.</p>
+    <div id="lista-usuarios"></div>
+    <div id="form-usuario"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn dourado pequeno" id="btn-novo-usuario" type="button">+ Novo usuário</button>
+      <button class="btn fantasma" id="btn-usu-fechar" type="button">Fechar</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Sistema de Eventos · AD Alvorada — Mantena/MG<br>
+  Comprou algo? Marque na hora, com o preço que pagou — assim ninguém compra repetido.
+</footer>
+</div>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzk44Mc7yQrLsYp_ALOR2ltUYWjjzq1k_moWA0ZQD2D5sp66wjtmKBGuSdLvmgyTaguFA/exec";
+const $ = (s, r) => (r || document).querySelector(s);
+let SESSAO = null;
+let ESTADO = null;
+let FILTRO = { busca: "", sit: "todas", secao: "" };
+let FILTRO_NOME = "";
+let FILTRO_CSIT = "todas";
+let FORM_ABERTO = false;
+
+const fmtR$ = v => (v == null || isNaN(v)) ? "—" : (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtQtd = q => (q == null) ? "" : String(q).replace(".", ",");
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function semAcento(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function parseReais(txt) {
+  if (!txt) return null;
+  const n = parseFloat(String(txt).replace(/\./g, "").replace(",", "."));
+  return isNaN(n) ? null : Math.round(n * 100);
+}
+function parseQtd(txt) {
+  if (!txt) return null;
+  const n = parseFloat(String(txt).replace(",", "."));
+  return isNaN(n) ? null : n;
+}
+function reaisTxt(cents) { return cents == null ? "" : (cents / 100).toFixed(2).replace(".", ","); }
+function gastoItem(i) {
+  if (i.paidTotalCents != null) return i.paidTotalCents;
+  if (i.purchaseCents != null && i.guaranteedQty != null) return Math.round(i.purchaseCents * i.guaranteedQty);
+  return 0;
+}
+function resolvido(i) { return i.status === "comprado" && (i.guaranteedQty == null || i.qty == null || i.guaranteedQty >= i.qty); }
+function totais(itens) {
+  let estimado = 0, gasto = 0, falta = 0, res = 0;
+  itens.forEach(i => {
+    const est = i.estimatedCents ? Math.round((i.qty || 0) * i.estimatedCents) : 0;
+    if (i.status === "comprado") { gasto += gastoItem(i); res += resolvido(i) ? 1 : 0; if (!resolvido(i)) falta += Math.max(est - gastoItem(i), 0); }
+    else { estimado += est; falta += est; }
+  });
+  const estimadoTotal = itens.reduce((s, i) => s + (i.estimatedCents ? Math.round((i.qty || 0) * i.estimatedCents) : 0), 0);
+  const projecao = gasto + falta;
+  return { estimado: estimadoTotal, gasto, falta, projecao, economia: Math.max(estimadoTotal - projecao, 0), resolvidos: res, pendentes: itens.length - res };
+}
+function ligado() { return API_URL && API_URL.indexOf("%%") < 0; }
+function mostrarErro(msg) {
+  const cx = $("#caixa-erro");
+  if (!cx) return;
+  cx.textContent = msg; cx.hidden = !msg;
+  if (msg) cx.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------------- Sessão e API ---------------- */
+function salvarSessao() { try { localStorage.setItem("eventos-sessao", JSON.stringify(SESSAO)); } catch (e) {} }
+function lerSessao() { try { return JSON.parse(localStorage.getItem("eventos-sessao") || "null"); } catch (e) { return null; } }
+function sair() {
+  if (SESSAO) api("sair", {}).catch(() => {});
+  SESSAO = null; ESTADO = null;
+  try { localStorage.removeItem("eventos-sessao"); } catch (e) {}
+  $("#tela-app").hidden = true;
+  $("#tela-login").hidden = false;
+  iniciarLogin();
+}
+async function api(acao, corpo) {
+  const base = { acao };
+  if (SESSAO) { base.login = SESSAO.login; base.token = SESSAO.token; }
+  let r;
+  try {
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign(base, corpo || {})) });
+  } catch (rede) {
+    if (acao === "estado") throw rede;
+    return await api("estado", { eventoId: ESTADO && ESTADO.eventoAtual ? ESTADO.eventoAtual.id : null });
+  }
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  if (!j) {
+    if (acao === "estado") throw new Error("A nuvem não respondeu.");
+    return await api("estado", { eventoId: ESTADO && ESTADO.eventoAtual ? ESTADO.eventoAtual.id : null });
+  }
+  if (!j.ok) {
+    if (/Sessão encerrada/.test(j.erro || "")) { const m = j.erro; SESSAO = null; try { localStorage.removeItem("eventos-sessao"); } catch (e) {} $("#tela-app").hidden = true; $("#tela-login").hidden = false; iniciarLogin(); throw new Error(m); }
+    throw new Error(j.erro || "Não salvou. Tente de novo.");
+  }
+  return j;
+}
+async function carregar(eventoId) {
+  try {
+    ESTADO = await api("estado", { eventoId: eventoId == null ? (ESTADO && ESTADO.eventoAtual ? ESTADO.eventoAtual.id : null) : eventoId });
+    mostrarErro("");
+    desenhar();
+  } catch (e) { mostrarErro("Erro ao carregar: " + e.message); }
+}
+
+/* ---------------- Login ---------------- */
+async function iniciarLogin() {
+  $("#tela-login").hidden = false;
+  try {
+    const r = await fetch(API_URL, { cache: "no-store" });
+    const j = await r.json();
+    $("#form-setup").hidden = !j.precisaSetup;
+    $("#form-login").hidden = !!j.precisaSetup;
+  } catch (e) {
+    $("#form-setup").hidden = true; $("#form-login").hidden = false;
+  }
+}
+function erroLogin(msg) { const cx = $("#erro-login"); cx.textContent = msg; cx.hidden = !msg; }
+async function entrarCom(resposta) {
+  SESSAO = { login: resposta.usuario.login, token: resposta.token, usuario: resposta.usuario };
+  salvarSessao();
+  $("#tela-login").hidden = true;
+  $("#tela-app").hidden = false;
+  await carregar(null);
+}
+$("#btn-entrar").addEventListener("click", async () => {
+  erroLogin("");
+  try {
+    const j = await api("login", { usuario: $("#li-login").value.trim(), senha: $("#li-senha").value });
+    await entrarCom(j);
+  } catch (e) { erroLogin(e.message); }
+});
+$("#li-senha").addEventListener("keydown", e => { if (e.key === "Enter") $("#btn-entrar").click(); });
+$("#btn-criar-admin").addEventListener("click", async () => {
+  erroLogin("");
+  try {
+    const j = await api("setup-admin", { nome: $("#su-nome").value.trim(), usuario: $("#su-login").value.trim(), senha: $("#su-senha").value });
+    await entrarCom(j);
+  } catch (e) { erroLogin(e.message); }
+});
+$("#btn-sair").addEventListener("click", () => sair());
+
+/* ---------------- Desenho ---------------- */
+function desenhar() {
+  if (!ESTADO) return;
+  const ev = ESTADO.eventoAtual;
+  const eventos = ESTADO.eventos || [];
+  const sel = $("#sel-evento");
+  sel.innerHTML = eventos.filter(e => !e.archived || (ev && e.id === ev.id))
+    .map(e => `<option value="${e.id}" ${ev && e.id === ev.id ? "selected" : ""}>${esc(e.name)}${e.archived ? " (arquivado)" : ""}</option>`).join("");
+  $("#quem").textContent = ESTADO.usuario ? `${ESTADO.usuario.nome} · ${ESTADO.usuario.papel === "admin" ? "administrador" : "líder"}` : "";
+  $("#btn-usuarios").hidden = !(ESTADO.usuario && ESTADO.usuario.papel === "admin");
+  const arquivado = !!(ev && ev.archived);
+  $("#aviso-arquivado").hidden = !arquivado;
+  $("#principal").classList.toggle("somente-leitura", arquivado);
+  /* contagem regressiva */
+  const cel = $("#contagem");
+  if (ev && ev.date) {
+    const alvo = new Date(ev.date + "T19:00:00");
+    const dias = Math.ceil((alvo - new Date()) / 86400000);
+    cel.textContent = dias > 1 ? `⏳ Faltam ${dias} dias pro ${ev.name}!` : dias === 1 ? `⏳ Amanhã é o ${ev.name}!` : dias === 0 ? `🎉 Hoje é o ${ev.name}!` : "";
+  } else cel.textContent = "";
+  const itens = ESTADO.items || [];
+  const t = totais(itens);
+  const cs = ESTADO.contributions || [];
+  const recebido = cs.filter(c => c.status === "pago").reduce((s, c) => s + (c.amountCents || 0), 0);
+  const caixa = recebido - t.gasto;
+  $("#totais").innerHTML = [
+    ["Estimado", fmtR$(t.estimado), ""], ["Projeção", fmtR$(t.projecao), ""],
+    ["Economia", fmtR$(t.economia), t.economia > 0 ? "bom" : ""], ["Já gasto / garantido", fmtR$(t.gasto), ""],
+    ["Falta comprar", fmtR$(t.falta), ""], ["Em caixa", fmtR$(caixa), "destaque"]
+  ].map(x => `<div class="total ${x[2]}"><div class="rot">${x[0]}</div><div class="val">${x[1]}</div></div>`).join("");
+  $("#progresso").innerHTML = ev ? `<b>${t.resolvidos} de ${itens.length} itens resolvidos</b> · ${t.pendentes} pendentes · Evento: <b>${esc(ev.name)}</b>${ev.date ? " · " + ev.date.split("-").reverse().join("/") : ""}` : "Nenhum evento ainda — crie o primeiro com o botão + Novo evento.";
+  $("#relatorio-titulo").textContent = "Relatório — " + (ev ? ev.name : "Sistema de Eventos") + " · AD Alvorada";
+  $("#relatorio-data").textContent = "Gerado em " + new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) + " · Sistema de Eventos AD Alvorada";
+  const secoes = [];
+  itens.forEach(i => { if (secoes.indexOf(i.section) < 0) secoes.push(i.section); });
+  const selSec = $("#filtro-secao");
+  const atualSec = FILTRO.secao;
+  selSec.innerHTML = `<option value="">Todas as seções</option>` + secoes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  selSec.value = atualSec;
+  const q = semAcento(FILTRO.busca);
+  const visiveis = itens.filter(i => {
+    if (FILTRO.sit !== "todas" && i.status !== FILTRO.sit) return false;
+    if (FILTRO.secao && i.section !== FILTRO.secao) return false;
+    if (q && semAcento(i.name + " " + (i.note || "")).indexOf(q) < 0) return false;
+    return true;
+  });
+  if (!visiveis.length) {
+    $("#lista").innerHTML = `<div class="vazio">${itens.length ? "Nenhum item com esse filtro." : "Nenhum item ainda. Toque em + Novo item ou em 📥 Importar lista."}</div>`;
+  } else {
+    let html = "";
+    secoes.forEach(sec => {
+      const doGrupo = visiveis.filter(i => i.section === sec);
+      if (!doGrupo.length) return;
+      html += `<h2 class="secao">${esc(sec)} <span class="qtd">${doGrupo.length} ${doGrupo.length === 1 ? "item" : "itens"}</span></h2><div class="grade">`;
+      doGrupo.forEach(i => { html += cartaoItem(i); });
+      html += `</div>`;
+    });
+    $("#lista").innerHTML = html;
+  }
+  desenharContrib();
+  desenharArquivo();
+}
+function cartaoItem(i) {
+  const parcial = i.status === "comprado" && !resolvido(i);
+  const selo = i.status !== "comprado" ? `<span class="selo falta">Falta</span>` : parcial ? `<span class="selo parcial">Parcial</span>` : `<span class="selo comprado">Comprado</span>`;
+  const linhaEst = i.estimatedCents
+    ? `<span class="previsto">Previsto: <b>${fmtR$(Math.round((i.qty || 0) * i.estimatedCents))}</b> <small>(${fmtR$(i.estimatedCents)}/${esc(i.unit || "un")})</small></span>`
+    : `<span class="previsto">Previsto: <b>—</b> <small>(lançar na compra)</small></span>`;
+  let linhaGasto = "";
+  if (i.status === "comprado") {
+    const partes = [];
+    if (i.purchaseCents != null) partes.push(`${fmtR$(i.purchaseCents)}/${esc(i.unit || "un")}`);
+    if (i.guaranteedQty != null) partes.push(`${fmtQtd(i.guaranteedQty)} ${esc(i.unit || "")}`);
+    linhaGasto = `<span class="comprado-v">Comprado: <b>${fmtR$(gastoItem(i))}</b>${partes.length ? ` <small>(${partes.join(" · ")})</small>` : ""}</span>`;
+  }
+  const acoes = i.status !== "comprado"
+    ? `<button class="btn verde pequeno" data-acao="comprar" data-id="${i.id}">✓ Marcar comprado</button>`
+    : `<button class="btn fantasma pequeno" data-acao="desmarcar" data-id="${i.id}">Voltar p/ falta</button>`;
+  return `<article class="item ${i.status === "comprado" ? "comprado" : ""}" id="item-${i.id}">
+    <div class="topo"><div class="nome">${esc(i.name)}</div>${selo}</div>
+    <div class="detalhe">${fmtQtd(i.qty)} ${esc(i.unit || "")}</div>
+    <div class="precos">${linhaEst}${linhaGasto}</div>
+    ${i.note ? `<div class="obs">${esc(i.note)}</div>` : ""}
+    <div class="acoes">${acoes}
+      <button class="btn fantasma pequeno" data-acao="editar" data-id="${i.id}">Editar</button>
+      <button class="btn perigo pequeno" data-acao="excluir" data-id="${i.id}">Excluir</button>
+    </div>
+    <div class="slot-form"></div>
+  </article>`;
+}
+function desenharContrib() {
+  const cs = (ESTADO && ESTADO.contributions) || [];
+  const meta = (ESTADO && ESTADO.config && ESTADO.config.metaCents) || 0;
+  const pago = cs.filter(c => c.status === "pago").reduce((s, c) => s + (c.amountCents || 0), 0);
+  const conf = cs.filter(c => c.status === "confirmado").reduce((s, c) => s + (c.amountCents || 0), 0);
+  const faltaMeta = Math.max(meta - pago - conf, 0);
+  const pct = meta > 0 ? Math.min(100, Math.round((pago + conf) / meta * 100)) : 0;
+  $("#contrib-totais").innerHTML =
+    `<span>Meta: <b>${fmtR$(meta)}</b></span><span>Pago: <b>${fmtR$(pago)}</b></span>` +
+    `<span>Confirmado: <b>${fmtR$(conf)}</b></span><span>Falta pra meta: <b>${fmtR$(faltaMeta)}</b></span>`;
+  $("#contrib-barra").style.width = pct + "%";
+  $("#contrib-progresso").innerHTML = `<b>${pct}% da meta</b> entre pagos e confirmados · ${cs.length} pessoas na lista`;
+  const nPago = cs.filter(c => c.status === "pago").length;
+  const nConf = cs.filter(c => c.status === "confirmado").length;
+  const nPend = cs.filter(c => c.status === "pendente").length;
+  const rotulos = { todas: `Todas (${cs.length})`, pago: `Pagos (${nPago})`, confirmado: `Confirmados (${nConf})`, pendente: `Pendentes (${nPend})` };
+  document.querySelectorAll("#chips-contrib .chip").forEach(ch => { ch.textContent = rotulos[ch.dataset.csit]; ch.classList.toggle("ativo", ch.dataset.csit === FILTRO_CSIT); });
+  const qn = semAcento(FILTRO_NOME);
+  const ordenadas = cs.slice().sort((a, b) => semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR"));
+  const visiveisC = ordenadas.filter(c => (FILTRO_CSIT === "todas" || c.status === FILTRO_CSIT) && (!qn || semAcento(c.name).indexOf(qn) >= 0));
+  $("#lista-contrib").innerHTML = visiveisC.map(c => `
+    <div class="contrib">
+      <div class="quem">${esc(c.name)}</div>
+      <div class="valor">${c.amountCents != null ? fmtR$(c.amountCents) : "—"}</div>
+      <span class="selo ${esc(c.status)}">${c.status === "pago" ? "Pago" : c.status === "confirmado" ? "Confirmado" : "Pendente"}</span>
+      ${c.status !== "pago" ? `<button class="btn verde pequeno" data-cacao="pago-rapido" data-id="${c.id}">✓ Pago</button>` : ""}
+      <button class="btn fantasma pequeno" data-cacao="editar" data-id="${c.id}">Editar</button>
+      <button class="btn perigo pequeno" data-cacao="excluir" data-id="${c.id}">Excluir</button>
+    </div>`).join("") || `<div class="vazio">Nenhum nome com esse filtro.</div>`;
+}
+function desenharArquivo() {
+  const arq = (ESTADO && ESTADO.eventos || []).filter(e => e.archived);
+  $("#lista-arquivo").innerHTML = arq.length ? arq.map(e => `
+    <div class="arq-item">
+      <div class="nome">${esc(e.name)}</div>
+      <span>${e.date ? e.date.split("-").reverse().join("/") : ""}</span>
+      <span>Meta: ${fmtR$(e.metaCents || 0)}</span>
+      <button class="btn fantasma pequeno" data-arq="${e.id}">Abrir</button>
+    </div>`).join("") : `<div class="vazio">Nenhum evento arquivado ainda.</div>`;
+}
+
+/* ---------------- Formulários de item/contribuição ---------------- */
+function fecharFormItem() { $("#form-item").innerHTML = ""; document.querySelectorAll(".slot-form").forEach(s => s.innerHTML = ""); FORM_ABERTO = false; }
+function fecharFormContrib() { $("#form-contrib").innerHTML = ""; FORM_ABERTO = false; }
+function formComprar(item) {
+  fecharFormItem(); FORM_ABERTO = true;
+  const slot = $(`#item-${item.id} .slot-form`);
+  slot.innerHTML = `<div class="form">
+    <h3>Marcar “${esc(item.name)}” como comprado</h3>
+    <p class="ajuda">Preencha o que souber: o preço pago por ${esc(item.unit || "un")} e quantos comprou — ou só o valor total pago.</p>
+    <div class="linha tripla">
+      <div><label>Preço pago (por ${esc(item.unit || "un")})</label><input id="fc-preco" inputmode="decimal" placeholder="ex.: 15,90" value="${item.purchaseCents != null ? reaisTxt(item.purchaseCents) : ""}"></div>
+      <div><label>Quantidade comprada</label><input id="fc-qtd" inputmode="decimal" placeholder="ex.: ${fmtQtd(item.qty)}" value="${item.guaranteedQty != null ? fmtQtd(item.guaranteedQty) : fmtQtd(item.qty)}"></div>
+      <div><label>Valor total pago (opcional)</label><input id="fc-total" inputmode="decimal" placeholder="ex.: 150,00" value="${item.paidTotalCents != null ? reaisTxt(item.paidTotalCents) : ""}"></div>
+    </div>
+    <div class="botoes">
+      <button class="btn verde" id="fc-salvar">Salvar compra</button>
+      <button class="btn fantasma" id="fc-cancelar">Cancelar</button>
+    </div></div>`;
+  $("#fc-cancelar").onclick = () => fecharFormItem();
+  $("#fc-salvar").onclick = async ev => {
+    ev.target.disabled = true;
+    try {
+      ESTADO = await api("item-marcar", { id: item.id, comprado: true, purchaseCents: parseReais($("#fc-preco").value), guaranteedQty: parseQtd($("#fc-qtd").value), paidTotalCents: parseReais($("#fc-total").value) });
+      fecharFormItem(); desenhar();
+    } catch (e) { mostrarErro(e.message); ev.target.disabled = false; }
+  };
+}
+function formItem(item) {
+  fecharFormItem(); FORM_ABERTO = true;
+  const novo = !item;
+  item = item || { name: "", section: "", qty: "", unit: "kg", estimatedCents: null, note: "" };
+  const secoes = [];
+  (ESTADO.items || []).forEach(i => { if (secoes.indexOf(i.section) < 0) secoes.push(i.section); });
+  $("#form-item").innerHTML = `<div class="form">
+    <h3>${novo ? "Novo item" : "Editar item"}</h3>
+    <div class="linha dupla">
+      <div><label>Nome do item</label><input id="fi-nome" value="${esc(item.name)}" placeholder="ex.: Arroz branco"></div>
+      <div><label>Seção</label><input id="fi-secao" list="secoes-lista" value="${esc(item.section)}" placeholder="ex.: BEBIDAS">
+        <datalist id="secoes-lista">${secoes.map(s => `<option value="${esc(s)}">`).join("")}</datalist></div>
+    </div>
+    <div class="linha tripla">
+      <div><label>Quantidade</label><input id="fi-qtd" inputmode="decimal" value="${item.qty != null ? fmtQtd(item.qty) : ""}" placeholder="ex.: 15"></div>
+      <div><label>Unidade</label><input id="fi-unidade" value="${esc(item.unit)}" placeholder="kg, un, pct…"></div>
+      <div><label>Preço estimado (por unidade)</label><input id="fi-estimado" inputmode="decimal" value="${item.estimatedCents != null ? reaisTxt(item.estimatedCents) : ""}" placeholder="ex.: 4,50"></div>
+    </div>
+    <div class="linha"><div><label>Observação</label><textarea id="fi-obs" rows="2" placeholder="Detalhe que ajuda quem for comprar">${esc(item.note)}</textarea></div></div>
+    <div class="botoes">
+      <button class="btn verde" id="fi-salvar">${novo ? "Adicionar" : "Salvar"}</button>
+      <button class="btn fantasma" id="fi-cancelar">Cancelar</button>
+    </div></div>`;
+  $("#fi-cancelar").onclick = () => fecharFormItem();
+  $("#fi-salvar").onclick = async ev => {
+    const nome = $("#fi-nome").value.trim();
+    if (!nome) { mostrarErro("O item precisa de nome."); return; }
+    ev.target.disabled = true;
+    try {
+      ESTADO = await api("item-salvar", { item: {
+        id: novo ? null : item.id, eventoId: ESTADO.eventoAtual.id,
+        name: nome, section: $("#fi-secao").value.trim() || "GERAL",
+        qty: parseQtd($("#fi-qtd").value), unit: $("#fi-unidade").value.trim(),
+        estimatedCents: parseReais($("#fi-estimado").value), note: $("#fi-obs").value.trim(),
+        status: novo ? "falta" : item.status, sortOrder: novo ? null : item.sortOrder,
+        purchaseCents: novo ? null : item.purchaseCents, guaranteedQty: novo ? null : item.guaranteedQty, paidTotalCents: novo ? null : item.paidTotalCents
+      } });
+      fecharFormItem(); desenhar();
+    } catch (e) { mostrarErro(e.message); ev.target.disabled = false; }
+  };
+  $("#form-item").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function formContrib(c) {
+  fecharFormContrib(); FORM_ABERTO = true;
+  const novo = !c;
+  c = c || { name: "", amountCents: null, status: "pendente" };
+  $("#form-contrib").innerHTML = `<div class="form">
+    <h3>${novo ? "Nova contribuição" : "Editar contribuição"}</h3>
+    <div class="linha tripla">
+      <div><label>Nome</label><input id="fn-nome" value="${esc(c.name)}" placeholder="Nome da pessoa"></div>
+      <div><label>Valor (R$)</label><input id="fn-valor" inputmode="decimal" value="${c.amountCents != null ? reaisTxt(c.amountCents) : ""}" placeholder="ex.: 100,00"></div>
+      <div><label>Situação</label><select id="fn-status">
+        <option value="pago" ${c.status === "pago" ? "selected" : ""}>Pago</option>
+        <option value="confirmado" ${c.status === "confirmado" ? "selected" : ""}>Confirmado (a receber)</option>
+        <option value="pendente" ${c.status === "pendente" ? "selected" : ""}>Pendente</option>
+      </select></div>
+    </div>
+    <div class="botoes">
+      <button class="btn verde" id="fn-salvar">${novo ? "Adicionar" : "Salvar"}</button>
+      <button class="btn fantasma" id="fn-cancelar">Cancelar</button>
+    </div></div>`;
+  $("#fn-cancelar").onclick = () => fecharFormContrib();
+  $("#fn-salvar").onclick = async ev => {
+    const nome = $("#fn-nome").value.trim();
+    if (!nome) { mostrarErro("A contribuição precisa de nome."); return; }
+    ev.target.disabled = true;
+    try {
+      ESTADO = await api("contribuicao-salvar", { contribution: {
+        id: novo ? null : c.id, eventoId: ESTADO.eventoAtual.id, name: nome,
+        amountCents: parseReais($("#fn-valor").value), status: $("#fn-status").value,
+        sortOrder: novo ? null : c.sortOrder
+      } });
+      fecharFormContrib(); desenhar();
+    } catch (e) { mostrarErro(e.message); ev.target.disabled = false; }
+  };
+}
+
+/* ---------------- Eventos: formulário ---------------- */
+function fecharFormEvento() { $("#form-evento").innerHTML = ""; FORM_ABERTO = false; }
+function formEvento(ev) {
+  fecharFormEvento(); FORM_ABERTO = true;
+  const novo = !ev;
+  ev = ev || { name: "", date: "", metaCents: null, archived: false };
+  $("#form-evento").innerHTML = `<div class="form">
+    <h3>${novo ? "Novo evento" : "Editar evento"}</h3>
+    <div class="linha tripla">
+      <div><label>Nome do evento</label><input id="fe-nome" value="${esc(ev.name)}" placeholder="ex.: Chá de Mulheres"></div>
+      <div><label>Data</label><input id="fe-data" type="date" value="${esc(ev.date || "")}"></div>
+      <div><label>Meta de contribuições (R$)</label><input id="fe-meta" inputmode="decimal" value="${ev.metaCents != null ? reaisTxt(ev.metaCents) : ""}" placeholder="ex.: 3.800,00"></div>
+    </div>
+    <div class="botoes">
+      <button class="btn verde" id="fe-salvar">${novo ? "Criar evento" : "Salvar"}</button>
+      <button class="btn fantasma" id="fe-cancelar">Cancelar</button>
+      ${!novo && !ev.archived ? `<button class="btn fantasma" id="fe-arquivar">📁 Arquivar evento</button>` : ""}
+      ${!novo && ev.archived ? `<button class="btn fantasma" id="fe-reabrir">↩ Reabrir evento</button>` : ""}
+    </div></div>`;
+  $("#fe-cancelar").onclick = () => fecharFormEvento();
+  $("#fe-salvar").onclick = async e2 => {
+    const nome = $("#fe-nome").value.trim();
+    if (!nome) { mostrarErro("O evento precisa de nome."); return; }
+    e2.target.disabled = true;
+    try {
+      ESTADO = await api("evento-salvar", { evento: { id: novo ? null : ev.id, nome, data: $("#fe-data").value, metaCents: parseReais($("#fe-meta").value) } });
+      fecharFormEvento(); desenhar();
+    } catch (e) { mostrarErro(e.message); e2.target.disabled = false; }
+  };
+  const arq = $("#fe-arquivar");
+  if (arq) arq.onclick = async () => {
+    if (!confirm(`Arquivar “${ev.name}”? Ele sai da lista de eventos ativos e fica guardado no Arquivo pra consulta.`)) return;
+    try { ESTADO = await api("evento-arquivar", { id: ev.id }); fecharFormEvento(); desenhar(); }
+    catch (e) { mostrarErro(e.message); }
+  };
+  const reb = $("#fe-reabrir");
+  if (reb) reb.onclick = async () => {
+    try { ESTADO = await api("evento-reabrir", { id: ev.id }); fecharFormEvento(); desenhar(); }
+    catch (e) { mostrarErro(e.message); }
+  };
+  $("#form-evento").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("#btn-novo-evento").addEventListener("click", () => formEvento(null));
+$("#btn-editar-evento").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) formEvento(ESTADO.eventoAtual); });
+$("#sel-evento").addEventListener("change", e => carregar(Number(e.target.value)));
+
+/* ---------------- Cliques em itens e contribuições ---------------- */
+document.addEventListener("click", async ev => {
+  const bArq = ev.target.closest("[data-arq]");
+  if (bArq) { $("#painel-arquivo").hidden = true; await carregar(Number(bArq.dataset.arq)); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const b = ev.target.closest("[data-acao],[data-cacao]");
+  if (!b || !ESTADO || !ESTADO.eventoAtual) return;
+  if (ESTADO.eventoAtual.archived) return;
+  const id = Number(b.dataset.id);
+  if (b.dataset.acao) {
+    const item = ESTADO.items.find(i => i.id === id);
+    if (!item) return;
+    if (b.dataset.acao === "comprar") formComprar(item);
+    if (b.dataset.acao === "editar") formItem(item);
+    if (b.dataset.acao === "desmarcar") {
+      if (!confirm(`Voltar “${item.name}” pra lista de falta? Os dados da compra dele são apagados.`)) return;
+      try { ESTADO = await api("item-marcar", { id, comprado: false }); fecharFormItem(); desenhar(); }
+      catch (e) { mostrarErro(e.message); }
+    }
+    if (b.dataset.acao === "excluir") {
+      if (!confirm(`Excluir “${item.name}” da lista?`)) return;
+      try { ESTADO = await api("item-excluir", { id }); fecharFormItem(); desenhar(); }
+      catch (e) { mostrarErro(e.message); }
+    }
+  }
+  if (b.dataset.cacao) {
+    const c = ESTADO.contributions.find(x => x.id === id);
+    if (!c) return;
+    if (b.dataset.cacao === "editar") formContrib(c);
+    if (b.dataset.cacao === "pago-rapido") {
+      if (c.amountCents == null) { formContrib(c); return; }
+      try { ESTADO = await api("contribuicao-salvar", { contribution: { id: c.id, eventoId: ESTADO.eventoAtual.id, name: c.name, amountCents: c.amountCents, status: "pago", sortOrder: c.sortOrder } }); desenhar(); }
+      catch (e) { mostrarErro(e.message); }
+    }
+    if (b.dataset.cacao === "excluir") {
+      if (!confirm(`Excluir a contribuição de “${c.name}”?`)) return;
+      try { ESTADO = await api("contribuicao-excluir", { id }); fecharFormContrib(); desenhar(); }
+      catch (e) { mostrarErro(e.message); }
+    }
+  }
+});
+$("#busca").addEventListener("input", e => { FILTRO.busca = e.target.value; desenhar(); });
+$("#filtro-secao").addEventListener("change", e => { FILTRO.secao = e.target.value; desenhar(); });
+$("#chips-situacao").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#chips-situacao .chip").forEach(c => c.classList.toggle("ativo", c === chip));
+  FILTRO.sit = chip.dataset.sit;
+  desenhar();
+});
+$("#chips-contrib").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  FILTRO_CSIT = chip.dataset.csit;
+  desenharContrib();
+});
+$("#busca-nome").addEventListener("input", e => { FILTRO_NOME = e.target.value; desenharContrib(); });
+$("#btn-atualizar").addEventListener("click", () => carregar());
+$("#btn-novo-item").addEventListener("click", () => formItem(null));
+$("#btn-nova-contrib").addEventListener("click", () => formContrib(null));
+document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click", () => {
+  const qual = b.dataset.aba;
+  $("#visao-compras").hidden = qual !== "compras";
+  $("#contribuicoes").hidden = qual !== "contrib";
+  document.querySelectorAll(".abas button").forEach(x => x.classList.toggle("ativa", x === b));
+}));
+
+/* ---------------- Imprimir e resumo ---------------- */
+$("#btn-imprimir").addEventListener("click", () => window.print());
+$("#btn-resumo").addEventListener("click", async () => {
+  if (!ESTADO || !ESTADO.eventoAtual) return;
+  const ev = ESTADO.eventoAtual;
+  const cs = ESTADO.contributions || [];
+  const itens = ESTADO.items || [];
+  const t = totais(itens);
+  const meta = (ESTADO.config && ESTADO.config.metaCents) || 0;
+  const pagos = cs.filter(c => c.status === "pago");
+  const confs = cs.filter(c => c.status === "confirmado");
+  const pends = cs.filter(c => c.status === "pendente");
+  const soma = arr => arr.reduce((sm, c) => sm + (c.amountCents || 0), 0);
+  const caixa = soma(pagos) - t.gasto;
+  const nomes = arr => arr.map(c => c.name).sort((a, b) => semAcento(a).localeCompare(semAcento(b), "pt-BR")).join(", ");
+  const txt =
+`🎉 *${ev.name.toUpperCase()} — AD ALVORADA*
+📊 *Contribuições:* ${pagos.length} pagos (${fmtR$(soma(pagos))}) · ${confs.length} confirmados (${fmtR$(soma(confs))}) · ${pends.length} pendentes
+🎯 Meta: ${fmtR$(meta)} · Falta: ${fmtR$(Math.max(meta - soma(pagos) - soma(confs), 0))}
+💰 Em caixa: ${fmtR$(caixa)} (recebido − já gasto)
+🛒 Compras: ${t.resolvidos} de ${itens.length} itens resolvidos · já gasto ${fmtR$(t.gasto)} · falta comprar ${fmtR$(t.falta)}
+✅ *Confirmados (a receber):* ${confs.length ? nomes(confs) : "—"}
+⏳ *Pendentes:* ${pends.length ? nomes(pends) : "—"}`;
+  try { await navigator.clipboard.writeText(txt); alert("Resumo copiado! É só colar no WhatsApp."); }
+  catch (e) { prompt("Copie o resumo:", txt); }
+});
+
+/* ---------------- Importar lista ---------------- */
+function capitalizar(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function analisarLista(texto) {
+  const itens = [];
+  let secao = "GERAL";
+  String(texto || "").split(/\r?\n/).forEach(bruta => {
+    const linha = bruta.trim().replace(/^[-•*]\s*/, "");
+    if (!linha) return;
+    if (!/^\d/.test(linha) && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ()\/\-]{2,}$/.test(linha)) { secao = linha; return; }
+    const m = linha.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|L|l|ml|un|und|pct|bandejas?|caixas?|garrafas?|latas?|vidros?|pés|pes|rolos?|kits?|dúzias?)?\s*(?:de\s+)?(.+)$/i);
+    if (m) itens.push({ section: secao, qty: parseFloat(m[1].replace(",", ".")), unit: (m[2] || "un").toLowerCase(), name: capitalizar(m[3].trim()), estimatedCents: null, note: "" });
+    else itens.push({ section: secao, qty: null, unit: "un", name: capitalizar(linha), estimatedCents: null, note: "" });
+  });
+  return itens;
+}
+let IMP_ITENS = [];
+function mostrarRevisao() {
+  const cx = $("#imp-revisao");
+  if (!IMP_ITENS.length) { cx.innerHTML = `<div class="vazio">Não reconheci itens nesse texto. Confira e tente de novo.</div>`; return; }
+  cx.innerHTML = `<table class="rev-tab"><thead><tr><th>Item</th><th>Qtd</th><th>Un</th><th>Seção</th><th>Previsto (R$/un)</th><th></th></tr></thead><tbody>` +
+    IMP_ITENS.map((it, idx) => `<tr>
+      <td><input data-ri="${idx}" data-campo="name" value="${esc(it.name)}"></td>
+      <td><input class="num" data-ri="${idx}" data-campo="qty" value="${it.qty != null ? fmtQtd(it.qty) : ""}" inputmode="decimal"></td>
+      <td><input class="num" data-ri="${idx}" data-campo="unit" value="${esc(it.unit)}"></td>
+      <td><input data-ri="${idx}" data-campo="section" value="${esc(it.section)}"></td>
+      <td><input class="num" data-ri="${idx}" data-campo="estimatedCents" value="" placeholder="—" inputmode="decimal"></td>
+      <td><button class="btn perigo pequeno" data-tira="${idx}" type="button">✕</button></td>
+    </tr>`).join("") +
+    `</tbody></table>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn verde" id="btn-imp-salvar" type="button">Adicionar ${IMP_ITENS.length} itens ao evento</button>
+      <button class="btn fantasma" id="btn-imp-limpar" type="button">Limpar</button>
+    </div>`;
+  cx.querySelectorAll("input[data-ri]").forEach(inp => inp.addEventListener("input", () => {
+    const it = IMP_ITENS[Number(inp.dataset.ri)];
+    const campo = inp.dataset.campo;
+    if (campo === "qty") it.qty = parseQtd(inp.value);
+    else if (campo === "estimatedCents") it.estimatedCents = parseReais(inp.value);
+    else it[campo] = inp.value;
+  }));
+  cx.querySelectorAll("[data-tira]").forEach(b => b.addEventListener("click", () => { IMP_ITENS.splice(Number(b.dataset.tira), 1); mostrarRevisao(); }));
+  $("#btn-imp-limpar").onclick = () => { IMP_ITENS = []; cx.innerHTML = ""; $("#imp-texto").value = ""; $("#imp-status").textContent = ""; };
+  $("#btn-imp-salvar").onclick = async e2 => {
+    if (!ESTADO || !ESTADO.eventoAtual) { mostrarErro("Abra um evento antes de importar."); return; }
+    e2.target.disabled = true;
+    try {
+      ESTADO = await api("importar-itens", { eventoId: ESTADO.eventoAtual.id, itens: IMP_ITENS });
+      IMP_ITENS = []; cx.innerHTML = ""; $("#imp-texto").value = "";
+      $("#imp-status").textContent = "Itens adicionados! Veja na aba Compras.";
+      desenhar();
+    } catch (e) { mostrarErro(e.message); e2.target.disabled = false; }
+  };
+}
+$("#btn-importar").addEventListener("click", () => { const p = $("#painel-importar"); p.hidden = !p.hidden; if (!p.hidden) p.scrollIntoView({ behavior: "smooth", block: "center" }); });
+$("#btn-imp-fechar").addEventListener("click", () => { $("#painel-importar").hidden = true; });
+$("#btn-imp-texto").addEventListener("click", () => {
+  IMP_ITENS = analisarLista($("#imp-texto").value);
+  $("#imp-status").textContent = IMP_ITENS.length ? `Reconheci ${IMP_ITENS.length} itens. Revise e confirme:` : "";
+  mostrarRevisao();
+});
+$("#imp-arquivo").addEventListener("change", async e => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  $("#imp-status").textContent = "Lendo o arquivo…";
+  try {
+    const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(arq); });
+    const b64 = String(dataUrl).split(",")[1] || "";
+    const j = await api("importar-arquivo", { nome: arq.name, mime: arq.type || "application/octet-stream", base64: b64 });
+    $("#imp-texto").value = j.texto || "";
+    $("#imp-status").textContent = "Arquivo lido! Confira o texto ao lado e toque em “Ler o texto”.";
+  } catch (err) { $("#imp-status").textContent = "Não consegui ler esse arquivo: " + err.message; }
+  e.target.value = "";
+});
+
+/* ---------------- Arquivo e usuários ---------------- */
+$("#btn-arquivo").addEventListener("click", () => { const p = $("#painel-arquivo"); p.hidden = !p.hidden; desenharArquivo(); });
+$("#btn-arq-fechar").addEventListener("click", () => { $("#painel-arquivo").hidden = true; });
+let USUARIOS = [];
+async function abrirUsuarios() {
+  const p = $("#painel-usuarios");
+  p.hidden = false;
+  try {
+    const j = await api("usuarios-listar", {});
+    USUARIOS = j.usuarios || [];
+    desenharUsuarios();
+  } catch (e) { mostrarErro(e.message); }
+}
+function desenharUsuarios() {
+  $("#lista-usuarios").innerHTML = USUARIOS.map(u => `
+    <div class="contrib">
+      <div class="quem">${esc(u.nome)} <small style="color:var(--suave)">(${esc(u.login)})</small></div>
+      <span class="selo ${u.papel === "admin" ? "comprado" : "confirmado"}">${u.papel === "admin" ? "Admin" : "Líder"}</span>
+      ${u.ativo ? "" : `<span class="selo pendente">Desativado</span>`}
+      <button class="btn fantasma pequeno" data-ueditar="${u.id}">Editar</button>
+      <button class="btn perigo pequeno" data-uexcluir="${u.id}">Excluir</button>
+    </div>`).join("") || `<div class="vazio">Nenhum usuário.</div>`;
+  document.querySelectorAll("[data-ueditar]").forEach(b => b.addEventListener("click", () => formUsuario(USUARIOS.find(u => u.id === Number(b.dataset.ueditar)))));
+  document.querySelectorAll("[data-uexcluir]").forEach(b => b.addEventListener("click", async () => {
+    const u = USUARIOS.find(x => x.id === Number(b.dataset.uexcluir));
+    if (!u || !confirm(`Excluir o usuário “${u.nome}”?`)) return;
+    try { const j = await api("usuario-excluir", { id: u.id }); USUARIOS = j.usuarios || []; desenharUsuarios(); }
+    catch (e) { mostrarErro(e.message); }
+  }));
+}
+function formUsuario(u) {
+  const novo = !u;
+  u = u || { nome: "", login: "", papel: "lider", ativo: true };
+  $("#form-usuario").innerHTML = `<div class="form">
+    <h3>${novo ? "Novo usuário" : "Editar usuário"}</h3>
+    <div class="linha tripla">
+      <div><label>Nome</label><input id="fu-nome" value="${esc(u.nome)}" placeholder="Nome do líder"></div>
+      <div><label>Login</label><input id="fu-login" value="${esc(u.login)}" placeholder="ex.: rosangela"></div>
+      <div><label>Senha ${novo ? "" : "(vazio = manter)"}</label><input id="fu-senha" type="text" placeholder="${novo ? "senha inicial" : "nova senha (opcional)"}"></div>
+    </div>
+    <div class="linha dupla">
+      <div><label>Tipo</label><select id="fu-papel">
+        <option value="lider" ${u.papel !== "admin" ? "selected" : ""}>Líder</option>
+        <option value="admin" ${u.papel === "admin" ? "selected" : ""}>Administrador</option>
+      </select></div>
+      <div><label>Situação</label><select id="fu-ativo">
+        <option value="1" ${u.ativo ? "selected" : ""}>Ativo</option>
+        <option value="0" ${!u.ativo ? "selected" : ""}>Desativado</option>
+      </select></div>
+    </div>
+    <div class="botoes">
+      <button class="btn verde" id="fu-salvar">${novo ? "Criar usuário" : "Salvar"}</button>
+      <button class="btn fantasma" id="fu-cancelar">Cancelar</button>
+    </div></div>`;
+  $("#fu-cancelar").onclick = () => { $("#form-usuario").innerHTML = ""; };
+  $("#fu-salvar").onclick = async e2 => {
+    e2.target.disabled = true;
+    try {
+      const j = await api("usuario-salvar", { usuario: {
+        id: novo ? null : u.id, nome: $("#fu-nome").value.trim(), login: $("#fu-login").value.trim(),
+        senha: $("#fu-senha").value, papel: $("#fu-papel").value, ativo: $("#fu-ativo").value === "1"
+      } });
+      USUARIOS = j.usuarios || [];
+      $("#form-usuario").innerHTML = "";
+      desenharUsuarios();
+    } catch (e) { mostrarErro(e.message); e2.target.disabled = false; }
+  };
+}
+$("#btn-usuarios").addEventListener("click", () => { const p = $("#painel-usuarios"); if (p.hidden) abrirUsuarios(); else p.hidden = true; });
+$("#btn-usu-fechar").addEventListener("click", () => { $("#painel-usuarios").hidden = true; });
+$("#btn-novo-usuario").addEventListener("click", () => formUsuario(null));
+
+/* ---------------- Início ---------------- */
+(async function inicio() {
+  if (!ligado()) { $("#tela-login").hidden = false; erroLogin("A página ainda não foi ligada à nuvem."); return; }
+  SESSAO = lerSessao();
+  if (SESSAO) {
+    try {
+      ESTADO = await api("estado", { eventoId: null });
+      $("#tela-app").hidden = false;
+      desenhar();
+      return;
+    } catch (e) { SESSAO = null; }
+  }
+  iniciarLogin();
+})();
+setInterval(() => { if (SESSAO && !FORM_ABERTO && !document.hidden) carregar(); }, 60000);
+</script>
+</body>
+</html>
