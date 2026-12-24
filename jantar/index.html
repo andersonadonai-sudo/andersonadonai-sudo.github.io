@@ -64,8 +64,13 @@
   .item .nome{font-weight:700;line-height:1.3}
   .item .detalhe{color:var(--suave);font-size:.9rem;line-height:1.45}
   .item .obs{color:var(--suave);font-size:.83rem;line-height:1.45;background:#faf7ef;border-radius:8px;padding:7px 9px}
-  .item .precos{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem}
-  .item .precos .gasto{color:var(--verde);font-weight:700}
+  .item .precos{display:flex;flex-direction:column;gap:3px;font-size:.95rem}
+  .item .precos b{font-size:1.1rem}
+  .item .precos .comprado-v{color:var(--verde);font-weight:700}
+  .abas{display:flex;gap:8px;margin:18px 0 4px}
+  .abas button{flex:1;padding:12px 10px;border-radius:12px;border:1px solid var(--borda);background:var(--cartao);font-weight:800;font-size:1rem;cursor:pointer;box-shadow:var(--sombra)}
+  .abas button.ativa{background:var(--dourado);border-color:var(--dourado2);color:#3d2c00}
+  .busca-nome{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:10px;background:#fff;margin-top:10px}
   .selo{flex:none;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px}
   .selo.falta{background:var(--amarelo-bg);color:#8a6d1a}
   .selo.comprado{background:var(--verde-bg);color:var(--verde)}
@@ -134,6 +139,12 @@
   <section class="totais" id="totais" aria-label="Totais das compras"></section>
   <p class="progresso" id="progresso"></p>
 
+  <nav class="abas" aria-label="Abas do painel">
+    <button type="button" data-aba="compras" class="ativa">🛒 Compras</button>
+    <button type="button" data-aba="contrib">🤝 Contribuições</button>
+  </nav>
+
+  <div id="visao-compras">
   <div class="ferramentas">
     <input type="search" id="busca" placeholder="Buscar item… (ex.: arroz, prato, frango)" autocomplete="off">
     <div class="chips" id="chips-situacao">
@@ -148,13 +159,15 @@
 
   <div id="form-item"></div>
   <div id="lista"><div class="carregando">Carregando a lista…</div></div>
+  </div><!-- /visao-compras -->
 
-  <section class="painel-contrib" id="contribuicoes">
+  <section class="painel-contrib" id="contribuicoes" hidden>
     <h2>Contribuições</h2>
     <div class="contrib-totais" id="contrib-totais"></div>
     <div class="barra"><i id="contrib-barra" style="width:0%"></i></div>
     <p class="progresso" id="contrib-progresso"></p>
     <button class="btn dourado pequeno" id="btn-nova-contrib">+ Nova contribuição</button>
+    <input type="search" id="busca-nome" class="busca-nome" placeholder="Buscar nome…" autocomplete="off">
     <div id="form-contrib"></div>
     <div class="lista-contrib" id="lista-contrib"></div>
   </section>
@@ -176,6 +189,7 @@ const $ = (s, r) => (r || document).querySelector(s);
 let ESTADO = null;
 let FILTRO = { busca: "", sit: "todas", secao: "" };
 let FORM_ABERTO = false;
+let FILTRO_NOME = "";
 
 const fmtR$ = v => (v == null || isNaN(v)) ? "—" : (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtQtd = q => (q == null) ? "" : String(q).replace(".", ",");
@@ -247,12 +261,21 @@ async function lerEstado() {
   return j;
 }
 async function enviar(acao, corpo) {
-  const r = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(Object.assign({ acao }, corpo || {}))
-  });
-  const j = await r.json();
+  let r;
+  try {
+    r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ acao }, corpo || {}))
+    });
+  } catch (rede) {
+    /* A escrita pode ter entrado mesmo sem a resposta voltar legivel:
+       rele o estado da nuvem e mostra a verdade. */
+    return await lerEstado();
+  }
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  if (!j) return await lerEstado();
   if (!j.ok) throw new Error(j.erro || "Não salvou. Tente de novo.");
   return j;
 }
@@ -318,15 +341,14 @@ function cartaoItem(i) {
       ? `<span class="selo parcial">Parcial</span>`
       : `<span class="selo comprado">Comprado</span>`;
   const linhaEst = i.estimatedCents
-    ? `<span>Estimado: <b>${fmtR$(Math.round((i.qty || 0) * i.estimatedCents))}</b> (${fmtR$(i.estimatedCents)}/${esc(i.unit || "un")})</span>`
-    : `<span>Sem preço estimado — lançar na compra</span>`;
+    ? `<span class="previsto">Previsto: <b>${fmtR$(Math.round((i.qty || 0) * i.estimatedCents))}</b> <small>(${fmtR$(i.estimatedCents)}/${esc(i.unit || "un")})</small></span>`
+    : `<span class="previsto">Previsto: <b>—</b> <small>(lançar na compra)</small></span>`;
   let linhaGasto = "";
   if (i.status === "comprado") {
     const partes = [];
-    if (i.purchaseCents != null) partes.push(`pago ${fmtR$(i.purchaseCents)}/${esc(i.unit || "un")}`);
-    if (i.guaranteedQty != null) partes.push(`${fmtQtd(i.guaranteedQty)} ${esc(i.unit || "")} garantidos`);
-    if (i.paidTotalCents != null) partes.push(`total ${fmtR$(i.paidTotalCents)}`);
-    linhaGasto = `<span class="gasto">Gasto: ${fmtR$(gastoItem(i))}${partes.length ? " · " + partes.join(" · ") : ""}</span>`;
+    if (i.purchaseCents != null) partes.push(`${fmtR$(i.purchaseCents)}/${esc(i.unit || "un")}`);
+    if (i.guaranteedQty != null) partes.push(`${fmtQtd(i.guaranteedQty)} ${esc(i.unit || "")}`);
+    linhaGasto = `<span class="comprado-v">Comprado: <b>${fmtR$(gastoItem(i))}</b>${partes.length ? ` <small>(${partes.join(" · ")})</small>` : ""}</span>`;
   }
   const acoes = i.status !== "comprado"
     ? `<button class="btn verde pequeno" data-acao="comprar" data-id="${i.id}">✓ Marcar comprado</button>`
@@ -356,14 +378,17 @@ function desenharContrib() {
     `<span>Confirmado: <b>${fmtR$(conf)}</b></span><span>Falta pra meta: <b>${fmtR$(faltaMeta)}</b></span>`;
   $("#contrib-barra").style.width = pct + "%";
   $("#contrib-progresso").innerHTML = `<b>${pct}% da meta</b> entre pagos e confirmados · ${cs.length} pessoas na lista`;
-  $("#lista-contrib").innerHTML = cs.map(c => `
+  const qn = semAcento(FILTRO_NOME);
+  const ordenadas = cs.slice().sort((a, b) => semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR"));
+  const visiveisC = ordenadas.filter(c => !qn || semAcento(c.name).indexOf(qn) >= 0);
+  $("#lista-contrib").innerHTML = (visiveisC.length ? visiveisC : []).map(c => `
     <div class="contrib">
       <div class="quem">${esc(c.name)}</div>
       <div class="valor">${c.amountCents != null ? fmtR$(c.amountCents) : "—"}</div>
       <span class="selo ${esc(c.status)}">${c.status === "pago" ? "Pago" : c.status === "confirmado" ? "Confirmado" : "Pendente"}</span>
       <button class="btn fantasma pequeno" data-cacao="editar" data-id="${c.id}">Editar</button>
       <button class="btn perigo pequeno" data-cacao="excluir" data-id="${c.id}">Excluir</button>
-    </div>`).join("");
+    </div>`).join("") || `<div class="vazio">Nenhum nome com essa busca.</div>`;
 }
 
 /* ---------------- Formulários ---------------- */
@@ -533,6 +558,13 @@ $("#chips-situacao").addEventListener("click", e => {
 $("#btn-atualizar").addEventListener("click", () => carregar());
 $("#btn-novo-item").addEventListener("click", () => formItem(null));
 $("#btn-nova-contrib").addEventListener("click", () => formContrib(null));
+$("#busca-nome").addEventListener("input", e => { FILTRO_NOME = e.target.value; desenharContrib(); });
+document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click", () => {
+  const qual = b.dataset.aba;
+  $("#visao-compras").hidden = qual !== "compras";
+  $("#contribuicoes").hidden = qual !== "contrib";
+  document.querySelectorAll(".abas button").forEach(x => x.classList.toggle("ativa", x === b));
+}));
 
 async function carregar() {
   if (!ligado()) {
