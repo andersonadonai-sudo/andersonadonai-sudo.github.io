@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evento — AD Alvorada</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+    background: radial-gradient(1000px 600px at 50% 20%, #2b1d63, #150f33) fixed; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .cartao { max-width: 680px; width: 100%; }
+  .marca { letter-spacing: .35em; color: #e8c877; font-size: .95rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: 12px 0 4px; font-weight: 900; }
+  .onde { opacity: .85; font-size: clamp(1rem, 2.6vw, 1.25rem); }
+  .contagem { font-size: clamp(2.6rem, 10vw, 6.5rem); font-weight: 900; color: #e8c877; line-height: 1.05; margin: 22px 0 8px; }
+  .numeros { display: flex; gap: 34px; flex-wrap: wrap; justify-content: center; font-size: clamp(1rem, 2.6vw, 1.35rem); margin-top: 10px; }
+  .barra { width: min(620px, 86vw); height: 16px; background: rgba(255,255,255,.15); border-radius: 99px; margin: 22px auto 0; overflow: hidden; }
+  .barra > div { height: 100%; background: #e8c877; border-radius: 99px; transition: width .6s; }
+  .pct { opacity: .85; margin-top: 8px; }
+  .erro { opacity: .8; }
+  footer { margin-top: 34px; font-size: .85rem; opacity: .6; }
+</style>
+</head>
+<body>
+<div class="cartao">
+  <div class="marca">AD ALVORADA · MANTENA</div>
+  <h1 id="nome">Carregando…</h1>
+  <div class="onde" id="onde"></div>
+  <div class="contagem" id="contagem"></div>
+  <div class="numeros">
+    <span>✅ <b id="confirmados">–</b> pessoas confirmadas</span>
+    <span>💰 <b id="arrecadado">–</b> arrecadados</span>
+    <span>🛒 <b id="itens">–</b> das compras prontas</span>
+  </div>
+  <div class="barra"><div id="barra-fill" style="width:0%"></div></div>
+  <div class="pct" id="pct"></div>
+  <footer>Assembleia de Deus Alvorada · Mantena/MG</footer>
+</div>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzk44Mc7yQrLsYp_ALOR2ltUYWjjzq1k_moWA0ZQD2D5sp66wjtmKBGuSdLvmgyTaguFA/exec";
+const fmtR$ = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+let EV = null;
+async function carregar() {
+  const id = new URLSearchParams(location.search).get("e");
+  try {
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "publico", eventoId: id ? Number(id) : null }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || "Erro");
+    EV = j.evento;
+    document.title = EV.name + " — AD Alvorada";
+    document.getElementById("nome").textContent = EV.name;
+    const data = EV.date ? new Date(EV.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" }) : "";
+    document.getElementById("onde").textContent = [data, EV.time || "", EV.place || ""].filter(Boolean).join(" · ");
+    document.getElementById("confirmados").textContent = j.confirmados;
+    document.getElementById("arrecadado").textContent = fmtR$(j.arrecadado);
+    document.getElementById("itens").textContent = j.itensComprados + " de " + j.itensTotal;
+    if (EV.metaCents > 0) {
+      const pct = Math.min(100, Math.round(j.arrecadado / EV.metaCents * 100));
+      document.getElementById("barra-fill").style.width = pct + "%";
+      document.getElementById("pct").textContent = pct + "% da meta de " + fmtR$(EV.metaCents);
+    }
+    tick();
+  } catch (e) {
+    document.getElementById("nome").textContent = "Não foi possível carregar o evento.";
+    document.getElementById("onde").innerHTML = '<span class="erro">Tente de novo em alguns instantes.</span>';
+  }
+}
+function tick() {
+  if (!EV || !EV.date) return;
+  const alvo = new Date(EV.date + "T" + (EV.time || "19:00") + ":00");
+  let ms = alvo - new Date();
+  const el = document.getElementById("contagem");
+  if (ms <= 0) { el.textContent = "É hoje! 🎉"; return; }
+  const dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
+  const p2 = n => String(n).padStart(2, "0");
+  el.textContent = (dd > 0 ? dd + "d " : "") + p2(hh) + ":" + p2(mm) + ":" + p2(ss);
+}
+carregar();
+setInterval(tick, 1000);
+setInterval(carregar, 60000);
+</script>
+</body>
+</html>

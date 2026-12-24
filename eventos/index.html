@@ -248,6 +248,7 @@
   <div class="kicker">Assembleia de Deus Alvorada · Mantena/MG</div>
   <h1>Sistema de Eventos</h1>
   <p class="menu" id="contagem" style="color:var(--dourado);font-weight:800;font-size:1rem;margin-bottom:6px"></p>
+  <p class="menu" id="evento-onde" style="margin:0 0 6px;font-weight:600"></p>
   <p class="menu">Compras e contribuições de cada evento da igreja — com arquivo dos eventos passados pra consultar quando precisar.</p>
 </header>
 
@@ -274,7 +275,11 @@
     <button class="btn verde" id="btn-resumo" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg> Resumo p/ WhatsApp</button>
     <button class="btn fantasma" id="btn-imprimir" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><path d="M3 9h18a0 0 0 0 1 0 0v7a2 2 0 0 1-2 2h-1"/><path d="M3 16a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2"/><path d="M6 14h12v7H6z" transform="translate(0,-0)"/></svg> Imprimir relatório</button>
     <button class="btn fantasma" id="btn-prestacao" type="button">📋 Prestação de contas</button>
+    <button class="btn fantasma" id="btn-telao" type="button">🖥️ Telão</button>
+    <button class="btn fantasma" id="btn-publica" type="button">🌐 Página pública</button>
+    <button class="btn fantasma" id="btn-historico" type="button">🕘 Histórico</button>
     <input type="file" id="file-comp" accept="image/*" hidden>
+    <input type="file" id="file-nota" accept="image/*" hidden>
     <button class="btn fantasma" id="btn-backup" type="button">⬇ Backup</button>
   </div>
 
@@ -297,6 +302,7 @@
       <button class="btn fantasma" id="btn-modelos" type="button">🍽️ Cardápios modelo</button>
       <button class="btn fantasma" id="btn-importar" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v10"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg> Importar lista</button>
       <button class="btn dourado" id="btn-novo-item" type="button">+ Novo item</button>
+      <button class="btn fantasma" id="btn-excel-itens" type="button">⬇ Excel</button>
     </div>
     <div id="form-item"></div>
     <div id="lista"><div class="carregando">Carregando…</div></div>
@@ -310,6 +316,7 @@
     <p class="progresso" id="contrib-progresso"></p>
     <button class="btn dourado pequeno" id="btn-nova-contrib" type="button">+ Nova contribuição</button>
     <button class="btn fantasma pequeno" id="btn-cobrar" type="button">Cobrar pendentes</button>
+    <button class="btn fantasma pequeno" id="btn-excel-contrib" type="button">⬇ Excel</button>
     <div class="chips" id="chips-contrib" style="margin-top:10px">
       <button class="chip ativo" data-csit="todas">Todas</button>
       <button class="chip" data-csit="pago">Pagos</button>
@@ -329,6 +336,15 @@
     <div id="form-convidado"></div>
     <div class="lista-contrib" id="lista-presenca" style="margin-top:10px"></div>
   </section>
+
+  <section class="painel" id="painel-historico" hidden>
+    <h2>Histórico de alterações</h2>
+    <p class="progresso">Quem fez o quê neste evento — confiança total no dinheiro.</p>
+    <div id="lista-historico"></div>
+    <div class="botoes"><button class="btn fantasma" id="btn-fechar-historico" type="button">Fechar</button></div>
+  </section>
+
+  <div id="telao" hidden style="position:fixed;inset:0;background:radial-gradient(1000px 600px at 50% 30%,#2b1d63,#150f33);color:#fff;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px"></div>
 
   <section class="painel" id="painel-modelos" hidden>
     <h2>🍽️ Cardápios modelo</h2>
@@ -565,6 +581,8 @@ function desenhar() {
     const alvo = new Date(ev.date + "T19:00:00");
     const dias = Math.ceil((alvo - new Date()) / 86400000);
     cel.textContent = dias > 1 ? `⏳ Faltam ${dias} dias pro ${ev.name}!` : dias === 1 ? `⏳ Amanhã é o ${ev.name}!` : dias === 0 ? `🎉 Hoje é o ${ev.name}!` : "";
+    const ondeEl = $("#evento-onde");
+    if (ondeEl) ondeEl.textContent = [ev.time ? "🕗 " + ev.time : "", ev.place ? "📍 " + ev.place : ""].filter(Boolean).join(" · ");
   } else cel.textContent = "";
   const itens = ESTADO.items || [];
   const t = totais(itens);
@@ -608,6 +626,7 @@ function desenhar() {
   desenharContrib();
   desenharPresenca();
   desenharSecoes();
+  desenharHistorico();
   desenharArquivo();
 }
 function cartaoItem(i) {
@@ -631,7 +650,10 @@ function cartaoItem(i) {
     <div class="detalhe">${fmtQtd(i.qty)} ${esc(i.unit || "")}</div>
     <div class="precos">${linhaEst}${linhaGasto}</div>
     ${i.note ? `<div class="obs">${esc(i.note)}</div>` : ""}
+    ${i.responsible ? `<div class="obs">👤 Responsável: ${esc(i.responsible)}</div>` : ""}
     <div class="acoes">${acoes}
+      ${i.receiptNote ? `<a class="btn fantasma pequeno" href="${esc(i.receiptNote)}" target="_blank" rel="noopener">📎 Nota</a>` : ""}
+      <button class="btn fantasma pequeno" data-acao="nota" data-id="${i.id}">${i.receiptNote ? "Trocar nota" : "📎 Foto da nota"}</button>
       <button class="btn fantasma pequeno" data-acao="editar" data-id="${i.id}">Editar</button>
       <button class="btn perigo pequeno" data-acao="excluir" data-id="${i.id}">Excluir</button>
     </div>
@@ -900,7 +922,7 @@ function gerarPrestacao() {
     <div class="logo-img" style="height:90px" role="img" aria-label="AD Alvorada"></div>
     <h2 style="text-align:center;margin:6px 0 2px">PRESTAÇÃO DE CONTAS</h2>
     <p style="text-align:center;margin:0 0 4px">Assembleia de Deus Alvorada · Mantena/MG</p>
-    <p style="text-align:center;margin:0 0 18px"><strong>${esc(ev2.name)}</strong>${dataEv ? " · " + dataEv : ""}</p>
+    <p style="text-align:center;margin:0 0 18px"><strong>${esc(ev2.name)}</strong>${dataEv ? " · " + dataEv : ""}${(ev2.time || ev2.place) ? "<br>" + esc([ev2.time, ev2.place].filter(Boolean).join(" · ")) : ""}</p>
     <table style="width:100%;border-collapse:collapse" border="1" cellspacing="0" cellpadding="6">
       <tr><td>Meta de arrecadação</td><td style="text-align:right"><strong>${fmtR$(cfg.metaCents || 0)}</strong></td></tr>
       <tr><td>Arrecadado (pago, ${pagos.length} pessoas)</td><td style="text-align:right"><strong>${fmtR$(arrecadado)}</strong></td></tr>
@@ -927,6 +949,86 @@ function gerarPrestacao() {
   setTimeout(() => window.print(), 80);
 }
 $("#btn-prestacao").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) gerarPrestacao(); });
+
+/* ---------------- Nota da compra, Excel, telão, página pública e histórico ---------------- */
+let NOTA_PENDENTE = null;
+$("#file-nota").addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!f || !NOTA_PENDENTE) return;
+  if (f.size > 8 * 1024 * 1024) { mostrarErro("A foto é muito grande (máx. 8 MB). Tire uma foto mais leve."); return; }
+  const dadosUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  try {
+    ESTADO = await api("nota-salvar", { itemId: NOTA_PENDENTE, nome: f.name, mime: f.type || "image/jpeg", dados: String(dadosUrl).split(",")[1] });
+    NOTA_PENDENTE = null; desenhar();
+  } catch (e) { mostrarErro(e.message); }
+});
+function baixarCSV(nomeArq, linhas) {
+  const txt = "\uFEFF" + linhas.map(l => l.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+  a.download = nomeArq; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const valorTxt = c => c == null ? "" : (c / 100).toFixed(2).replace(".", ",");
+$("#btn-excel-itens").addEventListener("click", () => {
+  if (!ESTADO || !ESTADO.eventoAtual) return;
+  const linhas = [["Seção", "Item", "Qtd", "Unidade", "Preço estimado (R$)", "Situação", "Gasto (R$)", "Responsável", "Observação"]];
+  (ESTADO.items || []).forEach(i => linhas.push([i.section, i.name, i.qty != null ? String(i.qty).replace(".", ",") : "", i.unit || "", valorTxt(i.estimatedCents), i.status === "comprado" ? "Comprado" : "Falta", i.status === "comprado" ? valorTxt(gastoItem(i)) : "", i.responsible || "", i.note || ""]));
+  baixarCSV("itens-" + ESTADO.eventoAtual.name.replace(/\s+/g, "-").toLowerCase() + ".csv", linhas);
+});
+$("#btn-excel-contrib").addEventListener("click", () => {
+  if (!ESTADO || !ESTADO.eventoAtual) return;
+  const linhas = [["Nome", "Valor (R$)", "Situação"]];
+  (ESTADO.contributions || []).forEach(c => linhas.push([c.name, valorTxt(c.amountCents), c.status]));
+  baixarCSV("contribuicoes-" + ESTADO.eventoAtual.name.replace(/\s+/g, "-").toLowerCase() + ".csv", linhas);
+});
+let TELAO_TIMER = null;
+function alvoTelao() {
+  const ev = ESTADO.eventoAtual;
+  if (!ev || !ev.date) return null;
+  return new Date(ev.date + "T" + (ev.time || "19:00") + ":00");
+}
+function desenharTelao() {
+  const ev = ESTADO.eventoAtual; if (!ev) return;
+  const alvo = alvoTelao();
+  let contagem = "É hoje! 🎉";
+  if (alvo) {
+    let ms = alvo - new Date();
+    if (ms > 0) {
+      const dd = Math.floor(ms / 864e5), hh = Math.floor(ms / 36e5) % 24, mm = Math.floor(ms / 6e4) % 60, ss = Math.floor(ms / 1e3) % 60;
+      const p2 = n => String(n).padStart(2, "0");
+      contagem = (dd > 0 ? dd + "d " : "") + p2(hh) + ":" + p2(mm) + ":" + p2(ss);
+    }
+  }
+  const conf = (ESTADO.guests || []).filter(g => g.status === "confirmado");
+  const pessoas = conf.reduce((a, g) => a + 1 + (g.guests || 0), 0);
+  const pago = (ESTADO.contributions || []).filter(c => c.status === "pago").reduce((a, c) => a + (c.amountCents || 0), 0);
+  const meta = (ESTADO.config && ESTADO.config.metaCents) || 0;
+  const pct = meta > 0 ? Math.min(100, Math.round(pago / meta * 100)) : 0;
+  $("#telao").innerHTML = `
+    <div style="font-size:clamp(1rem,2.5vw,1.4rem);letter-spacing:.35em;color:#e8c877">AD ALVORADA · MANTENA</div>
+    <div style="font-size:clamp(2rem,6vw,4.2rem);font-weight:900;margin:10px 0 2px">${esc(ev.name)}</div>
+    <div style="font-size:clamp(1rem,2.5vw,1.3rem);opacity:.85">${[ev.date ? new Date(ev.date + "T12:00:00").toLocaleDateString("pt-BR") : "", ev.time || "", ev.place || ""].filter(Boolean).join(" · ")}</div>
+    <div style="font-size:clamp(3rem,11vw,8rem);font-weight:900;color:#e8c877;line-height:1.05;margin:18px 0 6px">${contagem}</div>
+    <div style="display:flex;gap:38px;flex-wrap:wrap;justify-content:center;font-size:clamp(1rem,2.6vw,1.5rem)">
+      <span>✅ <b>${pessoas}</b> pessoas confirmadas</span>
+      <span>💰 <b>${fmtR$(pago)}</b> arrecadados${meta ? ` de ${fmtR$(meta)}` : ""}</span>
+    </div>
+    ${meta ? `<div style="width:min(640px,84vw);height:16px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:20px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#e8c877;border-radius:99px"></div></div><div style="margin-top:8px;opacity:.85">${pct}% da meta</div>` : ""}
+    <button class="btn fantasma" id="btn-fechar-telao" type="button" style="margin-top:30px;color:#fff;border-color:rgba(255,255,255,.4)">Fechar telão</button>`;
+  $("#btn-fechar-telao").onclick = fecharTelao;
+}
+function fecharTelao() { $("#telao").hidden = true; if (TELAO_TIMER) { clearInterval(TELAO_TIMER); TELAO_TIMER = null; } }
+$("#btn-telao").addEventListener("click", () => { if (!ESTADO || !ESTADO.eventoAtual) return; $("#telao").hidden = false; desenharTelao(); TELAO_TIMER = setInterval(desenharTelao, 1000); });
+$("#btn-publica").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) window.open("https://casaencantada.app.br/eventos/publico.html?e=" + ESTADO.eventoAtual.id, "_blank"); });
+$("#btn-historico").addEventListener("click", () => { $("#painel-historico").hidden = false; desenharHistorico(); window.scrollTo(0, 0); });
+$("#btn-fechar-historico").addEventListener("click", () => { $("#painel-historico").hidden = true; });
+function desenharHistorico() {
+  const cx = $("#lista-historico"); if (!cx) return;
+  const hs = (ESTADO && ESTADO.history) || [];
+  cx.innerHTML = hs.map(h => `<div class="arq-item"><span>${h.when ? new Date(h.when).toLocaleString("pt-BR") : ""}</span><span><b>${esc(h.user || "")}</b> — ${esc(h.action || "")}${h.detail ? ": " + esc(h.detail) : ""}</span></div>`).join("") || `<div class="vazio">Nada registrado ainda. As próximas ações da equipe aparecem aqui.</div>`;
+}
 
 /* ---------------- Formulários de item/contribuição ---------------- */
 function fecharFormItem() { $("#form-item").innerHTML = ""; document.querySelectorAll(".slot-form").forEach(s => s.innerHTML = ""); FORM_ABERTO = false; }
@@ -958,7 +1060,7 @@ function formComprar(item) {
 function formItem(item) {
   fecharFormItem(); FORM_ABERTO = true;
   const novo = !item;
-  item = item || { name: "", section: "", qty: "", unit: "kg", estimatedCents: null, note: "" };
+  item = item || { name: "", section: "", qty: "", unit: "kg", estimatedCents: null, note: "", responsible: "" };
   const secoes = [];
   (ESTADO.items || []).forEach(i => { if (secoes.indexOf(i.section) < 0) secoes.push(i.section); });
   $("#form-item").innerHTML = `<div class="form">
@@ -974,6 +1076,7 @@ function formItem(item) {
       <div><label>Preço estimado (por unidade)</label><input id="fi-estimado" inputmode="decimal" value="${item.estimatedCents != null ? reaisTxt(item.estimatedCents) : ""}" placeholder="ex.: 4,50"></div>
     </div>
     <div class="linha"><div><label>Observação</label><textarea id="fi-obs" rows="2" placeholder="Detalhe que ajuda quem for comprar">${esc(item.note)}</textarea></div></div>
+    <div class="linha"><div><label>Responsável pela compra</label><input id="fi-resp" value="${esc(item.responsible || "")}" placeholder="Quem ficou de comprar (ex.: Sandra)"></div></div>
     <div class="botoes">
       <button class="btn verde" id="fi-salvar">${novo ? "Adicionar" : "Salvar"}</button>
       <button class="btn fantasma" id="fi-cancelar">Cancelar</button>
@@ -988,7 +1091,7 @@ function formItem(item) {
         id: novo ? null : item.id, eventoId: ESTADO.eventoAtual.id,
         name: nome, section: $("#fi-secao").value.trim() || "GERAL",
         qty: parseQtd($("#fi-qtd").value), unit: $("#fi-unidade").value.trim(),
-        estimatedCents: parseReais($("#fi-estimado").value), note: $("#fi-obs").value.trim(),
+        estimatedCents: parseReais($("#fi-estimado").value), note: $("#fi-obs").value.trim(), responsible: $("#fi-resp").value.trim(),
         status: novo ? "falta" : item.status, sortOrder: novo ? null : item.sortOrder,
         purchaseCents: novo ? null : item.purchaseCents, guaranteedQty: novo ? null : item.guaranteedQty, paidTotalCents: novo ? null : item.paidTotalCents
       } });
@@ -1037,13 +1140,17 @@ function fecharFormEvento() { $("#form-evento").innerHTML = ""; FORM_ABERTO = fa
 function formEvento(ev) {
   fecharFormEvento(); FORM_ABERTO = true;
   const novo = !ev;
-  ev = ev || { name: "", date: "", metaCents: null, archived: false };
+  ev = ev || { name: "", date: "", metaCents: null, archived: false, place: "", time: "" };
   $("#form-evento").innerHTML = `<div class="form">
     <h3>${novo ? "Novo evento" : "Editar evento"}</h3>
     <div class="linha tripla">
       <div><label>Nome do evento</label><input id="fe-nome" value="${esc(ev.name)}" placeholder="ex.: Chá de Mulheres"></div>
       <div><label>Data</label><input id="fe-data" type="date" value="${esc(ev.date || "")}"></div>
       <div><label>Meta de contribuições (R$)</label><input id="fe-meta" inputmode="decimal" value="${ev.metaCents != null ? reaisTxt(ev.metaCents) : ""}" placeholder="ex.: 3.800,00"></div>
+    </div>
+    <div class="linha dupla">
+      <div><label>Local</label><input id="fe-local" value="${esc(ev.place || "")}" placeholder="ex.: AD Alvorada — Rua João Correia, 15"></div>
+      <div><label>Horário</label><input id="fe-hora" type="time" value="${esc(ev.time || "")}"></div>
     </div>
     <div class="botoes">
       <button class="btn verde" id="fe-salvar">${novo ? "Criar evento" : "Salvar"}</button>
@@ -1057,7 +1164,7 @@ function formEvento(ev) {
     if (!nome) { mostrarErro("O evento precisa de nome."); return; }
     e2.target.disabled = true;
     try {
-      ESTADO = await api("evento-salvar", { evento: { id: novo ? null : ev.id, nome, data: $("#fe-data").value, metaCents: parseReais($("#fe-meta").value) } });
+      ESTADO = await api("evento-salvar", { evento: { id: novo ? null : ev.id, nome, data: $("#fe-data").value, metaCents: parseReais($("#fe-meta").value), place: $("#fe-local").value.trim(), time: $("#fe-hora").value } });
       if (DUPLICAR_DE && novo) {
         const fonteId = DUPLICAR_DE; DUPLICAR_DE = null;
         try {
@@ -1125,6 +1232,7 @@ document.addEventListener("click", async ev => {
     if (!item) return;
     if (b.dataset.acao === "comprar") formComprar(item);
     if (b.dataset.acao === "editar") formItem(item);
+    if (b.dataset.acao === "nota") { NOTA_PENDENTE = item.id; $("#file-nota").click(); }
     if (b.dataset.acao === "desmarcar") {
       if (!confirm(`Voltar “${item.name}” pra lista de falta? Os dados da compra dele são apagados.`)) return;
       try { ESTADO = await api("item-marcar", { id, comprado: false }); fecharFormItem(); desenhar(); }
@@ -1297,7 +1405,8 @@ $("#btn-resumo").addEventListener("click", async () => {
   const nomes = arr => arr.map(c => c.name).sort((a, b) => semAcento(a).localeCompare(semAcento(b), "pt-BR")).join(", ");
   const txt =
 `🎉 *${ev.name.toUpperCase()} — AD ALVORADA*
-📊 *Contribuições:* ${pagos.length} pagos (${fmtR$(soma(pagos))}) · ${confs.length} confirmados (${fmtR$(soma(confs))}) · ${pends.length} pendentes
+${(ev.time || ev.place) ? `🕗 ${[ev.time, ev.place].filter(Boolean).join(" · ")}
+` : ""}📊 *Contribuições:* ${pagos.length} pagos (${fmtR$(soma(pagos))}) · ${confs.length} confirmados (${fmtR$(soma(confs))}) · ${pends.length} pendentes
 🎯 Meta: ${fmtR$(meta)} · Falta: ${fmtR$(Math.max(meta - soma(pagos) - soma(confs), 0))}
 💰 Em caixa: ${fmtR$(caixa)} (recebido − já gasto)
 🛒 Compras: ${t.resolvidos} de ${itens.length} itens resolvidos · já gasto ${fmtR$(t.gasto)} · falta comprar ${fmtR$(t.falta)}
