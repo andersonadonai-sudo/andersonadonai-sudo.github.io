@@ -24,6 +24,7 @@
 </head>
 <body>
 <div class="cartao">
+  <img id="capa" alt="" style="display:none;width:100%;max-height:260px;object-fit:cover;border-radius:18px;margin-bottom:18px;box-shadow:0 14px 40px rgba(0,0,0,.45)">
   <div class="marca">AD ALVORADA · MANTENA</div>
   <h1 id="nome">Carregando…</h1>
   <div class="onde" id="onde"></div>
@@ -35,6 +36,14 @@
   </div>
   <div class="barra"><div id="barra-fill" style="width:0%"></div></div>
   <div class="pct" id="pct"></div>
+  <div id="rsvp" style="display:none;margin:30px auto 0;max-width:440px;background:rgba(255,255,255,.08);border:1px solid rgba(232,200,119,.45);border-radius:18px;padding:20px">
+    <div id="rsvp-ola" style="font-size:1.25rem;font-weight:800"></div>
+    <div id="rsvp-status" style="opacity:.9;margin:6px 0 14px"></div>
+    <label style="display:block;font-size:.9rem;opacity:.85;margin-bottom:6px">Quantas pessoas vão com você? (acompanhantes, além de você)</label>
+    <input id="rsvp-acomp" type="number" min="0" step="1" value="0" style="width:110px;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:1.1rem;text-align:center">
+    <button id="rsvp-btn" style="display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#e8c877,#c9a227);color:#241a4d;font-size:1.05rem;font-weight:800;cursor:pointer">✔ Confirmar minha presença</button>
+    <div id="rsvp-ok" style="display:none;margin-top:12px;color:#8be3b0;font-weight:700"></div>
+  </div>
   <footer>Assembleia de Deus Alvorada · Mantena/MG</footer>
 </div>
 <script>
@@ -42,12 +51,36 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzk44Mc7yQrLsYp_ALOR2lt
 const fmtR$ = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 let EV = null;
 async function carregar() {
-  const id = new URLSearchParams(location.search).get("e");
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get("e");
+  const tok = qs.get("g");
   try {
-    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "publico", eventoId: id ? Number(id) : null }) });
+    const r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "publico", eventoId: id ? Number(id) : null, guestToken: tok || "" }) });
     const j = await r.json();
     if (!j.ok) throw new Error(j.erro || "Erro");
     EV = j.evento;
+    if (j.cover) { const im = document.getElementById("capa"); im.src = j.cover; im.style.display = "block"; }
+    if (j.guest) {
+      const box = document.getElementById("rsvp");
+      box.style.display = "block";
+      document.getElementById("rsvp-ola").textContent = "Olá, " + j.guest.name + "! 🎉";
+      document.getElementById("rsvp-acomp").value = j.guest.guests || 0;
+      document.getElementById("rsvp-status").textContent = j.guest.status === "confirmado" ? "Sua presença já está confirmada. Se mudou algo, é só ajustar e confirmar de novo." : "Você ainda não confirmou. Toque no botão pra garantir seu lugar!";
+      document.getElementById("rsvp-btn").onclick = async () => {
+        const btn = document.getElementById("rsvp-btn");
+        btn.disabled = true; btn.textContent = "Confirmando…";
+        try {
+          const rr = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "confirmar-presenca", eventoId: id ? Number(id) : null, guestToken: tok, guests: Math.max(0, parseInt(document.getElementById("rsvp-acomp").value || "0", 10) || 0) }) });
+          const jj = await rr.json();
+          if (!jj.ok) throw new Error(jj.erro || "Erro");
+          document.getElementById("rsvp-ok").style.display = "block";
+          document.getElementById("rsvp-ok").textContent = "Presença confirmada! ✔ Te esperamos lá. 🙏";
+          document.getElementById("rsvp-status").textContent = "Tudo certo por aqui.";
+          btn.textContent = "✔ Confirmado";
+          if (jj.confirmados != null) document.getElementById("confirmados").textContent = jj.confirmados;
+        } catch (e) { btn.disabled = false; btn.textContent = "✔ Confirmar minha presença"; alert("Não deu pra confirmar agora. Tente de novo."); }
+      };
+    }
     document.title = EV.name + " — AD Alvorada";
     document.getElementById("nome").textContent = EV.name;
     const data = EV.date ? new Date(EV.date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" }) : "";

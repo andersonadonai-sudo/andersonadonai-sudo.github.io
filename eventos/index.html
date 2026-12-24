@@ -215,6 +215,37 @@
   .arq-item .nome{flex:1;font-weight:700}
   .somente-leitura .acoes,.somente-leitura #btn-novo-item,.somente-leitura #btn-nova-contrib,.somente-leitura .contrib .btn,.somente-leitura #btn-importar{display:none !important}
 </style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap');
+@media screen {
+  body{font-family:'Manrope',system-ui,sans-serif;background:linear-gradient(180deg,#f7f3e8 0%,#f3efe4 220px,#efe9da 100%)}
+  h1,h2,h3,.item .nome,.total .val{font-family:'Sora','Manrope',sans-serif}
+  ::selection{background:#e8c877;color:#241a4d}
+  ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#c9bfa5;border-radius:99px;border:2px solid #f3efe4}::-webkit-scrollbar-track{background:transparent}
+  .btn{border-radius:12px;font-weight:700;letter-spacing:.01em;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+  .btn:active{transform:scale(.97)}
+  .btn.verde{background:linear-gradient(135deg,#1f9d66,#157347);box-shadow:0 6px 16px rgba(21,115,71,.28)}
+  .btn.dourado{background:linear-gradient(135deg,#e8c877,#c9a227);color:#241a4d;box-shadow:0 6px 16px rgba(201,162,39,.35)}
+  .btn.fantasma{background:rgba(255,255,255,.75);backdrop-filter:blur(6px)}
+  @media (hover:hover){.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}}
+  input,select,textarea{border-radius:12px!important;transition:border-color .15s ease,box-shadow .15s ease}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#c9a227!important;box-shadow:0 0 0 4px rgba(201,162,39,.18)}
+  .total{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 8px 22px rgba(23,16,42,.08)}
+  .total.destaque{background:linear-gradient(135deg,#241a4d,#3a2470);color:#fff}
+  .total.destaque .rot{color:#e8c877}
+  .abas{position:sticky;top:8px;z-index:60;box-shadow:0 10px 26px rgba(23,16,42,.13);backdrop-filter:blur(8px);background:rgba(233,226,207,.9)}
+  .painel{animation:subir .3s ease both}
+  .form{animation:subir .3s ease both;border-radius:18px;box-shadow:0 18px 44px rgba(23,16,42,.20)}
+  @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .item{border-radius:16px}
+  .contrib{background:rgba(255,255,255,.85);border-radius:14px;box-shadow:0 4px 14px rgba(23,16,42,.06)}
+  .selo{border-radius:999px;font-weight:800}
+  .chip{transition:all .15s ease}
+  .carregando{animation:pulsar 1.2s ease-in-out infinite}
+  @keyframes pulsar{0%,100%{opacity:.45}50%{opacity:1}}
+  #capa-evento img{animation:subir .4s ease both}
+}
+</style>
 </head>
 <body>
 
@@ -249,6 +280,7 @@
   <h1>Sistema de Eventos</h1>
   <p class="menu" id="contagem" style="color:var(--dourado);font-weight:800;font-size:1rem;margin-bottom:6px"></p>
   <p class="menu" id="evento-onde" style="margin:0 0 6px;font-weight:600"></p>
+  <div id="capa-evento"></div>
   <p class="menu">Compras e contribuições de cada evento da igreja — com arquivo dos eventos passados pra consultar quando precisar.</p>
 </header>
 
@@ -278,6 +310,9 @@
     <button class="btn fantasma" id="btn-telao" type="button">🖥️ Telão</button>
     <button class="btn fantasma" id="btn-publica" type="button">🌐 Página pública</button>
     <button class="btn fantasma" id="btn-historico" type="button">🕘 Histórico</button>
+    <button class="btn fantasma" id="btn-capa" type="button">🖼️ Foto de capa</button>
+    <button class="btn fantasma" id="btn-ano" type="button">📅 Painel do ano</button>
+    <input type="file" id="file-capa" accept="image/*" hidden>
     <input type="file" id="file-comp" accept="image/*" hidden>
     <input type="file" id="file-nota" accept="image/*" hidden>
     <button class="btn fantasma" id="btn-backup" type="button">⬇ Backup</button>
@@ -334,8 +369,27 @@
     <p class="progresso" id="pres-progresso"></p>
     <button class="btn dourado pequeno" id="btn-novo-convidado" type="button">+ Novo convidado</button>
     <button class="btn fantasma pequeno" id="btn-imprimir-presenca" type="button">🖨️ Imprimir lista</button>
+    <button class="btn fantasma pequeno" id="btn-importar-convidados" type="button">📥 Importar nomes</button>
+    <div id="imp-convidados" hidden>
+      <div class="form">
+        <h3>Importar convidados</h3>
+        <p class="progresso">Um nome por linha. Pra acompanhantes, use ponto e vírgula: <b>Família Silva;3</b></p>
+        <textarea id="imp-conv-texto" rows="7" style="width:100%" placeholder="Família Silva;3&#10;João e Maria&#10;Tia Ana;1"></textarea>
+        <div class="botoes">
+          <button class="btn verde" id="imp-conv-fazer" type="button">Importar</button>
+          <button class="btn fantasma" id="imp-conv-cancelar" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
     <div id="form-convidado"></div>
     <div class="lista-contrib" id="lista-presenca" style="margin-top:10px"></div>
+  </section>
+
+  <section class="painel" id="painel-ano" hidden>
+    <h2>Painel do ano</h2>
+    <p class="progresso">Todos os eventos somados — pra prestação de contas anual da igreja.</p>
+    <div id="lista-ano"><div class="carregando">Carregando…</div></div>
+    <div class="botoes"><button class="btn fantasma" id="btn-fechar-ano" type="button">Fechar</button></div>
   </section>
 
   <section class="painel" id="painel-historico" hidden>
@@ -585,6 +639,8 @@ function desenhar() {
     const ondeEl = $("#evento-onde");
     if (ondeEl) ondeEl.textContent = [ev.time ? "🕗 " + ev.time : "", ev.place ? "📍 " + ev.place : ""].filter(Boolean).join(" · ");
   } else cel.textContent = "";
+  const capaEl = $("#capa-evento");
+  if (capaEl) capaEl.innerHTML = (ev && ev.cover) ? `<img src="${esc(ev.cover)}" alt="" style="width:100%;max-height:230px;object-fit:cover;border-radius:16px;margin:4px 0 10px;box-shadow:0 10px 30px rgba(23,16,42,.25)">` : "";
   const itens = ESTADO.items || [];
   const t = totais(itens);
   const cs = ESTADO.contributions || [];
@@ -838,16 +894,20 @@ function desenharPresenca() {
   const gs = ESTADO.guests || [];
   const conf = gs.filter(g => g.status === "confirmado");
   const pessoas = conf.reduce((a, g) => a + 1 + (g.guests || 0), 0);
+  const entraram = gs.filter(g => g.checkedIn).reduce((a, g) => a + 1 + (g.guests || 0), 0);
   $("#pres-totais").innerHTML = [
-    ["Confirmados", conf.length, "destaque"], ["Total de pessoas", pessoas, ""], ["A confirmar", gs.length - conf.length, ""]
+    ["Confirmados", conf.length, "destaque"], ["Total de pessoas", pessoas, ""], ["A confirmar", gs.length - conf.length, ""], ["Já entraram", entraram, ""]
   ].map(x => `<div class="total ${x[2]}"><div class="rotulo">${x[0]}</div><div class="valor">${x[1]}</div></div>`).join("");
   $("#pres-progresso").textContent = gs.length ? `${conf.length} de ${gs.length} convidados confirmaram · a cozinha se prepara pra ${pessoas} ${pessoas === 1 ? "pessoa" : "pessoas"}` : "";
   const ordenados = gs.slice().sort((a, b) => semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR"));
   $("#lista-presenca").innerHTML = ordenados.map(g => `
     <div class="contrib">
       <div class="quem">${esc(g.name)}${g.guests ? ` <small style="color:var(--suave)">+${g.guests} acomp.</small>` : ""}</div>
-      <span class="selo ${g.status === "confirmado" ? "pago" : "pendente"}">${g.status === "confirmado" ? "Confirmado" : "A confirmar"}</span>
+      <span class="selo ${g.checkedIn ? "pago" : g.status === "confirmado" ? "pago" : "pendente"}">${g.checkedIn ? "Na festa ✔" : g.status === "confirmado" ? "Confirmado" : "A confirmar"}</span>
       ${g.status !== "confirmado" ? `<button class="btn verde pequeno" data-gacao="confirmar" data-id="${g.id}">✓ Confirmou</button>` : `<button class="btn fantasma pequeno" data-gacao="desconfirmar" data-id="${g.id}">Desfazer</button>`}
+      ${g.status === "confirmado" && !g.checkedIn ? `<button class="btn verde pequeno" data-gacao="checkin" data-id="${g.id}">🚪 Chegou</button>` : ""}
+      ${g.checkedIn ? `<button class="btn fantasma pequeno" data-gacao="descheckin" data-id="${g.id}">Desfazer chegada</button>` : ""}
+      <button class="btn fantasma pequeno" data-gacao="convite" data-id="${g.id}">🔗 Convite</button>
       <button class="btn fantasma pequeno" data-gacao="editar" data-id="${g.id}">Editar</button>
       <button class="btn perigo pequeno" data-gacao="excluir" data-id="${g.id}">Excluir</button>
     </div>`).join("") || `<div class="vazio">Nenhum convidado ainda. Toque em “+ Novo convidado” pra começar a lista.</div>`;
@@ -1007,6 +1067,7 @@ function desenharTelao() {
   const conf = (ESTADO.guests || []).filter(g => g.status === "confirmado");
   const pessoas = conf.reduce((a, g) => a + 1 + (g.guests || 0), 0);
   const pago = (ESTADO.contributions || []).filter(c => c.status === "pago").reduce((a, c) => a + (c.amountCents || 0), 0);
+  const entraramT = (ESTADO.guests || []).filter(g => g.checkedIn).reduce((a, g) => a + 1 + (g.guests || 0), 0);
   const meta = (ESTADO.config && ESTADO.config.metaCents) || 0;
   const pct = meta > 0 ? Math.min(100, Math.round(pago / meta * 100)) : 0;
   $("#telao").innerHTML = `
@@ -1016,6 +1077,7 @@ function desenharTelao() {
     <div style="font-size:clamp(3rem,11vw,8rem);font-weight:900;color:#e8c877;line-height:1.05;margin:18px 0 6px">${contagem}</div>
     <div style="display:flex;gap:38px;flex-wrap:wrap;justify-content:center;font-size:clamp(1rem,2.6vw,1.5rem)">
       <span>✅ <b>${pessoas}</b> pessoas confirmadas</span>
+      ${entraramT ? `<span>🚪 <b>${entraramT}</b> já entraram</span>` : ""}
       <span>💰 <b>${fmtR$(pago)}</b> arrecadados${meta ? ` de ${fmtR$(meta)}` : ""}</span>
     </div>
     ${meta ? `<div style="width:min(640px,84vw);height:16px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:20px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#e8c877;border-radius:99px"></div></div><div style="margin-top:8px;opacity:.85">${pct}% da meta</div>` : ""}
@@ -1050,6 +1112,79 @@ function imprimirPresenca() {
   setTimeout(() => window.print(), 80);
 }
 $("#btn-imprimir-presenca").addEventListener("click", imprimirPresenca);
+async function linkConvite(g) {
+  try {
+    if (!g.token) {
+      ESTADO = await api("convidado-salvar", { guest: { id: g.id, eventoId: ESTADO.eventoAtual.id, name: g.name, status: g.status, guests: g.guests || 0 } });
+      g = (ESTADO.guests || []).find(x => x.id === g.id) || g;
+      desenhar();
+    }
+    if (!g.token) { mostrarErro("Não consegui gerar o link do convite agora."); return; }
+    const ev = ESTADO.eventoAtual;
+    const url = "https://casaencantada.app.br/eventos/publico.html?e=" + ev.id + "&g=" + g.token;
+    const txt = `Olá, ${g.name}! 🎉 Você é nosso convidado pro *${ev.name}* da AD Alvorada${ev.date ? " (" + new Date(ev.date + "T12:00:00").toLocaleDateString("pt-BR") + ")" : ""}. Confirme sua presença por aqui: ${url}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  } catch (e) { mostrarErro(e.message); }
+}
+$("#btn-importar-convidados").addEventListener("click", () => { $("#imp-convidados").hidden = false; });
+$("#imp-conv-cancelar").addEventListener("click", () => { $("#imp-convidados").hidden = true; });
+$("#imp-conv-fazer").addEventListener("click", async e => {
+  const linhas = $("#imp-conv-texto").value.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  if (!linhas.length) { mostrarErro("Cole pelo menos um nome."); return; }
+  e.target.disabled = true;
+  try {
+    for (const linha of linhas) {
+      const partes = linha.split(";");
+      const nome = (partes[0] || "").trim();
+      if (!nome) continue;
+      const acomp = Math.max(0, parseInt((partes[1] || "0").replace(/\D/g, ""), 10) || 0);
+      ESTADO = await api("convidado-salvar", { guest: { id: null, eventoId: ESTADO.eventoAtual.id, name: nome, status: "pendente", guests: acomp } });
+    }
+    $("#imp-conv-texto").value = ""; $("#imp-convidados").hidden = true; desenhar();
+  } catch (err) { mostrarErro(err.message); }
+  e.target.disabled = false;
+});
+let CAPA_PENDENTE = false;
+$("#btn-capa").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) { CAPA_PENDENTE = true; $("#file-capa").click(); } });
+$("#file-capa").addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!f || !CAPA_PENDENTE || !ESTADO || !ESTADO.eventoAtual) return;
+  CAPA_PENDENTE = false;
+  if (f.size > 8 * 1024 * 1024) { mostrarErro("A foto é muito grande (máx. 8 MB)."); return; }
+  const dadosUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  try {
+    ESTADO = await api("capa-salvar", { eventoId: ESTADO.eventoAtual.id, nome: f.name, mime: f.type || "image/jpeg", dados: String(dadosUrl).split(",")[1] });
+    desenhar();
+  } catch (e) { mostrarErro(e.message); }
+});
+$("#btn-ano").addEventListener("click", async () => {
+  if (!ESTADO) return;
+  $("#painel-ano").hidden = false; window.scrollTo(0, 0);
+  const cx = $("#lista-ano");
+  cx.innerHTML = `<div class="carregando">Somando todos os eventos…</div>`;
+  try {
+    const anos = {};
+    let totArrec = 0, totGasto = 0;
+    for (const e of (ESTADO.eventos || [])) {
+      const st = await api("estado", { eventoId: e.id });
+      const pago = (st.contributions || []).filter(c => c.status === "pago").reduce((a, c) => a + (c.amountCents || 0), 0);
+      const gasto = (st.items || []).reduce((a, i) => a + (i.status === "comprado" ? gastoItem(i) : 0), 0);
+      const ano = e.date ? e.date.slice(0, 4) : "Sem data";
+      if (!anos[ano]) anos[ano] = [];
+      anos[ano].push({ nome: e.name, data: e.date, pago, gasto, saldo: pago - gasto, arquivado: e.archived });
+      totArrec += pago; totGasto += gasto;
+    }
+    let html = `<div class="contrib-totais"><span>Total arrecadado: <b>${fmtR$(totArrec)}</b></span><span>Total gasto: <b>${fmtR$(totGasto)}</b></span><span>Saldo geral: <b>${fmtR$(totArrec - totGasto)}</b></span></div>`;
+    Object.keys(anos).sort().reverse().forEach(ano => {
+      const a = anos[ano].reduce((x, r) => x + r.pago, 0), g2 = anos[ano].reduce((x, r) => x + r.gasto, 0);
+      html += `<h3 style="margin:16px 0 6px">${ano} — arrecadado ${fmtR$(a)} · gasto ${fmtR$(g2)} · saldo ${fmtR$(a - g2)}</h3>`;
+      html += anos[ano].map(r => `<div class="arq-item"><span class="nome">${esc(r.nome)}${r.arquivado ? " (arquivado)" : ""}</span><span>${r.data ? r.data.split("-").reverse().join("/") : ""}</span><span>Arrecadado: <b>${fmtR$(r.pago)}</b></span><span>Gasto: <b>${fmtR$(r.gasto)}</b></span><span>Saldo: <b>${fmtR$(r.saldo)}</b></span></div>`).join("");
+    });
+    cx.innerHTML = html;
+  } catch (e) { cx.innerHTML = `<div class="vazio">Não deu pra somar agora: ${esc(e.message)}</div>`; }
+});
+$("#btn-fechar-ano").addEventListener("click", () => { $("#painel-ano").hidden = true; });
 function desenharHistorico() {
   const cx = $("#lista-historico"); if (!cx) return;
   const hs = (ESTADO && ESTADO.history) || [];
@@ -1242,6 +1377,11 @@ document.addEventListener("click", async ev => {
           try { ESTADO = await api("convidado-excluir", { id: g.id }); desenhar(); } catch (e) { mostrarErro(e.message); }
         }
       }
+      if (bG.dataset.gacao === "checkin" || bG.dataset.gacao === "descheckin") {
+        try { ESTADO = await api("checkin", { guestId: g.id, chegou: bG.dataset.gacao === "checkin" }); desenhar(); }
+        catch (e) { mostrarErro(e.message); }
+      }
+      if (bG.dataset.gacao === "convite") { linkConvite(g); }
       if (bG.dataset.gacao === "confirmar" || bG.dataset.gacao === "desconfirmar") {
         try { ESTADO = await api("convidado-salvar", { guest: { id: g.id, eventoId: ESTADO.eventoAtual.id, name: g.name, status: bG.dataset.gacao === "confirmar" ? "confirmado" : "pendente", guests: g.guests || 0 } }); desenhar(); }
         catch (e) { mostrarErro(e.message); }
