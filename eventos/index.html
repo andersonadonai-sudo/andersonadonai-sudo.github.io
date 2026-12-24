@@ -89,7 +89,7 @@
   .linha-imprimir{display:flex;justify-content:flex-end;margin-top:12px}
   #relatorio-cab{display:none}
   @media print{
-    .abas,.ferramentas,.acoes,.btn,#form-item,#form-contrib,#busca-nome,#caixa-erro,#aviso-ligacao,footer,.linha-imprimir,#chips-contrib,.barra-evento,#painel-importar,#painel-arquivo,#painel-modelos,#painel-usuarios,#aviso-arquivado,#form-evento{display:none !important}
+    .abas,.ferramentas,.acoes,.btn,#form-item,#form-contrib,#busca-nome,#caixa-erro,#aviso-ligacao,footer,.linha-imprimir,#chips-contrib,.barra-evento,#painel-importar,#painel-arquivo,#painel-modelos,#painel-usuarios,#painel-cobranca,#painel-imprimir,#aviso-arquivado,#form-evento{display:none !important}
     #visao-compras,#contribuicoes{display:block !important}
     #relatorio-cab{display:block;margin-bottom:10px}
     #relatorio-cab h2{margin:0 0 2px}
@@ -272,6 +272,7 @@
   <div class="linha-imprimir" style="gap:8px;flex-wrap:wrap">
     <button class="btn verde" id="btn-resumo" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg> Resumo p/ WhatsApp</button>
     <button class="btn fantasma" id="btn-imprimir" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><path d="M3 9h18a0 0 0 0 1 0 0v7a2 2 0 0 1-2 2h-1"/><path d="M3 16a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2"/><path d="M6 14h12v7H6z" transform="translate(0,-0)"/></svg> Imprimir relatório</button>
+    <button class="btn fantasma" id="btn-backup" type="button">⬇ Backup</button>
   </div>
 
   <nav class="abas" aria-label="Abas do painel">
@@ -303,6 +304,7 @@
     <div class="barra"><i id="contrib-barra" style="width:0%"></i></div>
     <p class="progresso" id="contrib-progresso"></p>
     <button class="btn dourado pequeno" id="btn-nova-contrib" type="button">+ Nova contribuição</button>
+    <button class="btn fantasma pequeno" id="btn-cobrar" type="button">Cobrar pendentes</button>
     <div class="chips" id="chips-contrib" style="margin-top:10px">
       <button class="chip ativo" data-csit="todas">Todas</button>
       <button class="chip" data-csit="pago">Pagos</button>
@@ -377,6 +379,11 @@
     <p class="dica">A lista de compras sai pronta pra levar à loja. A de contribuições pode sair separada: só quem pagou ou quem ainda não pagou.</p>
   </section>
   <div id="area-impressao" hidden></div>
+  <section class="painel" id="painel-cobranca" hidden aria-label="Cobrar pendentes">
+    <div class="painel-topo"><h2>Cobrar pendentes</h2><button class="btn fantasma" id="cob-fechar" type="button">Fechar</button></div>
+    <p class="dica">Toque em <strong>WhatsApp</strong> ao lado do nome: abre a conversa com a mensagem de lembrete já pronta, é só escolher o contato e enviar.</p>
+    <div id="cob-lista"></div>
+  </section>
   <section class="painel" id="painel-usuarios" hidden>
     <h2>👥 Usuários do sistema</h2>
     <p class="ajuda">Cada líder que for usar o sistema entra com o próprio login. A senha fica guardada protegida — pra trocar, edite o usuário e defina uma nova.</p>
@@ -641,6 +648,7 @@ function desenharContrib() {
       <div class="valor">${c.amountCents != null ? fmtR$(c.amountCents) : "—"}</div>
       <span class="selo ${esc(c.status)}">${c.status === "pago" ? "Pago" : c.status === "confirmado" ? "Confirmado" : "Pendente"}</span>
       ${c.status !== "pago" ? `<button class="btn verde pequeno" data-cacao="pago-rapido" data-id="${c.id}">✓ Pago</button>` : ""}
+      ${c.status === "pago" ? `<button class="btn fantasma pequeno" data-cacao="recibo" data-id="${c.id}">Recibo</button>` : ""}
       <button class="btn fantasma pequeno" data-cacao="editar" data-id="${c.id}">Editar</button>
       <button class="btn perigo pequeno" data-cacao="excluir" data-id="${c.id}">Excluir</button>
     </div>`).join("") || `<div class="vazio">Nenhum nome com esse filtro.</div>`;
@@ -928,6 +936,7 @@ document.addEventListener("click", async ev => {
     const c = ESTADO.contributions.find(x => x.id === id);
     if (!c) return;
     if (b.dataset.cacao === "editar") formContrib(c);
+    if (b.dataset.cacao === "recibo") gerarRecibo(c);
     if (b.dataset.cacao === "pago-rapido") {
       if (c.amountCents == null) { formContrib(c); return; }
       try { ESTADO = await api("contribuicao-salvar", { contribution: { id: c.id, eventoId: ESTADO.eventoAtual.id, name: c.name, amountCents: c.amountCents, status: "pago", sortOrder: c.sortOrder } }); desenhar(); }
@@ -965,6 +974,51 @@ document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click
   $("#contribuicoes").hidden = qual !== "contrib";
   document.querySelectorAll(".abas button").forEach(x => x.classList.toggle("ativa", x === b));
 }));
+
+/* ---------------- Recibo, cobranca e backup ---------------- */
+function gerarRecibo(c) {
+  const ev = ESTADO.eventoAtual;
+  const hoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  const area = $("#area-impressao");
+  area.innerHTML = `<div style="border:2px solid #241a4d;border-radius:14px;padding:28px 26px;max-width:640px;margin:0 auto">
+    <div class="logo-img" style="height:90px" role="img" aria-label="AD Alvorada"></div>
+    <h2 style="text-align:center;margin:6px 0 2px">RECIBO DE CONTRIBUIÇÃO</h2>
+    <p style="text-align:center;margin:0 0 18px">Assembleia de Deus Alvorada · Mantena/MG</p>
+    <p style="font-size:1.05rem;line-height:1.6">Recebemos de <strong>${esc(c.name)}</strong> a importância de <strong>${fmtR$(c.amountCents)}</strong>, referente à sua contribuição para o evento <strong>${esc(ev.name)}</strong>.</p>
+    <p style="text-align:right;margin-top:22px">Mantena/MG, ${hoje}</p>
+    <p style="text-align:center;margin-top:44px">_______________________________<br>AD Alvorada · Tesouraria</p>
+    <p style="text-align:center;color:#555;font-size:.8rem;margin-top:18px">"Cada um contribua segundo propôs no seu coração." — 2 Coríntios 9:7</p>
+  </div>`;
+  area.hidden = false;
+  document.body.classList.add("imprimindo");
+  setTimeout(() => window.print(), 80);
+}
+function msgCobranca(c) {
+  const ev = ESTADO.eventoAtual;
+  const valor = c.amountCents != null ? ` no valor de ${fmtR$(c.amountCents)}` : "";
+  return `Olá, ${c.name}! A paz do Senhor 🙏\nPassando com carinho pra lembrar da sua contribuição para o ${ev.name}${valor}.\nSe você já contribuiu, desconsidere esta mensagem — e muito obrigado! Se ainda não, sua ajuda faz muita diferença pra gente fechar tudo certinho.\nDeus abençoe! — AD Alvorada`;
+}
+function abrirCobranca() {
+  const pend = (ESTADO.contributions || []).filter(c => c.status !== "pago");
+  $("#cob-lista").innerHTML = pend.length ? pend.map(c => `
+    <div class="arq-item"><span class="nome">${esc(c.name)}</span>
+    <span>${c.amountCents != null ? fmtR$(c.amountCents) : "sem valor"} · ${c.status === "confirmado" ? "Confirmado" : "Pendente"}</span>
+    <a class="btn verde pequeno" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msgCobranca(c))}">WhatsApp</a></div>`).join("")
+    : `<div class="vazio">Ninguém pendente. Todo mundo pagou!</div>`;
+  $("#painel-cobranca").hidden = false;
+}
+$("#btn-cobrar").addEventListener("click", abrirCobranca);
+$("#cob-fechar").addEventListener("click", () => { $("#painel-cobranca").hidden = true; });
+$("#btn-backup").addEventListener("click", () => {
+  if (!ESTADO || !ESTADO.eventoAtual) return;
+  const dados = { sistema: "Sistema de Eventos AD Alvorada", exportadoEm: new Date().toISOString(), evento: ESTADO.eventoAtual, itens: ESTADO.items || [], contribuicoes: ESTADO.contributions || [] };
+  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backup-" + (ESTADO.eventoAtual.name || "evento").replace(/\s+/g, "-").toLowerCase() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
 
 /* ---------------- Imprimir e resumo ---------------- */
 $("#btn-imprimir").addEventListener("click", () => { $("#painel-imprimir").hidden = false; window.scrollTo(0, 0); });
