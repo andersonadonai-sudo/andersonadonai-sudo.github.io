@@ -295,6 +295,7 @@
     <button class="btn fantasma pequeno" id="btn-usuarios" type="button" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M21 20c0-2.6-1.6-4.3-4-4.9"/></svg> Usuários</button>
     <span class="quem" id="quem"></span>
     <button class="btn fantasma pequeno" id="btn-sair" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Sair</button>
+    <button class="btn fantasma pequeno" id="btn-senha" type="button">🔑 Trocar minha senha</button>
   </div>
   <div id="aviso-arquivado" class="aviso" hidden>Este evento está <b>arquivado</b> — só leitura. Pra mexer nele de novo, toque em "Editar evento" e reabra.</div>
   <div id="form-evento"></div>
@@ -383,6 +384,21 @@
     </div>
     <div id="form-convidado"></div>
     <div class="lista-contrib" id="lista-presenca" style="margin-top:10px"></div>
+  </section>
+
+  <section class="painel" id="painel-senha" hidden>
+    <h2>Trocar minha senha</h2>
+    <div class="form">
+      <div class="linha tripla">
+        <div><label>Senha atual</label><input id="fs-atual" type="password" autocomplete="current-password"></div>
+        <div><label>Nova senha</label><input id="fs-nova" type="password" autocomplete="new-password"></div>
+        <div><label>Repita a nova senha</label><input id="fs-confirma" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="botoes">
+        <button class="btn verde" id="fs-salvar" type="button">Trocar senha</button>
+        <button class="btn fantasma" id="fs-cancelar" type="button">Cancelar</button>
+      </div>
+    </div>
   </section>
 
   <section class="painel" id="painel-ano" hidden>
@@ -853,6 +869,7 @@ function desenharArquivo() {
       ${RESUMOS[e.id] ? `<span>Arrecadado: <b>${fmtR$(RESUMOS[e.id].arrecadado)}</b></span><span>Gasto: <b>${fmtR$(RESUMOS[e.id].gasto)}</b></span><span class="selo ${RESUMOS[e.id].saldo > 0 ? "comprado" : RESUMOS[e.id].saldo < 0 ? "falta" : "pendente"}">${RESUMOS[e.id].saldo > 0 ? "Fechou no azul +" : RESUMOS[e.id].saldo < 0 ? "Faltou " : "Zerado"}${RESUMOS[e.id].saldo !== 0 ? fmtR$(Math.abs(RESUMOS[e.id].saldo)) : ""}</span>` : `<span style="color:var(--suave)">calculando o resultado…</span>`}
       <button class="btn fantasma pequeno" data-arq="${e.id}">Abrir</button>
       <button class="btn fantasma pequeno" data-dup="${e.id}">Duplicar</button>
+      ${e.archived ? `<button class="btn perigo pequeno" data-exev="${e.id}">Excluir</button>` : ""}
     </div>`).join("") : `<div class="vazio">${todos.length ? "Nenhum evento com essa pesquisa." : "Nenhum evento arquivado ainda."}</div>`;
 }
 
@@ -1185,6 +1202,21 @@ $("#btn-ano").addEventListener("click", async () => {
   } catch (e) { cx.innerHTML = `<div class="vazio">Não deu pra somar agora: ${esc(e.message)}</div>`; }
 });
 $("#btn-fechar-ano").addEventListener("click", () => { $("#painel-ano").hidden = true; });
+$("#btn-senha").addEventListener("click", () => { $("#painel-senha").hidden = false; window.scrollTo(0, 0); });
+$("#fs-cancelar").addEventListener("click", () => { $("#painel-senha").hidden = true; });
+$("#fs-salvar").addEventListener("click", async e => {
+  const atual = $("#fs-atual").value, nova = $("#fs-nova").value, conf = $("#fs-confirma").value;
+  if (!atual || !nova) { mostrarErro("Preencha a senha atual e a nova."); return; }
+  if (nova !== conf) { mostrarErro("A nova senha e a repetição não batem."); return; }
+  e.target.disabled = true;
+  try {
+    await api("usuario-senha", { senhaAtual: atual, senhaNova: nova });
+    $("#fs-atual").value = ""; $("#fs-nova").value = ""; $("#fs-confirma").value = "";
+    $("#painel-senha").hidden = true;
+    alert("Senha trocada! Na próxima vez que entrar, use a nova.");
+  } catch (err) { mostrarErro(err.message); }
+  e.target.disabled = false;
+});
 function desenharHistorico() {
   const cx = $("#lista-historico"); if (!cx) return;
   const hs = (ESTADO && ESTADO.history) || [];
@@ -1332,6 +1364,10 @@ function formEvento(ev) {
           const fonte = await api("estado", { eventoId: fonteId });
           const itens = (fonte.items || []).map(i => ({ section: i.section, name: i.name, qty: i.qty, unit: i.unit, estimatedCents: i.estimatedCents, note: i.note }));
           if (itens.length) ESTADO = await api("importar-itens", { eventoId: ESTADO.eventoAtual.id, itens });
+          const convidadosFonte = fonte.guests || [];
+          for (const g of convidadosFonte) {
+            ESTADO = await api("convidado-salvar", { guest: { id: null, eventoId: ESTADO.eventoAtual.id, name: g.name, status: "pendente", guests: g.guests || 0 } });
+          }
         } catch (e2) { mostrarErro("O evento foi criado, mas os itens não foram copiados: " + e2.message); }
       }
       fecharFormEvento(); desenhar();
@@ -1360,6 +1396,15 @@ document.addEventListener("click", async ev => {
   if (bArq) { $("#painel-arquivo").hidden = true; await carregar(Number(bArq.dataset.arq)); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const bDup = ev.target.closest("[data-dup]");
   if (bDup) { duplicarEvento(Number(bDup.dataset.dup)); return; }
+  const bExEv = ev.target.closest("[data-exev]");
+  if (bExEv) {
+    const alvoEv = (ESTADO.eventos || []).find(x => x.id === Number(bExEv.dataset.exev));
+    if (alvoEv && confirm(`Excluir DE VEZ o evento “${alvoEv.name}”? Itens, contribuições e convidados dele são apagados pra sempre. Não tem volta.`)) {
+      try { ESTADO = await api("evento-excluir", { id: alvoEv.id }); desenhar(); }
+      catch (e) { mostrarErro(e.message); }
+    }
+    return;
+  }
   const bMeta = ev.target.closest("[data-smeta]");
   if (bMeta && ESTADO && ESTADO.eventoAtual) {
     const inp = document.querySelector('.sec-meta[data-secao="' + bMeta.dataset.smeta + '"]');
