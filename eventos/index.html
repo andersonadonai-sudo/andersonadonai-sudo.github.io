@@ -403,6 +403,7 @@ let FILTRO = { busca: "", sit: "todas", secao: "" };
 let FILTRO_NOME = "";
 let FILTRO_CSIT = "todas";
 let FORM_ABERTO = false;
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 const fmtR$ = v => (v == null || isNaN(v)) ? "—" : (v / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtQtd = q => (q == null) ? "" : String(q).replace(".", ",");
@@ -505,6 +506,7 @@ async function entrarCom(resposta) {
   window.scrollTo(0, 0);
   $("#tela-app").hidden = false;
   await carregar(null);
+  window.scrollTo(0, 0);
 }
 $("#btn-entrar").addEventListener("click", async () => {
   erroLogin("");
@@ -1205,8 +1207,8 @@ $("#btn-novo-usuario").addEventListener("click", () => formUsuario(null));
     try {
       ESTADO = await api("estado", { eventoId: null });
       $("#tela-app").hidden = false;
-      window.scrollTo(0, 0);
       desenhar();
+      window.scrollTo(0, 0);
       return;
     } catch (e) { SESSAO = null; }
   }
