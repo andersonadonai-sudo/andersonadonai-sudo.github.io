@@ -147,7 +147,7 @@
   @media (min-width:1024px){
     .grade{grid-template-columns:repeat(3,1fr)}
     .lista-contrib{grid-template-columns:repeat(3,1fr)}
-    .totais{grid-template-columns:repeat(5,1fr)}
+    .totais{grid-template-columns:repeat(6,1fr)}
   }
 </style>
 </head>
@@ -333,12 +333,16 @@ function desenhar() {
   const itens = ESTADO.items || [];
   const t = totais(itens);
 
+  const csCx = ESTADO.contributions || [];
+  const recebidoCx = csCx.filter(c => c.status === "pago").reduce((sm, c) => sm + (c.amountCents || 0), 0);
+  const caixa = recebidoCx - t.gasto;
   $("#totais").innerHTML = [
     ["Estimado", fmtR$(t.estimado), ""],
     ["Projeção", fmtR$(t.projecao), ""],
     ["Economia", fmtR$(t.economia), t.economia > 0 ? "bom" : ""],
     ["Já gasto / garantido", fmtR$(t.gasto), ""],
-    ["Falta comprar", fmtR$(t.falta), "destaque"]
+    ["Falta comprar", fmtR$(t.falta), ""],
+    ["Em caixa", fmtR$(caixa), "destaque"]
   ].map(x => `<div class="total ${x[2]}"><div class="rot">${x[0]}</div><div class="val">${x[1]}</div></div>`).join("");
   $("#progresso").innerHTML = `<b>${t.resolvidos} de ${itens.length} itens resolvidos</b> · ${t.pendentes} pendentes`;
 
