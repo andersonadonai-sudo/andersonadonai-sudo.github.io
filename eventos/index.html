@@ -333,6 +333,7 @@
     <div class="contrib-totais" id="pres-totais"></div>
     <p class="progresso" id="pres-progresso"></p>
     <button class="btn dourado pequeno" id="btn-novo-convidado" type="button">+ Novo convidado</button>
+    <button class="btn fantasma pequeno" id="btn-imprimir-presenca" type="button">🖨️ Imprimir lista</button>
     <div id="form-convidado"></div>
     <div class="lista-contrib" id="lista-presenca" style="margin-top:10px"></div>
   </section>
@@ -917,6 +918,7 @@ function gerarPrestacao() {
   }).join("");
   const linhasPagas = pagos.slice().sort((a, b) => semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR"))
     .map(c => `<tr><td>${esc(c.name)}</td><td style="text-align:right">${fmtR$(c.amountCents || 0)}</td></tr>`).join("");
+  const pessoasConf = (ESTADO.guests || []).filter(g => g.status === "confirmado").reduce((a, g) => a + 1 + (g.guests || 0), 0);
   const area = $("#area-impressao");
   area.innerHTML = `<div style="max-width:720px;margin:0 auto;font-size:.95rem;line-height:1.5">
     <div class="logo-img" style="height:90px" role="img" aria-label="AD Alvorada"></div>
@@ -927,6 +929,7 @@ function gerarPrestacao() {
       <tr><td>Meta de arrecadação</td><td style="text-align:right"><strong>${fmtR$(cfg.metaCents || 0)}</strong></td></tr>
       <tr><td>Arrecadado (pago, ${pagos.length} pessoas)</td><td style="text-align:right"><strong>${fmtR$(arrecadado)}</strong></td></tr>
       <tr><td>Confirmado a receber</td><td style="text-align:right">${fmtR$(confirmado)}</td></tr>
+      <tr><td>Pessoas confirmadas (com acompanhantes)</td><td style="text-align:right"><strong>${pessoasConf}</strong></td></tr>
       <tr><td>Total gasto</td><td style="text-align:right"><strong>${fmtR$(gasto)}</strong></td></tr>
       <tr><td>Saldo (arrecadado − gasto)</td><td style="text-align:right"><strong>${fmtR$(saldo)}</strong></td></tr>
       <tr><td>Resultado</td><td style="text-align:right"><strong>${saldo > 0 ? "Fechou no azul ✔" : saldo < 0 ? "Faltou cobrir ✖" : "Zerado"}</strong></td></tr>
@@ -1024,6 +1027,29 @@ $("#btn-telao").addEventListener("click", () => { if (!ESTADO || !ESTADO.eventoA
 $("#btn-publica").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) window.open("https://casaencantada.app.br/eventos/publico.html?e=" + ESTADO.eventoAtual.id, "_blank"); });
 $("#btn-historico").addEventListener("click", () => { $("#painel-historico").hidden = false; desenharHistorico(); window.scrollTo(0, 0); });
 $("#btn-fechar-historico").addEventListener("click", () => { $("#painel-historico").hidden = true; });
+function imprimirPresenca() {
+  const ev = ESTADO.eventoAtual; if (!ev) return;
+  const gs = (ESTADO.guests || []).slice().sort((a, b) => (a.status === b.status ? semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR") : a.status === "confirmado" ? -1 : 1));
+  const conf = gs.filter(g => g.status === "confirmado");
+  const pessoas = conf.reduce((a, g) => a + 1 + (g.guests || 0), 0);
+  const linhas = gs.map(g => `<tr><td>${esc(g.name)}</td><td style="text-align:center">${g.guests || 0}</td><td style="text-align:center">${g.status === "confirmado" ? "✔ Confirmado" : "A confirmar"}</td><td style="width:180px"></td></tr>`).join("");
+  const area = $("#area-impressao");
+  area.innerHTML = `<div style="max-width:720px;margin:0 auto;font-size:.95rem;line-height:1.5">
+    <div class="logo-img" style="height:90px" role="img" aria-label="AD Alvorada"></div>
+    <h2 style="text-align:center;margin:6px 0 2px">LISTA DE PRESENÇA</h2>
+    <p style="text-align:center;margin:0 0 4px">Assembleia de Deus Alvorada · Mantena/MG</p>
+    <p style="text-align:center;margin:0 0 16px"><strong>${esc(ev.name)}</strong>${ev.date ? " · " + new Date(ev.date + "T12:00:00").toLocaleDateString("pt-BR") : ""}${(ev.time || ev.place) ? "<br>" + esc([ev.time, ev.place].filter(Boolean).join(" · ")) : ""}</p>
+    <p><strong>${conf.length} convidados confirmados · ${pessoas} pessoas no total</strong> (com acompanhantes)</p>
+    <table style="width:100%;border-collapse:collapse" border="1" cellspacing="0" cellpadding="6">
+      <tr><th style="text-align:left">Nome</th><th>Acompanhantes</th><th>Situação</th><th>Assinatura / chegada</th></tr>
+      ${linhas || '<tr><td colspan="4">Nenhum convidado na lista.</td></tr>'}
+    </table>
+  </div>`;
+  area.hidden = false;
+  document.body.classList.add("imprimindo");
+  setTimeout(() => window.print(), 80);
+}
+$("#btn-imprimir-presenca").addEventListener("click", imprimirPresenca);
 function desenharHistorico() {
   const cx = $("#lista-historico"); if (!cx) return;
   const hs = (ESTADO && ESTADO.history) || [];
