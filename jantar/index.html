@@ -466,6 +466,9 @@ function formItem(item) {
           estimatedCents: parseReais($("#fi-estimado").value),
           note: $("#fi-obs").value.trim(),
           status: novo ? "falta" : item.status,
+          purchaseCents: novo ? null : item.purchaseCents,
+          guaranteedQty: novo ? null : item.guaranteedQty,
+          paidTotalCents: novo ? null : item.paidTotalCents,
           sortOrder: novo ? null : item.sortOrder
         }
       });
