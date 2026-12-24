@@ -96,6 +96,8 @@
     #relatorio-cab p{margin:0;color:#444}
     body{background:#fff}
     body::after{display:none}
+    body.imprimindo #tela-app,body.imprimindo #tela-login{display:none !important}
+    body.imprimindo #area-impressao{display:block !important}
     .item,.painel-contrib{box-shadow:none;break-inside:avoid}
     .painel-contrib{margin-top:18px}
     .grade{grid-template-columns:repeat(2,1fr)}
@@ -170,6 +172,17 @@
   .form{position:fixed;inset:0;z-index:70;overflow-y:auto;background:#fffdf6;border:none;border-radius:0;margin:0;padding:22px 16px 48px}
   .form>*{max-width:860px;margin-left:auto;margin-right:auto}
   .form:empty{display:none !important}
+  #painel-imprimir label{display:block;font-size:.8rem;font-weight:700;color:var(--suave);margin:12px 0 3px}
+  #painel-imprimir select{width:100%;padding:10px 11px;border:1px solid var(--borda);border-radius:10px;background:#fff;font:inherit}
+  #painel-imprimir .imp-op{display:flex;gap:8px;align-items:center;font-size:.92rem;font-weight:600;color:var(--texto);margin:14px 0 0}
+  #painel-imprimir .imp-op input{width:18px;height:18px}
+  #area-impressao{color:#000;font-size:.9rem}
+  #area-impressao h2{margin:0 0 2px}
+  #area-impressao h3{margin:18px 0 6px}
+  #area-impressao p{margin:2px 0 8px}
+  #area-impressao table{width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:6px}
+  #area-impressao th,#area-impressao td{border:1px solid #bbb;padding:4px 7px;text-align:left}
+  #area-impressao .num{text-align:right;white-space:nowrap}
   /* nada vaza pra fora da tela */
   html,body{overflow-x:hidden}
   .lista-contrib{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
@@ -344,6 +357,26 @@
     <div style="margin-top:10px"><button class="btn fantasma" id="btn-arq-fechar" type="button">Fechar</button></div>
   </section>
 
+  <section class="painel" id="painel-imprimir" hidden aria-label="Imprimir relatórios">
+    <div class="painel-topo"><h2>Imprimir relatório</h2><button class="btn fantasma" id="imp2-fechar" type="button">Fechar</button></div>
+    <label>O que imprimir</label>
+    <select id="imp2-tipo">
+      <option value="completo">Relatório completo</option>
+      <option value="compras">Só a lista de compras</option>
+      <option value="contribuicoes">Só as contribuições</option>
+    </select>
+    <label>Contribuições: mostrar</label>
+    <select id="imp2-filtro">
+      <option value="todos">Todos</option>
+      <option value="pago">Só quem pagou</option>
+      <option value="naopago">Quem ainda não pagou</option>
+    </select>
+    <label class="imp-op"><input type="checkbox" id="imp2-faltam" checked> Na lista de compras, só o que falta comprar</label>
+    <label class="imp-op"><input type="checkbox" id="imp2-dinheiro" checked> Incluir o resumo do dinheiro</label>
+    <div class="botoes"><button class="btn verde" id="imp2-vai" type="button">Imprimir</button></div>
+    <p class="dica">A lista de compras sai pronta pra levar à loja. A de contribuições pode sair separada: só quem pagou ou quem ainda não pagou.</p>
+  </section>
+  <div id="area-impressao" hidden></div>
   <section class="painel" id="painel-usuarios" hidden>
     <h2>👥 Usuários do sistema</h2>
     <p class="ajuda">Cada líder que for usar o sistema entra com o próprio login. A senha fica guardada protegida — pra trocar, edite o usuário e defina uma nova.</p>
@@ -932,7 +965,61 @@ document.querySelectorAll(".abas button").forEach(b => b.addEventListener("click
 }));
 
 /* ---------------- Imprimir e resumo ---------------- */
-$("#btn-imprimir").addEventListener("click", () => window.print());
+$("#btn-imprimir").addEventListener("click", () => { $("#painel-imprimir").hidden = false; window.scrollTo(0, 0); });
+$("#imp2-fechar").addEventListener("click", () => { $("#painel-imprimir").hidden = true; });
+$("#imp2-vai").addEventListener("click", () => {
+  if (!ESTADO || !ESTADO.eventoAtual) return;
+  const ev = ESTADO.eventoAtual;
+  const tipo = $("#imp2-tipo").value, filtro = $("#imp2-filtro").value;
+  const itens = ESTADO.items || [], cs = ESTADO.contributions || [];
+  const pago = cs.filter(c => c.status === "pago").reduce((a, c) => a + (c.amountCents || 0), 0);
+  const conf = cs.filter(c => c.status === "confirmado").reduce((a, c) => a + (c.amountCents || 0), 0);
+  const gasto = itens.reduce((a, i) => a + (i.paidCents || 0), 0);
+  const estimado = itens.reduce((a, i) => a + (i.estimatedCents || 0), 0);
+  const faltaMeta = Math.max(0, (ev.goalCents || 0) - pago - conf);
+  const LBLI = { falta: "Falta comprar", parcial: "Parcial", comprado: "Comprado" };
+  const LBLC = { pendente: "Pendente", confirmado: "Confirmado", pago: "Pago" };
+  let h = `<h2>${esc(ev.name)}</h2><p>Sistema de Eventos AD Alvorada · Mantena/MG</p>`;
+  if ($("#imp2-dinheiro").checked && tipo !== "compras") {
+    h += `<h3>Dinheiro</h3><table>
+      <tr><td>Meta</td><td class="num">${fmtR$(ev.goalCents || 0)}</td></tr>
+      <tr><td>Arrecadado (pago)</td><td class="num">${fmtR$(pago)}</td></tr>
+      <tr><td>Confirmado (a receber)</td><td class="num">${fmtR$(conf)}</td></tr>
+      <tr><td>Falta pra meta</td><td class="num">${fmtR$(faltaMeta)}</td></tr>
+      <tr><td>Já gasto</td><td class="num">${fmtR$(gasto)}</td></tr>
+      <tr><td>Em caixa</td><td class="num"><strong>${fmtR$(pago - gasto)}</strong></td></tr></table>`;
+  }
+  if (tipo === "completo" || tipo === "compras") {
+    const soFaltam = $("#imp2-faltam").checked;
+    const lista = soFaltam ? itens.filter(i => i.status !== "comprado") : itens;
+    h += `<h3>Lista de compras${soFaltam ? " — só o que falta comprar" : ""} (${lista.length} itens)</h3>`;
+    if (lista.length) {
+      let secao = null;
+      h += `<table><tr><th>Item</th><th>Qtd</th><th>Preço prev.</th><th>Situação</th></tr>`;
+      lista.forEach(i => {
+        if (i.section !== secao) { secao = i.section; h += `<tr><td colspan="4"><strong>${esc(secao || "GERAL")}</strong></td></tr>`; }
+        h += `<tr><td>${esc(i.name)}</td><td>${fmtQtd(i.qty)} ${esc(i.unit || "")}</td><td class="num">${i.estimatedCents ? fmtR$(i.estimatedCents) : "—"}</td><td>${LBLI[i.status] || ""}</td></tr>`;
+      });
+      h += `</table><p>Estimado total das compras: <strong>${fmtR$(estimado)}</strong></p>`;
+    } else h += `<p>Nada pendente de compra.</p>`;
+  }
+  if (tipo === "completo" || tipo === "contribuicoes") {
+    const lista = cs.filter(c => filtro === "todos" ? true : filtro === "pago" ? c.status === "pago" : c.status !== "pago");
+    const rot = filtro === "pago" ? "só quem pagou" : filtro === "naopago" ? "quem ainda não pagou" : "todos";
+    const soma = lista.reduce((a, c) => a + (c.amountCents || 0), 0);
+    h += `<h3>Contribuições — ${rot} (${lista.length} pessoas)</h3>`;
+    if (lista.length) {
+      h += `<table><tr><th>Nome</th><th>Valor</th><th>Situação</th></tr>` + lista.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${c.amountCents != null ? fmtR$(c.amountCents) : "—"}</td><td>${LBLC[c.status] || ""}</td></tr>`).join("") + `</table><p>Total da lista: <strong>${fmtR$(soma)}</strong></p>`;
+    } else h += `<p>Ninguém nesta lista.</p>`;
+  }
+  const area = $("#area-impressao");
+  area.innerHTML = h;
+  area.hidden = false;
+  document.body.classList.add("imprimindo");
+  $("#painel-imprimir").hidden = true;
+  setTimeout(() => window.print(), 80);
+});
+window.addEventListener("afterprint", () => { document.body.classList.remove("imprimindo"); $("#area-impressao").hidden = true; });
 $("#btn-resumo").addEventListener("click", async () => {
   if (!ESTADO || !ESTADO.eventoAtual) return;
   const ev = ESTADO.eventoAtual;
@@ -1118,6 +1205,7 @@ $("#btn-novo-usuario").addEventListener("click", () => formUsuario(null));
     try {
       ESTADO = await api("estado", { eventoId: null });
       $("#tela-app").hidden = false;
+      window.scrollTo(0, 0);
       desenhar();
       return;
     } catch (e) { SESSAO = null; }
