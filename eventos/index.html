@@ -273,6 +273,8 @@
   <div class="linha-imprimir" style="gap:8px;flex-wrap:wrap">
     <button class="btn verde" id="btn-resumo" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg> Resumo p/ WhatsApp</button>
     <button class="btn fantasma" id="btn-imprimir" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M6 9V3h12v6"/><path d="M3 9h18a0 0 0 0 1 0 0v7a2 2 0 0 1-2 2h-1"/><path d="M3 16a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2"/><path d="M6 14h12v7H6z" transform="translate(0,-0)"/></svg> Imprimir relatório</button>
+    <button class="btn fantasma" id="btn-prestacao" type="button">📋 Prestação de contas</button>
+    <input type="file" id="file-comp" accept="image/*" hidden>
     <button class="btn fantasma" id="btn-backup" type="button">⬇ Backup</button>
   </div>
 
@@ -663,6 +665,8 @@ function desenharContrib() {
       <span class="selo ${esc(c.status)}">${c.status === "pago" ? "Pago" : c.status === "confirmado" ? "Confirmado" : "Pendente"}</span>
       ${c.status !== "pago" ? `<button class="btn verde pequeno" data-cacao="pago-rapido" data-id="${c.id}">✓ Pago</button>` : ""}
       ${c.status === "pago" ? `<button class="btn fantasma pequeno" data-cacao="recibo" data-id="${c.id}">Recibo</button>` : ""}
+      ${c.receipt ? `<a class="btn fantasma pequeno" href="${esc(c.receipt)}" target="_blank" rel="noopener">📎 Ver comprovante</a>` : ""}
+      <button class="btn fantasma pequeno" data-cacao="comprovante" data-id="${c.id}">${c.receipt ? "Trocar foto" : "📎 Foto do comprovante"}</button>
       <button class="btn fantasma pequeno" data-cacao="editar" data-id="${c.id}">Editar</button>
       <button class="btn perigo pequeno" data-cacao="excluir" data-id="${c.id}">Excluir</button>
     </div>`).join("") || `<div class="vazio">Nenhum nome com esse filtro.</div>`;
@@ -858,6 +862,71 @@ function duplicarEvento(id) {
   const h3 = document.querySelector("#form-evento h3");
   if (h3) h3.textContent = "Novo evento (cópia de " + fonte.name + ") — copia só os itens";
 }
+
+/* ---------------- Comprovante (foto) e prestação de contas ---------------- */
+let COMP_PENDENTE = null;
+$("#file-comp").addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!f || !COMP_PENDENTE) return;
+  if (f.size > 8 * 1024 * 1024) { mostrarErro("A foto é muito grande (máx. 8 MB). Tire uma foto mais leve."); return; }
+  const dadosUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+  try {
+    ESTADO = await api("comprovante-salvar", { contribId: COMP_PENDENTE, nome: f.name, mime: f.type || "image/jpeg", dados: String(dadosUrl).split(",")[1] });
+    COMP_PENDENTE = null; desenhar();
+  } catch (e) { mostrarErro(e.message); }
+});
+function gerarPrestacao() {
+  const ev2 = ESTADO.eventoAtual, cfg = ESTADO.config || {};
+  const cs = ESTADO.contributions || [], itens = ESTADO.items || [];
+  const pagos = cs.filter(c => c.status === "pago");
+  const arrecadado = pagos.reduce((a, c) => a + (c.amountCents || 0), 0);
+  const confirmado = cs.filter(c => c.status === "confirmado").reduce((a, c) => a + (c.amountCents || 0), 0);
+  const gasto = itens.reduce((a, i) => a + (i.status === "comprado" ? gastoItem(i) : 0), 0);
+  const saldo = arrecadado - gasto;
+  const hoje = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  const dataEv = ev2.date ? new Date(ev2.date + "T12:00:00").toLocaleDateString("pt-BR") : "";
+  const secoes = [];
+  itens.forEach(i => { if (secoes.indexOf(i.section) < 0) secoes.push(i.section); });
+  const linhasSecao = secoes.map(sec => {
+    const doSec = itens.filter(i => i.section === sec);
+    const g = doSec.reduce((a, i) => a + (i.status === "comprado" ? gastoItem(i) : 0), 0);
+    return `<tr><td>${esc(sec)}</td><td style="text-align:center">${doSec.filter(i => i.status === "comprado").length}/${doSec.length} itens</td><td style="text-align:right">${fmtR$(g)}</td></tr>`;
+  }).join("");
+  const linhasPagas = pagos.slice().sort((a, b) => semAcento(a.name).localeCompare(semAcento(b.name), "pt-BR"))
+    .map(c => `<tr><td>${esc(c.name)}</td><td style="text-align:right">${fmtR$(c.amountCents || 0)}</td></tr>`).join("");
+  const area = $("#area-impressao");
+  area.innerHTML = `<div style="max-width:720px;margin:0 auto;font-size:.95rem;line-height:1.5">
+    <div class="logo-img" style="height:90px" role="img" aria-label="AD Alvorada"></div>
+    <h2 style="text-align:center;margin:6px 0 2px">PRESTAÇÃO DE CONTAS</h2>
+    <p style="text-align:center;margin:0 0 4px">Assembleia de Deus Alvorada · Mantena/MG</p>
+    <p style="text-align:center;margin:0 0 18px"><strong>${esc(ev2.name)}</strong>${dataEv ? " · " + dataEv : ""}</p>
+    <table style="width:100%;border-collapse:collapse" border="1" cellspacing="0" cellpadding="6">
+      <tr><td>Meta de arrecadação</td><td style="text-align:right"><strong>${fmtR$(cfg.metaCents || 0)}</strong></td></tr>
+      <tr><td>Arrecadado (pago, ${pagos.length} pessoas)</td><td style="text-align:right"><strong>${fmtR$(arrecadado)}</strong></td></tr>
+      <tr><td>Confirmado a receber</td><td style="text-align:right">${fmtR$(confirmado)}</td></tr>
+      <tr><td>Total gasto</td><td style="text-align:right"><strong>${fmtR$(gasto)}</strong></td></tr>
+      <tr><td>Saldo (arrecadado − gasto)</td><td style="text-align:right"><strong>${fmtR$(saldo)}</strong></td></tr>
+      <tr><td>Resultado</td><td style="text-align:right"><strong>${saldo > 0 ? "Fechou no azul ✔" : saldo < 0 ? "Faltou cobrir ✖" : "Zerado"}</strong></td></tr>
+    </table>
+    <h3 style="margin:20px 0 6px">Gastos por seção</h3>
+    <table style="width:100%;border-collapse:collapse" border="1" cellspacing="0" cellpadding="6">
+      <tr><th style="text-align:left">Seção</th><th>Itens comprados</th><th style="text-align:right">Gasto</th></tr>
+      ${linhasSecao || '<tr><td colspan="3">Sem itens.</td></tr>'}
+    </table>
+    <h3 style="margin:20px 0 6px">Contribuições recebidas (${pagos.length})</h3>
+    <table style="width:100%;border-collapse:collapse" border="1" cellspacing="0" cellpadding="6">
+      ${linhasPagas || '<tr><td>Sem contribuições pagas.</td></tr>'}
+    </table>
+    <p style="margin-top:26px">Mantena/MG, ${hoje}</p>
+    <p style="text-align:center;margin-top:40px">_______________________________<br>AD Alvorada · Tesouraria</p>
+    <p style="text-align:center;color:#555;font-size:.8rem;margin-top:14px">"E tudo quanto fizerdes, fazei-o de todo o coração, como ao Senhor." — Colossenses 3:23</p>
+  </div>`;
+  area.hidden = false;
+  document.body.classList.add("imprimindo");
+  setTimeout(() => window.print(), 80);
+}
+$("#btn-prestacao").addEventListener("click", () => { if (ESTADO && ESTADO.eventoAtual) gerarPrestacao(); });
 
 /* ---------------- Formulários de item/contribuição ---------------- */
 function fecharFormItem() { $("#form-item").innerHTML = ""; document.querySelectorAll(".slot-form").forEach(s => s.innerHTML = ""); FORM_ABERTO = false; }
@@ -1072,6 +1141,7 @@ document.addEventListener("click", async ev => {
     if (!c) return;
     if (b.dataset.cacao === "editar") formContrib(c);
     if (b.dataset.cacao === "recibo") gerarRecibo(c);
+    if (b.dataset.cacao === "comprovante") { COMP_PENDENTE = c.id; $("#file-comp").click(); }
     if (b.dataset.cacao === "pago-rapido") {
       if (c.amountCents == null) { formContrib(c); return; }
       try { ESTADO = await api("contribuicao-salvar", { contribution: { id: c.id, eventoId: ESTADO.eventoAtual.id, name: c.name, amountCents: c.amountCents, status: "pago", sortOrder: c.sortOrder } }); desenhar(); }
